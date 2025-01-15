@@ -1,0 +1,74 @@
+.footer {
+  background-color: #2C32DB; /* Fondo oscuro */
+  color: white;
+  padding: 0.5rem; /* Menos padding para reducir el tamaño */
+  text-align: center;
+}
+
+.footer-content {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.25rem; /* Menos padding interno */
+}
+
+.footer-section {
+  margin-bottom: 0.5rem; /* Menos margen inferior */
+  flex: 1 1 250px;
+}
+
+.footer-section h3 {
+  font-size: 1.2rem; /* Tamaño de fuente más pequeño */
+  margin-bottom: 0.25rem; /* Menos margen inferior */
+  color: #33BBFF; /* Azul claro para los títulos */
+}
+
+.footer-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0; /* Eliminar margen predeterminado */
+}
+
+.footer-section ul li {
+  margin-bottom: 0.1rem; /* Menos margen inferior */
+}
+
+.footer-section ul li a {
+  color: white;
+  text-decoration: none;
+  font-size: 0.875rem; /* Tamaño de fuente más pequeño */
+  transition: color 0.3s ease;
+}
+
+.footer-section ul li a:hover {
+  color: #33BBFF; /* Azul claro al pasar el cursor */
+}
+
+.footer-section p {
+  margin: 0.1rem 0; /* Menos margen */
+  font-size: 0.875rem; /* Tamaño de fuente más pequeño */
+  color: white; /* Texto en blanco */
+}
+
+.footer-bottom {
+  margin-top: 0.5rem; /* Menos margen superior */
+  border-top: 1px solid #2C69DB; /* Azul medio para el borde */
+  padding-top: 0.25rem; /* Menos padding superior */
+}
+
+.footer-bottom p {
+  margin: 0;
+  font-size: 0.75rem; /* Tamaño de fuente más pequeño */
+  color: white; /* Texto en blanco */
+}
+
+.footer-section ul li a i {
+  margin-right: 0.5rem; /* Espacio entre el ícono y el texto */
+  font-size: 1rem; /* Tamaño del ícono */
+}
+
+.footer-section ul li a:hover i {
+  color: #33BBFF; /* Cambia el color del ícono al pasar el cursor */
+}

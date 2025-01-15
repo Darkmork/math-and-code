@@ -1,0 +1,46 @@
+.header {
+  background-color: #2C32DB; /* Fondo azul eléctrico */
+  padding: 1.5rem 2rem; /* Más padding para mayor espacio */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  width: 80px; /* Aumentamos el tamaño del logo */
+  height: auto;
+  margin-right: 1rem; /* Más espacio entre el logo y el texto */
+}
+
+.logo-text {
+  font-family: 'Roboto Mono', monospace; /* Tipografía monoespaciada */
+  font-size: 2rem; /* Tamaño de fuente más grande */
+  font-weight: bold;
+  color: white; /* Texto en blanco */
+}
+
+.nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav ul li a {
+  color: white;
+  text-decoration: none;
+  font-size: 1.1rem; /* Tamaño de fuente más grande para los enlaces */
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.nav ul li a:hover {
+  color: #33BBFF; /* Azul claro al pasar el cursor */
+}
