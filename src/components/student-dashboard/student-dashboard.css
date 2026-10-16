@@ -1,0 +1,86 @@
+.student-dashboard {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.student-dashboard h1 {
+  margin-bottom: 2rem;
+}
+
+.student-dashboard section {
+  margin-bottom: 2.5rem;
+}
+
+.student-dashboard h2 {
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #1a1a2e;
+  padding-bottom: 0.5rem;
+}
+
+.exam-list,
+.results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.exam-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.exam-card p {
+  margin: 0.25rem 0 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.nota {
+  color: #2e7d32 !important;
+  font-weight: 600;
+}
+
+.btn-start {
+  background: #1a1a2e;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-start:hover {
+  background: #2d2d4a;
+}
+
+.badge.done {
+  background: #4caf50;
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+.result-card {
+  background: white;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.score {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-left: auto;
+}

@@ -1,0 +1,173 @@
+.exam {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.exam-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.exam-header h2 {
+  margin: 0;
+}
+
+.timer {
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-family: monospace;
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+}
+
+.timer.urgent {
+  background: #ffebee;
+  color: #c62828;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0.6; }
+}
+
+.progress-bar {
+  height: 6px;
+  background: #e0e0e0;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.25rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #1a1a2e;
+  transition: width 0.3s;
+}
+
+.progress-text {
+  text-align: center;
+  color: #666;
+  margin-bottom: 2rem;
+  font-size: 0.9rem;
+}
+
+.question-card {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+
+.question-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  text-align: left;
+  font-size: 1rem;
+  transition: all 0.15s;
+}
+
+.option:hover {
+  border-color: #1a1a2e;
+}
+
+.option.selected {
+  border-color: #1a1a2e;
+  background: #f0f0f5;
+}
+
+.option-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #1a1a2e;
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.nav-buttons button {
+  padding: 0.7rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  background: #e0e0e0;
+  color: #333;
+}
+
+.nav-buttons button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.nav-buttons button:not(:disabled):hover {
+  background: #d0d0d0;
+}
+
+.nav-buttons button.finish {
+  background: #2e7d32;
+  color: white;
+}
+
+.nav-buttons button.finish:hover {
+  background: #1b5e20;
+}
+
+/* Done screen */
+.done-screen {
+  text-align: center;
+  padding-top: 4rem;
+}
+
+.score-big {
+  font-size: 6rem;
+  font-weight: 800;
+  color: #1a1a2e;
+  margin: 1rem 0;
+}
+
+.done-screen button {
+  margin-top: 2rem;
+  padding: 0.8rem 2rem;
+  background: #1a1a2e;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+}
