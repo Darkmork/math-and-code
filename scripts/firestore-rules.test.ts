@@ -6,6 +6,7 @@ import { connectFirestoreEmulator, doc, getDoc, getFirestore } from 'firebase/fi
 import { deleteApp, initializeApp } from 'firebase/app';
 
 const projectId = 'jgangaleclases-rules-test';
+const emulatorsConfigured = Boolean(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST);
 const clientApp = initializeApp({ apiKey: 'demo-key', projectId }, 'rules-test-client');
 const clientDb = getFirestore(clientApp);
 const clientAuth = getAuth(clientApp);
@@ -17,6 +18,7 @@ connectFirestoreEmulator(clientDb, firestoreHost, Number(firestorePort));
 connectAuthEmulator(clientAuth, `http://${authHost}:${authPort}`, { disableWarnings: true });
 
 beforeAll(async () => {
+  if (!emulatorsConfigured) return;
   const adminDb = getAdminFirestore(adminApp);
   await Promise.all([
     adminDb.doc('questions/M1-01-P001').set({ chapterId: 'M1-01' }),
@@ -31,7 +33,7 @@ afterAll(async () => {
   await deleteAdminApp(adminApp);
 });
 
-describe('Firestore rules for the isolated public catalog', () => {
+describe.skipIf(!emulatorsConfigured)('Firestore rules for the isolated public catalog', () => {
   it('denies unauthenticated reads of both the private bank and free-practice source', async () => {
     await expect(getDoc(doc(clientDb, 'questions/M1-01-P001'))).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(getDoc(doc(clientDb, 'freePracticeQuestions/FREE-M1-001'))).rejects.toMatchObject({ code: 'permission-denied' });
