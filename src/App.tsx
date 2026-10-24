@@ -6,6 +6,7 @@ import Admin from './components/admin/Admin';
 import StudentDashboard from './components/student-dashboard/StudentDashboard';
 import Exam from './components/exam/Exam';
 import Landing from './pages/Landing';
+import FreePractice from './components/free-practice/FreePractice';
 import './App.css';
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/practica-gratis" element={<FreePractice />} />
           <Route
             path="/admin"
             element={
