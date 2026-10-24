@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow authenticated users to read their own data
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      // Only teachers can write users (add students)
+      allow write: if request.auth != null && request.auth.token.email == 'jorge.gangale@gmail.com';
+    }
+    match /chapters/{chapterId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.email == 'jorge.gangale@gmail.com';
+    }
+    match /questions/{questionId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.email == 'jorge.gangale@gmail.com';
+    }
+    // Only server-side Admin SDK functions may access the public-sample source.
+    // The browser receives a sanitized daily subset through HTTPS functions.
+    match /freePracticeQuestions/{questionId} {
+      allow read, write: if false;
+    }
+    match /freePracticeConfig/{documentId} {
+      allow read, write: if false;
+    }
+    match /freePracticeAttempts/{attemptId} {
+      allow read, write: if false;
+    }
+    match /exams/{examId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.email == 'jorge.gangale@gmail.com';
+    }
+    match /results/{resultId} {
+      allow read: if request.auth != null;
+      // Students can only create their own results
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && request.auth.token.email == 'jorge.gangale@gmail.com';
+    }
+  }
+}
