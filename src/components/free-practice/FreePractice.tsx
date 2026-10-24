@@ -146,7 +146,7 @@ export default function FreePractice() {
           <h2>Tu preparación completa vive dentro del aula.</h2>
           <p>Accede a las 21 guías M1, 1.260 ejercicios y seguimiento de avance. Las cuentas son habilitadas personalmente por el profesor.</p>
           <div>
-            <a className="btn btn-primary" href="https://wa.me/56964791219" target="_blank" rel="noreferrer">Consultar acceso</a>
+            <a className="btn btn-primary" href="https://wa.me/56983620169" target="_blank" rel="noreferrer">Consultar acceso</a>
             <Link className="btn btn-ghost" to="/login">Ingresar al aula</Link>
           </div>
         </section>
