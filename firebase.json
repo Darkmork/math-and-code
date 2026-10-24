@@ -1,4 +1,8 @@
 {
+  "functions": {
+    "source": "functions",
+    "runtime": "nodejs22"
+  },
   "firestore": {
     "database": "(default)",
     "location": "southamerica-west1",
@@ -10,6 +14,20 @@
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
+      {
+        "source": "/api/free-practice/daily",
+        "function": {
+          "functionId": "freePracticeDaily",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/free-practice/check",
+        "function": {
+          "functionId": "freePracticeCheck",
+          "region": "southamerica-west1"
+        }
+      },
       {
         "source": "**",
         "destination": "/index.html"
