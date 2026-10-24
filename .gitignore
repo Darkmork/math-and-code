@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+scripts/generated/free-practice-private.json
 
 # Editor directories and files
 .vscode/*
