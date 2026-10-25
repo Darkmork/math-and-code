@@ -15,7 +15,7 @@ export default function Landing() {
         <div className="site-nav-inner">
           <a className="site-brand" href="#inicio" aria-label="PAES con Jorge Gangale, inicio"><span>JG</span><strong>PAES Matemática</strong></a>
           <nav aria-label="Navegación principal">
-            <a href="#aprendizaje">Qué aprenderás</a><a href="#m1">M1</a><a href="#metodo">Método</a><a href="#profesor">Profesor</a>
+            <a href="#aprendizaje">Qué aprenderás</a><a href="#m1">M1</a><a href="#metodo">Método</a><a href="#otras-clases">Otras clases</a>
           </nav>
           <div className="site-nav-actions">
             {user ? <><Link to={user.role === 'teacher' ? '/admin' : '/student'} className="nav-access">Ir a mi panel</Link><button type="button" onClick={logout}>Salir</button></> : <Link to={landingContent.actions.login} className="nav-access">Ingresar</Link>}
@@ -50,12 +50,15 @@ export default function Landing() {
         </section>
 
         <section id="aprendizaje" className="home-section home-learning">
-          <header className="home-section-heading"><span className="home-kicker">El mapa completo</span><h2>Aprende lo que realmente mide la PAES.</h2><p>Cada eje se divide en guías concretas, con práctica suficiente para transformar una materia débil en una habilidad entrenada.</p></header>
-          <div className="learning-strip" aria-hidden="true"><span>Números</span><span>Álgebra</span><span>Geometría</span><span>Datos y azar</span></div>
+          <header className="home-section-heading"><span className="home-kicker">El mapa completo</span><h2>Los cuatro ejes, siempre a la vista.</h2><p>Cada eje se divide en guías concretas, con práctica suficiente para transformar una materia débil en una habilidad entrenada.</p></header>
+          <div className="learning-map">
+            {landingContent.m1.axes.map((axis, index) => <article key={axis.name}><AxisVisual index={index} /><span>0{index + 1}</span><h3>{axis.name}</h3><p>{axis.topics}</p></article>)}
+          </div>
         </section>
 
         <section id="m1" className="home-section m1-section">
           <div className="m1-intro"><span className="home-kicker">Competencia Matemática 1</span><h2>M1, completa y ordenada.</h2><p>{landingContent.m1.guides} guías de 60 ejercicios: {landingContent.m1.exercises.toLocaleString('es-CL')} oportunidades para aprender haciendo.</p></div>
+          <a className="demre-proof" href={landingContent.demre.url} target="_blank" rel="noreferrer"><span className="demre-check">✓</span><div><strong>{landingContent.demre.label}</strong><small>Referencia curricular PAES Regular · Proceso de Admisión 2027</small></div><Arrow /></a>
           <div className="axis-list">
             {landingContent.m1.axes.map((axis, index) => <article className={`axis-row axis-row-${index + 1}`} key={axis.name}><span className="axis-index">0{index + 1}</span><div><h3>{axis.name}</h3><p>{axis.topics}</p></div><div className="axis-metric"><strong>{axis.exercises}</strong><span>ejercicios</span></div><div className="axis-metric"><strong>{axis.guides}</strong><span>guías</span></div></article>)}
           </div>
@@ -82,6 +85,13 @@ export default function Landing() {
           <a href={WHATSAPP} target="_blank" rel="noreferrer" className="teacher-link">Conversemos <Arrow /></a>
         </section>
 
+        <section id="otras-clases" className="other-classes-section">
+          <header className="home-section-heading"><span className="home-kicker">Más formas de aprender</span><h2>También te acompaño fuera de la PAES.</h2><p>Clases personalizadas para reforzar el colegio, avanzar en la universidad o desarrollar herramientas útiles para estudiar y trabajar.</p></header>
+          <div className="other-classes-grid">
+            {landingContent.otherClasses.map((item, index) => <article key={item.name}><div className={`class-visual class-visual-${index + 1}`} aria-hidden="true"><span>{item.symbol}</span><i /></div><span className="class-number">0{index + 1}</span><h3>{item.name}</h3><p>{item.description}</p><a href={`${WHATSAPP}${encodeURIComponent(` — ${item.name}`)}`} target="_blank" rel="noreferrer">Consultar <Arrow /></a></article>)}
+          </div>
+        </section>
+
         <section className="final-cta"><span>Tu próximo ejercicio puede ser el que ordene todo.</span><h2>Empieza hoy.</h2><div><Link className="home-button home-button-light" to={landingContent.actions.practice}>Practicar gratis</Link><a className="home-button home-button-outline" href={WHATSAPP} target="_blank" rel="noreferrer">Consultar acceso</a></div></section>
       </main>
       <footer className="home-footer"><span>© {CURRENT_YEAR} Jorge Gangale</span><span>Preparación PAES Matemática · Santiago, Chile</span><Link to={landingContent.actions.login}>Acceso alumnos</Link></footer>
@@ -95,4 +105,11 @@ function PreviewGuide({ number, title, detail, score, active = false }: { number
 
 function Method({ n, title, children }: { n: string; title: string; children: string }) {
   return <li><span>{n}</span><h3>{title}</h3><p>{children}</p></li>;
+}
+
+function AxisVisual({ index }: { index: number }) {
+  if (index === 0) return <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M18 53h124M36 45v16M68 45v16M100 45v16M132 45v16"/><circle cx="100" cy="53" r="9"/><text x="27" y="82">−2</text><text x="94" y="82">1/2</text></svg>;
+  if (index === 1) return <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M20 80h122M32 90V12M32 70C55 70 54 25 79 35s27 46 63 5"/><circle cx="79" cy="35" r="5"/></svg>;
+  if (index === 2) return <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M30 78 77 17l51 61H30Z"/><path d="m59 78 18-23 20 23M77 17v61"/><circle cx="77" cy="55" r="4"/></svg>;
+  return <svg viewBox="0 0 160 100" aria-hidden="true"><path d="M24 80V58h23v22M58 80V35h23v45M92 80V20h23v60M126 80V48h18v32M18 80h130"/><path d="m28 42 36-18 40 5 33-20"/></svg>;
 }

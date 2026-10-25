@@ -19,4 +19,18 @@ describe('landing content contract', () => {
   it('does not offer public account creation', () => {
     expect(JSON.stringify(landingContent).toLowerCase()).not.toMatch(/crear cuenta|registrarse|registro gratis|cuenta gratuita/);
   });
+
+  it('covers the four official DEMRE axes and references the official 2027 syllabus', () => {
+    expect(landingContent.m1.axes.map((axis) => axis.name)).toEqual([
+      'Números', 'Álgebra y funciones', 'Geometría', 'Probabilidad y estadística',
+    ]);
+    expect(landingContent.demre.url).toContain('demre.cl/publicaciones/2027/');
+    expect(landingContent.demre.label).toMatch(/temario oficial DEMRE/i);
+  });
+
+  it('keeps the four additional teaching services visible', () => {
+    expect(landingContent.otherClasses.map((item) => item.name)).toEqual([
+      'Enseñanza media', 'Álgebra y cálculo universitario', 'Programación Python', 'Excel aplicado',
+    ]);
+  });
 });
