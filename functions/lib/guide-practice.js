@@ -39,6 +39,14 @@ export function sanitizeGuideQuestion(id, value) {
         hasSuficienciaDatos: value.hasSuficienciaDatos === true,
     };
 }
+export function sanitizeExamQuestion(id, value) {
+    return sanitizeGuideQuestion(id, {
+        ...value,
+        imageUrl: undefined,
+        images: undefined,
+        optionImages: undefined,
+    });
+}
 export function parseGuideAnswerInput(value) {
     if (!value || typeof value !== 'object')
         return null;

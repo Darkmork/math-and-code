@@ -73,6 +73,15 @@ export function sanitizeGuideQuestion(id: string, value: StoredGuideQuestion) {
   };
 }
 
+export function sanitizeExamQuestion(id: string, value: StoredGuideQuestion) {
+  return sanitizeGuideQuestion(id, {
+    ...value,
+    imageUrl: undefined,
+    images: undefined,
+    optionImages: undefined,
+  });
+}
+
 export function parseGuideAnswerInput(value: unknown): GuideAnswerInput | null {
   if (!value || typeof value !== 'object') return null;
   const body = value as Record<string, unknown>;

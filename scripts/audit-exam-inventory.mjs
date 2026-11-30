@@ -16,9 +16,9 @@ const candidates = questionsSnapshot.docs.map(document => {
   const usage = stats.get(document.id) ?? {};
   return {
     id: document.id,
-    bankScope: 'exam',
-    origin: question.origin,
-    publicationStatus: question.publicationStatus,
+    bankScope: String(question.bankScope ?? ''),
+    origin: String(question.origin ?? ''),
+    publicationStatus: String(question.publicationStatus ?? ''),
     chapterId: String(question.chapterId ?? question.topic ?? ''),
     level: String(question.level) === 'M2' ? 'M2' : 'M1',
     axis: normalizeAxis(question.axis),

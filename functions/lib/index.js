@@ -8,7 +8,7 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { checkFreePracticeAnswer, createAttemptToken, FreePracticeError, getLocalDateKey, selectDailyQuestionIds, serializePublicQuestion, } from './free-practice.js';
 import { canAccessGuidePdf, extractBearerToken, guideIdFromPath } from './guide-pdf.js';
 import { buildContactEmail, parseContactSubmission } from './contact.js';
-import { parseGuideAnswerInput, parseQuestionCount, sanitizeGuideQuestion } from './guide-practice.js';
+import { parseGuideAnswerInput, parseQuestionCount, sanitizeExamQuestion, sanitizeGuideQuestion } from './guide-practice.js';
 import { composeExam, ExamCompositionError, normalizeDifficultyBand, summarizeExamInventory, } from './exam-composer.js';
 import { submitExamTransaction } from './exam-submit.js';
 import { addExamAttemptToMediaUrls, resolveQuestionMedia } from './question-media.js';
@@ -730,9 +730,9 @@ export const createExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, m
             const usage = stats.get(document.id) ?? {};
             return {
                 id: document.id,
-                bankScope: 'exam',
-                origin: question.origin,
-                publicationStatus: question.publicationStatus,
+                bankScope: String(question.bankScope ?? ''),
+                origin: String(question.origin ?? ''),
+                publicationStatus: String(question.publicationStatus ?? ''),
                 chapterId: String(question.chapterId ?? question.topic ?? ''),
                 level: String(question.level ?? question.exam) === 'M2' ? 'M2' : 'M1',
                 axis: normalizeAxis(question.axis),
@@ -747,7 +747,7 @@ export const createExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, m
         const byId = new Map(questionsSnapshot.docs.map(document => [document.id, document.data()]));
         const candidatesById = new Map(candidates.map(candidate => [candidate.id, candidate]));
         const questionSnapshot = composition.questionIds.map(id => ({
-            ...sanitizeGuideQuestion(id, byId.get(id) ?? {}),
+            ...sanitizeExamQuestion(id, byId.get(id) ?? {}),
             axis: candidatesById.get(id)?.axis ?? '',
             difficultyBand: candidatesById.get(id)?.difficultyBand ?? 'intermediate',
         }));
@@ -821,9 +821,9 @@ export const examInventory = onRequest({ region: REGION, timeoutSeconds: 30, mem
             const usage = stats.get(document.id) ?? {};
             return {
                 id: document.id,
-                bankScope: 'exam',
-                origin: question.origin,
-                publicationStatus: question.publicationStatus,
+                bankScope: String(question.bankScope ?? ''),
+                origin: String(question.origin ?? ''),
+                publicationStatus: String(question.publicationStatus ?? ''),
                 chapterId: String(question.chapterId ?? question.topic ?? ''),
                 level: String(question.level) === 'M2' ? 'M2' : 'M1',
                 axis: normalizeAxis(question.axis),
@@ -897,6 +897,14 @@ export const publishExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, 
             if (liveQuestionSnapshots.some(snapshot => !snapshot.exists) || liveAnswerSnapshots.some(snapshot => !snapshot.exists)) {
                 throw new Error('draft-stale');
             }
+            const hasLegacyMedia = liveQuestionSnapshots.some(snapshot => {
+                const question = snapshot.data() ?? {};
+                return typeof question.imageUrl === 'string' ||
+                    (Array.isArray(question.images) && question.images.length > 0) ||
+                    (question.optionImages && typeof question.optionImages === 'object' && Object.keys(question.optionImages).length > 0);
+            });
+            if (hasLegacyMedia)
+                throw new Error('draft-stale');
             const invalidMediaNamespace = liveQuestionSnapshots.some(snapshot => {
                 const question = snapshot.data() ?? {};
                 const images = Array.isArray(question.imageStoragePaths) ? question.imageStoragePaths : [];

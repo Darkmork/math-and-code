@@ -146,4 +146,33 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
     });
     expect(response.status).toBe(409);
   });
+
+  it('rejects legacy media URLs that bypass the protected exam namespace', async () => {
+    const questionSnapshot = [{
+      id: 'Q4', chapterId: 'M1-01', text: '¿Cuánto es 4 + 4?',
+      options: { A: '7', B: '8', C: '9', D: '10' }, images: [], axis: 'numeros', difficultyBand: 'easy',
+    }];
+    await db!.collection('examQuestions').doc('Q4').set({
+      ...questionSnapshot[0], bankScope: 'exam', origin: 'original', publicationStatus: 'approved',
+      imageUrl: '/question-images/M1-01/legacy.png', imageStoragePaths: [], optionImageStoragePaths: {},
+    });
+    await db!.collection('examQuestionAnswers').doc('Q4').set({ correctKey: 'B', resolution: 'Ocho.' });
+    await db!.collection('examDrafts').doc('draftLegacy01').set({
+      title: 'Legacy', level: 'M1', examType: 'custom', durationMinutes: 5,
+      rules: { level: 'M1', totalQuestions: 1, reuseMode: 'allow_repeat', seed: 'legacy' },
+      seed: 'legacy', questionIds: ['Q4'], questionSnapshot,
+      snapshotHash: createHash('sha256').update(JSON.stringify(questionSnapshot)).digest('hex'),
+      sourceIntegrityHash: examSourceIntegrityHash([{
+        id: 'Q4', correctKey: 'B', resolution: 'Ocho.', imageStoragePaths: [], optionImageStoragePaths: {},
+        bankScope: 'exam', origin: 'original', publicationStatus: 'approved',
+      }]),
+      composition: { repeatedQuestionIds: [], newQuestionIds: ['Q4'] }, status: 'draft',
+    });
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ draftId: 'draftLegacy01' }),
+    });
+    expect(response.status).toBe(409);
+  });
 });

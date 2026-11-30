@@ -8,7 +8,8 @@ export class ExamCompositionError extends Error {
     }
 }
 export function summarizeExamInventory(candidates) {
-    const eligible = candidates.filter(candidate => candidate.bankScope === 'exam');
+    const eligible = candidates.filter(candidate => candidate.bankScope === 'exam' &&
+        candidate.origin === 'original' && candidate.publicationStatus === 'approved');
     return {
         total: eligible.length,
         unused: eligible.filter(candidate => candidate.publishedExamCount === 0).length,
