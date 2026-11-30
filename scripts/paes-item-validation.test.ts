@@ -50,6 +50,13 @@ it('leaves the ambiguous Chilean thousands separator in 1.000 for independent re
     .toMatchObject({ status: 'needs_review', errors: [], uncheckedOptionKeys: ['A'] });
 });
 
+it.each([['$(0,1)$', '10%'], ['(-2,5)', '-5/2'], ['(1,2+3)', '4.2']])(
+  'sends the ambiguous parenthesized pair %s to review', (pair, number) => {
+    expect(runItemValidation({ ...sample, options: options(pair, number, '2', '3') }, []))
+      .toMatchObject({ status: 'needs_review', errors: [], uncheckedOptionKeys: ['A'] });
+  },
+);
+
 it('rejects a missing key and incomplete alternatives without crashing', () => {
   expect(runItemValidation({ ...sample, options: undefined }, []).status).toBe('blocked');
   expect(validateAnswerUniqueness({ ...sample, correctKey: 'E' }).valid).toBe(false);
@@ -95,6 +102,14 @@ describe('local corpus screening', () => {
     const changed = { ...sample, itemId: 'new-values', data: 'Ana guarda 81 fichas verdes y 29 fichas rojas.' };
     expect(runItemValidation(sample, [changed])).toMatchObject({
       status: 'needs_review', duplicateMatches: [{ reasons: expect.arrayContaining(['numeric_template']) }],
+    });
+  });
+
+  it('flags a short question template even when its only quantity changes', () => {
+    const first = { ...sample, stem: 'Representa 25%.', data: undefined };
+    const second = { ...first, itemId: 'other-percent', stem: 'Representa 75%.' };
+    expect(runItemValidation(first, [second])).toMatchObject({
+      status: 'needs_review', duplicateMatches: [{ itemId: 'other-percent', reasons: ['numeric_template'] }],
     });
   });
 });

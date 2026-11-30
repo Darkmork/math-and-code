@@ -6,6 +6,14 @@ function arithmeticValue(text) {
   let source = text.trim();
   if (!source || source.length > 256) return;
   if (source.startsWith('$') && source.endsWith('$')) source = source.slice(1, -1).trim();
+  // A comma inside authored parentheses can separate interval endpoints or coordinates.
+  // Inspect the original groups before introducing parentheses for LaTeX fractions.
+  let depth = 0;
+  for (const char of source) {
+    if (char === '(') depth++;
+    if (char === ')') depth--;
+    if (char === ',' && depth > 0) return;
+  }
   source = source.replaceAll('{,}', ',').replaceAll('−', '-').replace(/\\times|\\cdot|×/gu, '*')
     .replace(/\\div|÷/gu, '/').replaceAll('\\%', '%')
     .replace(/\\(?:d?frac|tfrac)\s*\{([+-]?\d+(?:[.,]\d+)?)\}\s*\{([+-]?\d+(?:[.,]\d+)?)\}/gu, '($1/$2)');
@@ -148,8 +156,9 @@ export function findDuplicates(item, corpus) {
     if (target.digest === candidate.digest) reasons.push('exact_text');
     else {
       if (shared >= 4 && similarity >= 0.65) reasons.push('near_text');
+      if (target.numbers.length > 0 && target.numbers.length === candidate.numbers.length
+          && target.template === candidate.template) reasons.push('numeric_template');
       if (target.numbers.length >= 2) {
-        if (target.template === candidate.template) reasons.push('numeric_template');
         const commonWords = overlap(target.context, candidate.context);
         if (commonWords >= 2 && commonWords >= 0.4 * Math.min(target.context.size, candidate.context.size)
             && target.numbers.join('|') === candidate.numbers.join('|')) reasons.push('numeric_context');
