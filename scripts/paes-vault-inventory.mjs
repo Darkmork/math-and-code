@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
-  closeSync, constants, fstatSync, openSync, readdirSync, readSync, realpathSync, statSync, writeFileSync,
+  closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readSync, realpathSync, statSync, writeFileSync,
 } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -38,10 +38,21 @@ function inferLevel(root, path) {
   return null;
 }
 
+function sameFile(left, right) {
+  return left.dev === right.dev && left.ino === right.ino;
+}
+
 function hashFile(path) {
+  const expected = lstatSync(path, { bigint: true });
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
-    if (!fstatSync(fd).isFile()) throw new Error('Inventory can only hash regular files.');
+    const opened = fstatSync(fd, { bigint: true });
+    // Check the descriptor and then recheck its pathname before reading any bytes.
+    const current = lstatSync(path, { bigint: true });
+    const verifiedIdentity = opened.isFile() && sameFile(expected, opened) && sameFile(current, opened);
+    if (!verifiedIdentity || realpathSync.native(path) !== path) {
+      throw new Error(`Vault entry changed while opening: ${basename(path)}`);
+    }
 
     const hash = createHash('sha256');
     const buffer = Buffer.alloc(64 * 1024);
@@ -103,13 +114,20 @@ export function inventoryVault(root) {
 function writeInventory(root, path, contents) {
   const requested = resolve(path);
   const directory = realpathSync.native(dirname(requested));
-  const destination = join(directory, basename(requested));
-  if (isWithin(root, destination)) {
+  const expected = lstatSync(directory, { bigint: true });
+
+  // This runs only in the CLI. The process working directory pins the directory
+  // for the relative write even if its original pathname is replaced.
+  process.chdir(directory);
+  if (isWithin(root, realpathSync.native('.'))) {
     throw new Error('--output must be outside the vault.');
+  }
+  if (!sameFile(expected, statSync('.', { bigint: true }))) {
+    throw new Error('--output directory changed before opening.');
   }
 
   // Exclusive creation refuses existing destinations, including symlinks and hard links.
-  writeFileSync(destination, contents, { flag: 'wx' });
+  writeFileSync(basename(requested), contents, { flag: 'wx' });
 }
 
 function run(args) {

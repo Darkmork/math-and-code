@@ -11,6 +11,22 @@ const script = fileURLToPath(new URL('./paes-vault-inventory.mjs', import.meta.u
 let fixture: string;
 let vault: string;
 
+function runWithFsHook(hook: string, args: string[] = []) {
+  const preload = join(fixture, 'race.cjs');
+  writeFileSync(preload, `
+    const fs = require('node:fs');
+    const { basename, join } = require('node:path');
+    const fixture = ${JSON.stringify(fixture)};
+    const vault = ${JSON.stringify(vault)};
+    ${hook}
+    require('node:module').syncBuiltinESMExports();
+  `);
+  return spawnSync(process.execPath, ['--require', preload, script, '--vault', vault, ...args], {
+    cwd: fixture,
+    encoding: 'utf8',
+  });
+}
+
 beforeEach(() => {
   fixture = mkdtempSync(join(tmpdir(), 'paes-vault-inventory-'));
   vault = join(fixture, 'PAES M1');
@@ -59,6 +75,74 @@ describe('inventoryVault', () => {
     symlinkSync(type === 'file' ? privateNote : external, join(vault, 'outside.md'));
 
     expect(() => inventoryVault(vault)).toThrow(/outside the vault/i);
+  });
+
+  it.each([false, true])('rejects a file opened through a swapped ancestor before reading it (restore ancestor: %s)', (restore) => {
+    const parent = join(vault, 'notes');
+    const external = join(fixture, 'external');
+    mkdirSync(parent);
+    mkdirSync(external);
+    writeFileSync(join(parent, 'Apuntes.md'), 'hello');
+    writeFileSync(join(external, 'Apuntes.md'), 'outside the vault');
+
+    const result = runWithFsHook(`
+      const parent = join(vault, 'notes');
+      const moved = join(fixture, 'moved-notes');
+      const open = fs.openSync;
+      let externalFd;
+      fs.openSync = (path, ...args) => {
+        if (typeof path !== 'string' || basename(path) !== 'Apuntes.md') return open(path, ...args);
+        fs.renameSync(parent, moved);
+        fs.symlinkSync(join(fixture, 'external'), parent);
+        try {
+          externalFd = open(path, ...args);
+          return externalFd;
+        } finally {
+          if (${restore}) {
+            fs.unlinkSync(parent);
+            fs.renameSync(moved, parent);
+          }
+        }
+      };
+      const read = fs.readSync;
+      fs.readSync = (fd, ...args) => {
+        if (fd === externalFd) throw new Error('Read from the external file descriptor');
+        return read(fd, ...args);
+      };
+    `);
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toMatch(/vault entry (changed|resolves outside)/i);
+    expect(result.stderr).not.toContain('Read from the external file descriptor');
+    expect(result.stdout).toBe('');
+  });
+
+  it('rechecks containment when the ancestor was swapped before capturing the file identity', () => {
+    const parent = join(vault, 'notes');
+    const external = join(fixture, 'external');
+    mkdirSync(parent);
+    mkdirSync(external);
+    writeFileSync(join(parent, 'Apuntes.md'), 'hello');
+    writeFileSync(join(external, 'Apuntes.md'), 'outside the vault');
+
+    const result = runWithFsHook(`
+      const parent = join(vault, 'notes');
+      const realpath = fs.realpathSync.native;
+      let swapped = false;
+      fs.realpathSync.native = (path, ...args) => {
+        const canonical = realpath(path, ...args);
+        if (basename(path) === 'Apuntes.md' && !swapped) {
+          fs.renameSync(parent, join(fixture, 'moved-notes'));
+          fs.symlinkSync(join(fixture, 'external'), parent);
+          swapped = true;
+        }
+        return canonical;
+      };
+    `);
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toMatch(/vault entry changed/i);
+    expect(result.stdout).toBe('');
   });
 
   it('does not traverse an in-vault directory symlink that creates a cycle', () => {
@@ -126,6 +210,46 @@ describe('inventory CLI', () => {
 
     expect(result.status).not.toBe(0);
     expect(existsSync(inside)).toBe(false);
+  });
+
+  it('rejects an output directory redirected into the vault immediately after realpath', () => {
+    const directory = join(fixture, 'exports');
+    mkdirSync(directory);
+
+    const result = runWithFsHook(`
+      const realpath = fs.realpathSync.native;
+      fs.realpathSync.native = (path, ...args) => {
+        const canonical = realpath(path, ...args);
+        if (basename(path) === 'exports') {
+          fs.renameSync(canonical, join(fixture, 'moved-exports'));
+          fs.symlinkSync(vault, canonical);
+        }
+        return canonical;
+      };
+    `, ['--output', join(directory, 'inventory.json')]);
+
+    expect(result.status).not.toBe(0);
+    expect(existsSync(join(vault, 'inventory.json'))).toBe(false);
+  });
+
+  it('anchors creation outside the vault when the checked output pathname is redirected at open', () => {
+    const directory = join(fixture, 'exports');
+    mkdirSync(directory);
+
+    const result = runWithFsHook(`
+      const write = fs.writeFileSync;
+      fs.writeFileSync = (path, ...args) => {
+        if (basename(path) === 'inventory.json') {
+          fs.renameSync(join(fixture, 'exports'), join(fixture, 'moved-exports'));
+          fs.symlinkSync(vault, join(fixture, 'exports'));
+        }
+        return write(path, ...args);
+      };
+    `, ['--output', join(directory, 'inventory.json')]);
+
+    expect(existsSync(join(vault, 'inventory.json'))).toBe(false);
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(readFileSync(join(fixture, 'moved-exports', 'inventory.json'), 'utf8'))).toEqual({ entries: [] });
   });
 
   it('does not overwrite an existing output that is hard-linked to a vault note', () => {
