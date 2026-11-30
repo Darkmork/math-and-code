@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { inflateSync } from 'node:zlib';
 import { decode as decodePng } from 'fast-png';
 import katex from 'katex';
@@ -325,6 +326,7 @@ function checkBody(body, item, assets) {
   const completeNote = markdownParser.parse(body + '\n', environment);
   for (const value of values) checkTokens(markdownParser.parse(value + '\n', environment), assets);
   checkTokens(completeNote, assets);
+  return environment;
 }
 
 const svgElements = new Set(('svg g defs title desc symbol use path rect circle ellipse line polyline polygon ' +
@@ -419,6 +421,10 @@ function readAsset(root, asset) {
   if (isAbsolute(fromRoot) || fromRoot === '..' || fromRoot.startsWith('..' + sep)) throw new Error('Asset resolves outside the item folder.');
   if (!statSync(actual).isFile()) throw new Error('Expected a regular asset file: ' + asset.path);
   const bytes = readFileSync(actual);
+  return verifyAssetBytes(asset, bytes);
+}
+
+function verifyAssetBytes(asset, bytes) {
   const sha256 = createHash('sha256').update(bytes).digest('hex');
   if (asset.sha256 && asset.sha256 !== sha256) throw new Error('Asset SHA256 differs from the declared digest: ' + asset.path);
   switch (extname(asset.path).toLowerCase()) {
@@ -443,8 +449,37 @@ function locateNote(input) {
   return { root, filename };
 }
 
-function readPortableRecord(markdown, itemDirectory) {
-  if (typeof itemDirectory !== 'string' || !itemDirectory) throw new Error('Provide the item directory.');
+// Token boundaries distinguish real figures from the same spelling inside code, math or escapes.
+// Preserve the exact intervening source (including currency escapes) for the exam renderer.
+function replaceMedia(source, environment, replace) {
+  const state = new markdownParser.inline.State(source, markdownParser, environment, []);
+  let text = '';
+  while (state.pos < state.posMax) {
+    const start = state.pos;
+    markdownParser.inline.skipToken(state);
+    const literal = source.slice(start, state.pos);
+    if (!/^[![<]/u.test(literal)) {
+      text += literal;
+      continue;
+    }
+    const tokens = [];
+    markdownParser.inline.parse(literal, markdownParser, environment, tokens);
+    const first = tokens[0];
+    if (first?.type === 'image') text += replace(first.attrGet('src'), first.content);
+    else if (first?.type === 'obsidian_target') {
+      const alias = literal.slice(literal.indexOf('[[') + 2, -2).split('|')[1];
+      text += replace(first.content, alias && !/^\d+(?:x\d+)?$/u.test(alias) ? alias : undefined);
+    } else if (first?.type === 'link_open') {
+      const cursor = new markdownParser.inline.State(literal, markdownParser, environment, []);
+      const end = markdownParser.helpers.parseLinkLabel(cursor, 0);
+      const label = end >= 0 ? replaceMedia(literal.slice(1, end), environment, replace) : '';
+      text += replace(first.attrGet('href'), label);
+    } else text += literal;
+  }
+  return text;
+}
+
+function readPortableRecord(markdown, loadAsset) {
   const { item, body } = parseRecord(markdown);
   const assetsByPath = new Map();
   for (const asset of item.assets ?? []) {
@@ -452,27 +487,49 @@ function readPortableRecord(markdown, itemDirectory) {
     if (assetsByPath.has(asset.path)) throw new Error('Duplicate asset path: ' + asset.path);
     assetsByPath.set(asset.path, asset);
   }
-  checkBody(body, item, assetsByPath);
-  const assets = [...assetsByPath.keys()].sort().map(path => readAsset(realpathSync(itemDirectory), assetsByPath.get(path)));
-  return { item, assets };
+  const environment = checkBody(body, item, assetsByPath);
+  const assets = [...assetsByPath.keys()].sort().map(path => loadAsset(assetsByPath.get(path)));
+  return { item, assets,
+    parseField: value => markdownParser.parse(value, environment),
+    replaceInlineMedia: (value, replace) => replaceMedia(value, environment, replace),
+  };
 }
 
 /** Verify the canonical note, its reviewed content binding and its local figure bytes. */
 export function parseItemNote(markdown, itemDirectory) {
-  return readPortableRecord(markdown, itemDirectory).item;
+  if (typeof itemDirectory !== 'string' || !itemDirectory) throw new Error('Provide the item directory.');
+  return readPortableRecord(markdown, asset => readAsset(realpathSync(itemDirectory), asset)).item;
 }
 
 /** An in-memory, JSON-safe copy of the complete private item. No writes to the source vault. */
 export function exportPortableItem(itemDirectory) {
   const { root, filename } = locateNote(itemDirectory);
   const markdown = readFileSync(filename, 'utf8');
-  const { item, assets } = readPortableRecord(markdown, root);
+  const { item, assets } = readPortableRecord(markdown, asset => readAsset(root, asset));
+  return { item, note: { path: basename(filename), markdown }, assets, sha256: portableDigest(markdown, assets) };
+}
 
+function portableDigest(markdown, assets) {
   // SHA-256 of an unambiguous manifest of the source bytes and ordered asset names/digests.
   const noteDigest = createHash('sha256').update(markdown).digest('hex');
   const manifest = [noteDigest, assets.map(({ path, sha256 }) => [path, sha256])];
-  const sha256 = createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
-  return { item, note: { path: basename(filename), markdown }, assets, sha256 };
+  return createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+}
+
+/** Verify a JSON portable export without trusting its parsed fields or hydrated figure bytes. */
+export function verifyPortableExport(bundle) {
+  const markdown = bundle.note.markdown;
+  const byPath = new Map(bundle.assets.map(asset => [asset.path, asset]));
+  if (bundle.sha256 !== portableDigest(markdown, bundle.assets)) throw new Error('Portable note digest mismatch.');
+  const verified = readPortableRecord(markdown, asset => {
+    const copy = byPath.get(asset.path);
+    if (!copy) throw new Error('Missing portable asset: ' + asset.path);
+    return verifyAssetBytes(asset, Buffer.from(copy.base64, 'base64'));
+  });
+  if (!isDeepStrictEqual(verified.item, bundle.item) || !isDeepStrictEqual(verified.assets, bundle.assets)) {
+    throw new Error('Portable bundle differs from the canonical note or assets.');
+  }
+  return verified;
 }
 
 /** @returns {{ valid: boolean, errors: string[] }} */
