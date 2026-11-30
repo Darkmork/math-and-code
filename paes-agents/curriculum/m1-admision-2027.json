@@ -1,0 +1,39 @@
+{
+  "test": "M1",
+  "version": "admision-2027",
+  "verified": true,
+  "officialSourceId": "demre-m1-admision-2027",
+  "officialSourceUrl": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf",
+  "publishedOn": "2026-03-19",
+  "gradeRange": { "from": "7° básico", "to": "2° medio" },
+  "totalQuestions": 65,
+  "scoredQuestions": 60,
+  "optionCounts": [4],
+  "singleCorrectAnswer": true,
+  "durationMinutes": 140,
+  "supportsDataSufficiency": false,
+  "axes": ["numeros", "algebra_y_funciones", "geometria", "probabilidad_y_estadistica"],
+  "skills": ["resolver_problemas", "modelar", "representar", "argumentar"],
+  "contents": {
+    "numeros": ["Números enteros y racionales", "Porcentaje", "Potencias y raíces enésimas"],
+    "algebra_y_funciones": [
+      "Expresiones algebraicas",
+      "Proporcionalidad",
+      "Ecuaciones e inecuaciones de primer grado",
+      "Sistemas de ecuaciones lineales (2×2)",
+      "Función lineal y afín",
+      "Función cuadrática"
+    ],
+    "geometria": [
+      "Figuras geométricas",
+      "Cuerpos geométricos",
+      "Transformaciones isométricas",
+      "Semejanza y proporcionalidad de figuras"
+    ],
+    "probabilidad_y_estadistica": [
+      "Representación de datos a través de tablas y gráficos",
+      "Medidas de posición",
+      "Reglas de las probabilidades"
+    ]
+  }
+}

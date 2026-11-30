@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PAES curriculum record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "test", "version", "verified", "officialSourceId", "officialSourceUrl", "publishedOn",
+    "gradeRange", "totalQuestions", "scoredQuestions", "optionCounts", "singleCorrectAnswer",
+    "durationMinutes", "supportsDataSufficiency", "axes", "skills"
+  ],
+  "properties": {
+    "test": { "enum": ["M1", "M2"] },
+    "version": { "$ref": "#/$defs/version" },
+    "verified": { "const": true },
+    "officialSourceId": { "$ref": "#/$defs/text" },
+    "officialSourceUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "publishedOn": { "type": "string", "format": "date" },
+    "gradeRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "$ref": "#/$defs/text" },
+        "to": { "$ref": "#/$defs/text" }
+      }
+    },
+    "totalQuestions": { "type": "integer", "minimum": 1 },
+    "scoredQuestions": { "type": "integer", "minimum": 1 },
+    "optionCounts": {
+      "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": [4, 5] }
+    },
+    "singleCorrectAnswer": { "const": true },
+    "durationMinutes": { "type": "integer", "minimum": 1 },
+    "supportsDataSufficiency": { "type": "boolean" },
+    "axes": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "enum": ["numeros", "algebra_y_funciones", "geometria", "probabilidad_y_estadistica"] }
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": { "enum": ["resolver_problemas", "modelar", "representar", "argumentar"] }
+    },
+    "contents": { "$ref": "#/$defs/topicsByAxis" },
+    "baseCurriculumVersion": { "$ref": "#/$defs/version" },
+    "extensions": { "$ref": "#/$defs/topicsByAxis" }
+  },
+  "if": { "properties": { "test": { "const": "M1" } } },
+  "then": {
+    "required": ["contents"],
+    "properties": {
+      "optionCounts": { "const": [4] },
+      "supportsDataSufficiency": { "const": false },
+      "baseCurriculumVersion": false,
+      "extensions": false
+    }
+  },
+  "else": {
+    "required": ["baseCurriculumVersion", "extensions"],
+    "properties": {
+      "optionCounts": { "const": [4, 5] },
+      "supportsDataSufficiency": { "const": true }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "version": { "type": "string", "pattern": "^admision-[0-9]{4}$" },
+    "topics": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+    "topicsByAxis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numeros", "algebra_y_funciones", "geometria", "probabilidad_y_estadistica"],
+      "properties": {
+        "numeros": { "$ref": "#/$defs/topics" },
+        "algebra_y_funciones": { "$ref": "#/$defs/topics" },
+        "geometria": { "$ref": "#/$defs/topics" },
+        "probabilidad_y_estadistica": { "$ref": "#/$defs/topics" }
+      }
+    }
+  }
+}

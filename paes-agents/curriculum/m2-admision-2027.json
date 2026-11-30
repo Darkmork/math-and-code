@@ -1,0 +1,39 @@
+{
+  "test": "M2",
+  "version": "admision-2027",
+  "verified": true,
+  "officialSourceId": "demre-m2-admision-2027",
+  "officialSourceUrl": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m2.pdf",
+  "publishedOn": "2026-03-19",
+  "gradeRange": { "from": "7° básico", "to": "4° medio" },
+  "totalQuestions": 55,
+  "scoredQuestions": 50,
+  "optionCounts": [4, 5],
+  "singleCorrectAnswer": true,
+  "durationMinutes": 140,
+  "supportsDataSufficiency": true,
+  "axes": ["numeros", "algebra_y_funciones", "geometria", "probabilidad_y_estadistica"],
+  "skills": ["resolver_problemas", "modelar", "representar", "argumentar"],
+  "baseCurriculumVersion": "admision-2027",
+  "extensions": {
+    "numeros": ["números reales", "matemática financiera", "logaritmos"],
+    "algebra_y_funciones": [
+      "clasificación de soluciones de sistemas 2×2",
+      "funciones potencia, exponencial y logarítmica",
+      "funciones seno y coseno"
+    ],
+    "geometria": [
+      "homotecia",
+      "razones trigonométricas",
+      "relaciones métricas en la circunferencia",
+      "esfera",
+      "rectas en el plano"
+    ],
+    "probabilidad_y_estadistica": [
+      "dispersión",
+      "probabilidad condicional",
+      "permutación y combinatoria",
+      "modelos binomial y normal"
+    ]
+  }
+}

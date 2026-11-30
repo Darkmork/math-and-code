@@ -1,0 +1,34 @@
+{
+  "sources": [
+    {
+      "id": "demre-m1-admision-2027",
+      "title": "Temario PAES Regular Competencia Matemática 1, Admisión 2027",
+      "url": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf",
+      "holder": "DEMRE, Universidad de Chile",
+      "license": "DEMRE-REFERENCE-ONLY",
+      "allowedUses": ["curriculum_reference"],
+      "attribution": "DEMRE, Universidad de Chile. Temario PAES Regular Competencia Matemática 1, Admisión 2027 (19 de marzo de 2026).",
+      "licenseEvidence": "https://demre.cl/politica-privacidad-informacion/general (Titularidad de derechos). La Universidad de Chile declara la titularidad de sus publicaciones y no presenta una licencia abierta para este PDF.",
+      "accessedOn": "2026-11-30",
+      "restrictions": [
+        "Consultar como referencia del marco curricular, estilo y nivel.",
+        "Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA."
+      ]
+    },
+    {
+      "id": "demre-m2-admision-2027",
+      "title": "Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027",
+      "url": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m2.pdf",
+      "holder": "DEMRE, Universidad de Chile",
+      "license": "DEMRE-REFERENCE-ONLY",
+      "allowedUses": ["curriculum_reference"],
+      "attribution": "DEMRE, Universidad de Chile. Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027 (19 de marzo de 2026).",
+      "licenseEvidence": "https://demre.cl/politica-privacidad-informacion/general (Titularidad de derechos). La Universidad de Chile declara la titularidad de sus publicaciones y no presenta una licencia abierta para este PDF.",
+      "accessedOn": "2026-11-30",
+      "restrictions": [
+        "Consultar como referencia del marco curricular, estilo y nivel.",
+        "Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA."
+      ]
+    }
+  ]
+}
