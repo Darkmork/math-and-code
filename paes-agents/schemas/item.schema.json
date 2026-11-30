@@ -109,9 +109,10 @@
     },
     "history": {
       "type": "array",
+      "description": "New events record their item version. A leading run of legacy operator events may omit version and counts as version 1.",
       "items": {
         "type": "object",
-        "required": ["from", "to", "version"],
+        "required": ["from", "to"],
         "properties": {
           "from": { "$ref": "#/properties/status" },
           "to": { "$ref": "#/properties/status" },
@@ -122,6 +123,7 @@
           "at": { "type": "string", "format": "date-time" }
         },
         "if": { "required": ["kind"] },
+        "then": { "required": ["version"] },
         "else": { "required": ["actor", "reason", "at"] }
       }
     },

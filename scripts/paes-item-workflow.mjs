@@ -200,15 +200,22 @@ function validateHistory({ history, author, status, version }, errors) {
   let previousStatus = 'NEED';
   let previousVersion = 0;
   let previousTime = -Infinity;
-  let approvedVersion;
+  let hasVersionedHistory = false;
+  let approval;
   Array.from(history).forEach((entry, index) => {
     const location = `history[${index}]`;
+    const recordedVersion = entry?.version;
+    // Legacy operator events can predate version fields, but cannot attest to a later version.
+    const entryVersion = recordedVersion === undefined && !hasVersionedHistory && entry?.kind === undefined
+      ? 1
+      : recordedVersion;
+    if (recordedVersion !== undefined) hasVersionedHistory = true;
     if (!editorialStatuses.includes(entry?.from) || !editorialStatuses.includes(entry?.to)
-      || !Number.isInteger(entry.version) || entry.version < 1 || entry.version > version) {
+      || !Number.isInteger(entryVersion) || entryVersion < 1 || entryVersion > version) {
       errors.push(`Record valid from and to statuses and an item version on ${location}.`);
       return;
     }
-    if (entry.from !== previousStatus || entry.version < previousVersion) {
+    if (entry.from !== previousStatus || entryVersion < previousVersion) {
       errors.push(`${location} must be continuous from NEED and follow item version order.`);
     }
 
@@ -218,8 +225,8 @@ function validateHistory({ history, author, status, version }, errors) {
       }
     } else if (entry.kind === 'metadata_edit') {
       if (entry.from === entry.to && approvedStatuses.includes(entry.from)
-        && approvedVersion === previousVersion && entry.version > previousVersion) {
-        approvedVersion = entry.version;
+        && approval?.version === previousVersion && entryVersion > previousVersion) {
+        approval.version = entryVersion;
       } else {
         errors.push(`${location} must carry the current approval forward to a newer metadata version in the same status.`);
       }
@@ -231,19 +238,19 @@ function validateHistory({ history, author, status, version }, errors) {
     } else {
       previousTime = Date.parse(entry.at);
       if (entry.to === 'APPROVED') {
-        if (isAuthor(entry.actor, author)) errors.push(`The author cannot approve their own item in ${location}.`);
-        else approvedVersion = entry.version;
+        approval = { actor: entry.actor, version: entryVersion, location };
       }
     }
 
-    if (!approvedStatuses.includes(entry.to)) approvedVersion = undefined;
-    else if (approvedVersion !== entry.version) errors.push(`${location} requires approval for item version ${entry.version}.`);
+    if (!approvedStatuses.includes(entry.to)) approval = undefined;
+    else if (approval?.version !== entryVersion) errors.push(`${location} requires approval for item version ${entryVersion}.`);
     previousStatus = entry.to;
-    previousVersion = entry.version;
+    previousVersion = entryVersion;
   });
   if (previousStatus !== status) errors.push('The current status in item history must match the recorded status.');
-  if (approvedStatuses.includes(status) && approvedVersion !== version) {
-    errors.push('Record approval for the current version and review cycle in item history.');
+  if (approvedStatuses.includes(status)) {
+    if (!approval || approval.version !== version) errors.push('Record approval for the current version and review cycle in item history.');
+    else if (isAuthor(approval.actor, author)) errors.push(`The author cannot approve their own item in ${approval.location}.`);
   }
 }
 
@@ -368,7 +375,8 @@ export function invalidateReviews(previous, next) {
     result.history = [...previous.history, {
       kind: 'review_invalidation', from: previous.status, to: result.status, version: next.version,
     }];
-  } else if (!reviewInvalidated && next.version > previous.version && approvedStatuses.includes(previous.status)) {
+  } else if (!reviewInvalidated && next.version > previous.version
+    && approvedStatuses.includes(previous.status) && validateItem(previous).valid) {
     result.history = [...previous.history, {
       kind: 'metadata_edit', from: previous.status, to: previous.status, version: next.version,
     }];

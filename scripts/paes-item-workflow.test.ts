@@ -12,6 +12,10 @@ function entry(from: string, to: string) {
   return { ...transition, from, to, version: 1 };
 }
 
+function legacyEntry({ from, to, actor, reason, at }: ReturnType<typeof entry>) {
+  return { from, to, actor, reason, at };
+}
+
 const briefHistory = [entry('NEED', 'BRIEF')];
 const draftHistory = [...briefHistory, entry('BRIEF', 'DRAFT')];
 const parallelHistory = [...draftHistory, entry('DRAFT', 'PARALLEL_REVIEW')];
@@ -191,6 +195,30 @@ describe('validateItem', () => {
     expectInvalid({ ...approved, version: 2 }, /approval.*version/i);
   });
 
+  it('reports invalid approval when both item version and history are missing', () => {
+    expectInvalid({ ...approved, version: undefined, history: [] }, /approval.*version/i);
+  });
+
+  it('accepts an unversioned legacy approval only for the initial version', () => {
+    const legacy = { ...approved, history: approved.history.map(legacyEntry) };
+    expect(validateItem(legacy).valid).toBe(true);
+    expectInvalid({ ...legacy, version: 2 }, /approval.*version/i);
+    expect(() => transitionItem({ ...legacy, version: 2 }, { ...transition, to: 'AVAILABLE_FOR_EXAM' }))
+      .toThrow(/approval.*version/i);
+  });
+
+  it('does not carry a stale legacy approval forward through a metadata edit', () => {
+    const stale = { ...approved, version: 2, history: approved.history.map(legacyEntry) };
+    const edited = invalidateReviews(stale, { ...stale, version: 3, unit: 'Álgebra y funciones' });
+    expectInvalid(edited, /approval.*version/i);
+  });
+
+  it('requires explicit versions after versioned events begin', () => {
+    const unversioned = legacyEntry(entry('APPROVED', 'AVAILABLE_FOR_EXAM'));
+    expectInvalid({ ...approved, status: 'AVAILABLE_FOR_EXAM', history: [...approved.history, unversioned] },
+      /version.*history/i);
+  });
+
   it('rejects an attempted return to approval after retirement', () => {
     const retired = { ...transition, from: 'APPROVED', to: 'RETIRED', version: 1 };
     const fabricated = { ...transition, from: 'RETIRED', to: 'APPROVED', version: 1 };
@@ -203,6 +231,17 @@ describe('validateItem', () => {
 });
 
 describe('transitionItem', () => {
+  it('advances a valid legacy brief while preserving its original history', () => {
+    const oldEntry = legacyEntry(briefHistory[0]);
+    const brief = { ...draft, status: 'BRIEF', version: 2, history: [oldEntry] };
+    expect(validateItem(brief).valid).toBe(true);
+
+    const advanced = transitionItem(brief, { ...transition, to: 'DRAFT' });
+    expect(advanced.history).toEqual([oldEntry, { ...entry('BRIEF', 'DRAFT'), version: 2 }]);
+    expect(brief.history).toEqual([oldEntry]);
+    expect(validateItem(advanced).valid).toBe(true);
+  });
+
   it('follows the editorial and post-pilot sequence and appends an immutable history entry', () => {
     const need = {
       itemId: draft.itemId, version: draft.version, status: 'NEED', prueba: draft.prueba,
@@ -303,6 +342,18 @@ describe('invalidateReviews', () => {
     const calibrated = transitionItem({ ...edited, reviews }, { ...transition, to: 'PROVISIONALLY_CALIBRATED' });
     expectInvalid({ ...calibrated, status: 'APPROVED' }, /approval|current status/i);
     expect(validateItem(transitionItem(calibrated, { ...transition, to: 'APPROVED' })).valid).toBe(true);
+  });
+
+  it('lets a former approver author a new version with a fresh independent approval', () => {
+    const edited = invalidateReviews(approved, { ...approved, version: 2, author: approval.actor });
+    expect(validateItem(edited).valid).toBe(true);
+    const ready = transitionItem({ ...edited, reviews }, { ...transition, to: 'PROVISIONALLY_CALIBRATED' });
+    expect(() => transitionItem(ready, { ...transition, to: 'APPROVED' })).toThrow(/author.*approve/i);
+    const accepted = transitionItem(ready, { ...transition, to: 'APPROVED', actor: 'coordinator-2' });
+
+    expect(validateItem(accepted).valid).toBe(true);
+    expect(accepted.history[approved.history.length - 1]).toEqual(approval);
+    expect(accepted.history.at(-1)).toMatchObject({ to: 'APPROVED', actor: 'coordinator-2', version: 2 });
   });
 
   it.each([
