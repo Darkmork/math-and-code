@@ -396,3 +396,51 @@ it.each(["$``sí''$ y ``un ejemplo``.", "$\\text{la marca ``}$ y ``un ejemplo``.
   writeFileSync(note, renderItemNote({ ...item, stem }));
   expect(exportPortableItem(note).item.stem).toBe(stem);
 });
+
+it.each(['https://example.org/recta.svg', 'assets/faltante.svg'])
+('rejects a fence in the stem that hides a later definition for %s', target => {
+  const record = { ...item, stem: 'Lea ![la recta][figura].\n\n~~~text\nejemplo',
+    data: '[figura]: ' + target, resolution: '~~~\nFin.' };
+  writeFileSync(note, renderItemNote(record));
+  expect(() => exportPortableItem(note)).toThrow(/fence/i);
+});
+
+it('requires a fence to close in the individual alternative where it opens', () => {
+  const options = [{ key: 'A', text: '  ~~~~text\n~~~' }, { key: 'B', text: '~~~~' }, ...item.options.slice(2)];
+  writeFileSync(note, renderItemNote({ ...item, options }));
+  expect(() => exportPortableItem(note)).toThrow(/fence/i);
+});
+
+it.each(['https://example.org/recta.svg', 'assets/faltante.svg'])
+('rejects conflicting definitions even when the first figure is local and the later one is %s', target => {
+  const stem = 'Lea ![la recta][figura  uno].\n\n[FIGURA UNO]: assets/recta.svg\n[figura uno]:\n  ' + target;
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(() => exportPortableItem(note)).toThrow(/conflict/i);
+});
+
+it('rejects conflicting unused references defined in different canonical fields', () => {
+  const data = '> [Gráfico]: assets/recta.svg';
+  const resolution = '- [GRÁFICO]: assets/otro.svg';
+  writeFileSync(note, renderItemNote({ ...item, data, resolution }));
+  expect(() => exportPortableItem(note)).toThrow(/conflict/i);
+});
+
+it('accepts repeated local references with equivalent destinations and different captions', () => {
+  const stem = 'Lea ![la recta][figura].\n\n[Figura]: <assets/recta.svg> "Una recta"';
+  const data = '[figura]: ./assets/recta.svg "El gráfico"';
+  writeFileSync(note, renderItemNote({ ...item, stem, data }));
+  expect(exportPortableItem(note).item.stem).toBe(stem);
+});
+
+it('distinguishes a fragment from an encoded filename in duplicate definitions', () => {
+  const stem = 'Lea [figura].\n\n[figura]: #recta\n[figura]: %23recta';
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(() => exportPortableItem(note)).toThrow(/conflict/i);
+});
+
+it.each(["$``cuesta \\$2''$ y ``un ejemplo``.", "$`\\verb|$|'$ y `un ejemplo`.",
+  "$$``a \\verb*+$+ b''$$ y ``un ejemplo``.", "$``[a\\$2''$ y ](assets/recta.svg) con ``un ejemplo``."])
+('preserves quoted TeX dollar signs followed by Markdown code %s', stem => {
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(exportPortableItem(note).item.stem).toBe(stem);
+});

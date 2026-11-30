@@ -160,6 +160,33 @@ literalParser.validateLink = markdownParser.validateLink;
 literalParser.inline.ruler.before('link', 'obsidian_target', obsidianTarget);
 markdownParser.inline.ruler.before('link', 'obsidian_target', obsidianTarget);
 
+// Parse each definition with CommonMark's reference rule, including nested
+// and multiline definitions. A fresh table exposes even the later duplicates.
+literalParser.block.ruler.enableOnly('reference');
+const [readReference] = literalParser.block.ruler.getRules('');
+function normalizedDestination(href) {
+  // Reserved URI characters retain their role (e.g. a literal # versus %23).
+  return decodeURI(href).replace(/^\.\//u, '');
+}
+markdownParser.block.ruler.at('reference', (state, start, end, silent) => {
+  if (state.src[state.bMarks[start] + state.tShift[start]] !== '[') return false;
+  if (silent) return readReference(state, start, end, true);
+  const references = state.env.references;
+  const definition = Object.create(null);
+  state.env.references = definition;
+  const matched = readReference(state, start, end, false);
+  state.env.references = references;
+  if (matched) {
+    const label = state.tokens.at(-1).meta.label;
+    const previous = references[label];
+    if (previous && normalizedDestination(previous.href) !== normalizedDestination(definition[label].href)) {
+      throw new Error('Conflicting destinations for reference: ' + label);
+    }
+    references[label] ??= definition[label];
+  }
+  return matched;
+});
+
 markdownParser.block.ruler.before('fence', 'paes_display_math', (state, start, end, silent) => {
   const line = i => state.src.slice(state.bMarks[i] + state.tShift[i], state.eMarks[i]).trimEnd();
   if (line(start) !== '$$') return false;
@@ -175,49 +202,83 @@ markdownParser.block.ruler.before('fence', 'paes_display_math', (state, start, e
   return true;
 }, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
 
+function texEscapeEnd(source, pos, end) {
+  if (!source.startsWith('\\verb', pos)) return pos + 2;
+  let marker = pos + 5;
+  if (source[marker] === '*') marker++;
+  if (marker >= end || /[A-Za-z\s]/u.test(source[marker])) return pos + 2;
+  for (let i = marker + 1; i < end && source[i] !== '\n'; i++) {
+    if (source[i] === source[marker]) return i + 1;
+  }
+  return pos + 2; // KaTeX diagnoses an unfinished verbatim command.
+}
+
+function crossesLiteral(state, starts, close) {
+  const cursor = new literalParser.inline.State(state.src, literalParser, state.env, []);
+  cursor.posMax = state.posMax;
+  return starts.some(start => {
+    cursor.pos = start;
+    literalParser.inline.skipToken(cursor);
+    return cursor.pos > close;
+  });
+}
+
+// Scan TeX first. Markdown cannot advance the cursor inside an expression.
+// At its proposed end, an unpaired quote or bracket may have opened a
+// Markdown literal containing that dollar (e.g. an incomplete formula
+// followed by a code sample). Such a dollar cannot terminate the formula.
+function mathClose(state, start, delimiter) {
+  const { src, posMax } = state;
+  const literalStarts = [];
+  let quote;
+  let depth = 0;
+  for (let pos = start; pos < posMax;) {
+    const char = src[pos];
+    if (char === '\\') {
+      pos = texEscapeEnd(src, pos, posMax);
+      continue;
+    }
+    if (char === '{') depth++;
+    if (char === '}' && depth) depth--;
+    if (!depth && char === '[') literalStarts.push(pos);
+    if (!depth && char === '`') {
+      const opening = pos;
+      while (pos < posMax && src[pos] === '`') pos++;
+      quote ??= { end: "'".repeat(pos - opening), firstLiteral: literalStarts.length };
+      literalStarts.push(opening);
+      continue;
+    }
+    if (!depth && char === "'" && quote && src.startsWith(quote.end, pos)) {
+      pos += quote.end.length;
+      literalStarts.length = quote.firstLiteral;
+      quote = undefined;
+      continue;
+    }
+    if (!depth && char === '$') {
+      if (pos === start || !src.startsWith(delimiter, pos) || src[pos + delimiter.length] === '$') return -1;
+      return literalStarts.length && crossesLiteral(state, literalStarts, pos) ? -1 : pos;
+    }
+    pos++;
+  }
+  return -1;
+}
+
 markdownParser.inline.ruler.before('escape', 'paes_math', (state, silent) => {
   if (state.src[state.pos] !== '$') return false;
   const delimiter = state.src.startsWith('$$', state.pos) ? '$$' : '$';
-  const contentStart = state.pos + delimiter.length;
-  const cursor = new literalParser.inline.State(state.src, literalParser, state.env, []);
-  cursor.pos = contentStart;
-  cursor.posMax = state.posMax;
-  let groupDepth = 0;
-  while (cursor.pos < cursor.posMax) {
-    const char = state.src[cursor.pos];
-    if (char === '\\') {
-      const verbatim = /^\\verb\*?([^\sA-Za-z])([^\n]*?)\1/u.exec(state.src.slice(cursor.pos, cursor.posMax));
-      cursor.pos += verbatim ? verbatim[0].length : 2;
-      continue;
-    }
-    if (char === '{') groupDepth++;
-    if (char === '}' && groupDepth > 0) groupDepth--;
-    if (char !== '$') {
-      // Inside a TeX group all characters, including backticks, belong to TeX.
-      // Paired TeX quotation marks can also occur outside groups.
-      const quote = !groupDepth && char === '`' &&
-        /^(``[^$\n]*?''|`[^$\n]*?')/u.exec(state.src.slice(cursor.pos, cursor.posMax));
-      if (quote) cursor.pos += quote[0].length;
-      else if (!groupDepth && (char === '`' || char === '[' || char === '!')) literalParser.inline.skipToken(cursor);
-      else cursor.pos++;
-      continue;
-    }
-    const close = cursor.pos;
-    while (cursor.pos < cursor.posMax && state.src[cursor.pos] === '$') cursor.pos++;
-    if (cursor.pos - close !== delimiter.length || close === contentStart) {
-      if (silent) return false;
-      throw new Error('Mismatched math delimiters.');
-    }
-    if (!silent) {
-      const token = state.push('paes_math', '', 0);
-      token.markup = delimiter;
-      token.content = state.src.slice(contentStart, close);
-    }
-    state.pos = cursor.pos;
-    return true;
+  const start = state.pos + delimiter.length;
+  const close = mathClose(state, start, delimiter);
+  if (close < 0) {
+    if (silent) return false;
+    throw new Error('Unclosed or mismatched math delimiter.');
   }
-  if (silent) return false;
-  throw new Error('Unclosed math delimiter.');
+  if (!silent) {
+    const token = state.push('paes_math', '', 0);
+    token.markup = delimiter;
+    token.content = state.src.slice(start, close);
+  }
+  state.pos = close + delimiter.length;
+  return true;
 });
 
 function validateMath(token) {
@@ -233,8 +294,14 @@ function validateMath(token) {
 
 function checkTokens(tokens, assets) {
   for (const token of tokens) {
-    if (token.type === 'fence' && /^(query|dataview|dataviewjs)(?:\s|$)/iu.test(token.info.trim())) {
-      throw new Error('Replace the vault query with its materialized results.');
+    if (token.type === 'fence') {
+      // Inputs end with a newline. A closed fence spans the content lines
+      // plus both marker lines, including inside block quotes and lists.
+      const contentLines = token.content.split('\n').length - 1;
+      if (token.map[1] - token.map[0] !== contentLines + 2) throw new Error('Unclosed code fence in a canonical field.');
+      if (/^(query|dataview|dataviewjs)(?:\s|$)/iu.test(token.info.trim())) {
+        throw new Error('Replace the vault query with its materialized results.');
+      }
     }
     if (token.type === 'link_open') checkTarget(token.attrGet('href'), assets);
     if (token.type === 'image') checkTarget(token.attrGet('src'), assets);
@@ -249,13 +316,14 @@ function checkTokens(tokens, assets) {
 }
 
 function checkBody(body, item, assets) {
-  const values = [item.stem, item.data, item.resolution, ...(item.options ?? []).map(option => option.text),
+  const values = [item.stem, item.data, item.correctKey, item.resolution, ...(item.options ?? []).map(option => option.text),
     ...(item.distractors ?? []).map(entry => entry.rationale)].filter(value => value !== undefined);
   // References apply to the whole note. Block boundaries, including code fences
   // and display math, stay within the authored question, option or answer field.
-  const environment = {};
-  checkTokens(markdownParser.parse(body, environment), assets);
-  for (const value of values) checkTokens(markdownParser.parse(value, environment), assets);
+  const environment = { references: Object.create(null) };
+  const completeNote = markdownParser.parse(body + '\n', environment);
+  for (const value of values) checkTokens(markdownParser.parse(value + '\n', environment), assets);
+  checkTokens(completeNote, assets);
 }
 
 const svgElements = new Set(('svg g defs title desc symbol use path rect circle ellipse line polyline polygon ' +
