@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PAES item record",
+  "description": "Canonical editorial item. Run validateItem to check curriculum membership, source rights, option keys, review independence and history.",
+  "type": "object",
+  "required": ["itemId", "version", "status", "prueba", "curriculumVersion", "eje", "habilidad", "dificultad", "history"],
+  "properties": {
+    "itemId": { "$ref": "#/$defs/text" },
+    "version": { "type": "integer", "minimum": 1 },
+    "status": {
+      "enum": [
+        "NEED", "BRIEF", "DRAFT", "PARALLEL_REVIEW", "REVISION", "REVALIDATION",
+        "PROVISIONALLY_CALIBRATED", "APPROVED", "AVAILABLE_FOR_EXAM", "PILOTED",
+        "EMPIRICALLY_CALIBRATED", "BLOCKED", "RETIRED"
+      ]
+    },
+    "prueba": { "enum": ["M1", "M2"] },
+    "curriculumVersion": { "$ref": "#/$defs/text" },
+    "eje": { "$ref": "#/$defs/text" },
+    "habilidad": { "$ref": "#/$defs/text" },
+    "dificultad": {
+      "type": "object",
+      "required": ["nivel", "etiqueta", "tipo", "justificacion", "confianza"],
+      "properties": {
+        "nivel": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "etiqueta": { "enum": ["muy_baja", "baja", "intermedia", "alta", "muy_alta"] },
+        "tipo": { "const": "editorial_provisional" },
+        "justificacion": { "$ref": "#/$defs/text" },
+        "confianza": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "unit": { "$ref": "#/$defs/text" },
+    "content": { "$ref": "#/$defs/text" },
+    "cognitiveDemand": { "$ref": "#/$defs/text" },
+    "format": {
+      "type": "object",
+      "required": ["type", "optionCount"],
+      "properties": {
+        "type": { "enum": ["standard", "data_sufficiency"] },
+        "optionCount": { "enum": [4, 5] }
+      }
+    },
+    "author": { "$ref": "#/$defs/text" },
+    "stem": { "$ref": "#/$defs/text" },
+    "data": { "$ref": "#/$defs/text" },
+    "options": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["key", "text"],
+        "properties": {
+          "key": { "$ref": "#/$defs/key" },
+          "text": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "correctKey": { "$ref": "#/$defs/key" },
+    "resolution": { "$ref": "#/$defs/text" },
+    "distractors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "rationale"],
+        "properties": {
+          "key": { "$ref": "#/$defs/key" },
+          "rationale": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "representations": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "alt", "provenance", "width", "height"],
+        "properties": {
+          "path": { "$ref": "#/$defs/text" },
+          "alt": { "$ref": "#/$defs/text" },
+          "provenance": { "$ref": "#/$defs/text" },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "estimatedTimeSeconds": { "type": "number", "exclusiveMinimum": 0 },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "source.schema.json" }
+    },
+    "transformationNote": { "$ref": "#/$defs/text" },
+    "reviews": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "math": { "$ref": "#/$defs/review" },
+        "language": { "$ref": "#/$defs/review" },
+        "rights": { "$ref": "#/$defs/review" },
+        "duplicates": { "$ref": "#/$defs/review" }
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "actor", "reason", "at"],
+        "properties": {
+          "from": { "$ref": "#/properties/status" },
+          "to": { "$ref": "#/properties/status" },
+          "actor": { "$ref": "#/$defs/text" },
+          "reason": { "$ref": "#/$defs/text" },
+          "at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "empirical": {
+      "type": "object",
+      "required": ["sampleSize", "difficulty", "discrimination"],
+      "properties": {
+        "sampleSize": { "type": "integer", "minimum": 1 },
+        "difficulty": { "type": "number", "minimum": 0, "maximum": 1 },
+        "discrimination": { "type": "number", "minimum": -1, "maximum": 1 }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "$ref": "#/$defs/completeItemStatus" } }
+      },
+      "then": {
+        "required": [
+          "author", "unit", "content", "cognitiveDemand", "format", "stem", "options", "correctKey",
+          "resolution", "distractors", "representations", "assets", "estimatedTimeSeconds", "sources",
+          "transformationNote", "reviews"
+        ],
+        "properties": { "sources": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "status": { "anyOf": [
+          { "const": "PROVISIONALLY_CALIBRATED" },
+          { "$ref": "#/$defs/approvedStatus" }
+        ] } }
+      },
+      "then": {
+        "properties": {
+          "reviews": {
+            "required": ["math", "language", "rights", "duplicates"],
+            "additionalProperties": { "$ref": "#/$defs/passingReview" }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "$ref": "#/$defs/approvedStatus" } } },
+      "then": {
+        "properties": {
+          "history": {
+            "contains": {
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "const": "PROVISIONALLY_CALIBRATED" },
+                "to": { "const": "APPROVED" }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "EMPIRICALLY_CALIBRATED" } } },
+      "then": { "required": ["empirical"] }
+    },
+    {
+      "if": {
+        "required": ["format"],
+        "properties": { "format": { "properties": { "type": { "const": "standard" } } } }
+      },
+      "then": { "properties": { "format": { "properties": { "optionCount": { "const": 4 } } } } }
+    },
+    {
+      "if": {
+        "required": ["format"],
+        "properties": { "format": { "properties": { "type": { "const": "data_sufficiency" } } } }
+      },
+      "then": { "properties": { "prueba": { "const": "M2" } } }
+    },
+    {
+      "if": {
+        "required": ["format"],
+        "properties": { "format": { "properties": { "optionCount": { "const": 5 } } } }
+      },
+      "then": { "properties": { "options": { "minItems": 5 } } },
+      "else": { "properties": { "options": { "maxItems": 4 } } }
+    }
+  ],
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "key": { "enum": ["A", "B", "C", "D", "E"] },
+    "completeItemStatus": { "enum": [
+      "DRAFT", "PARALLEL_REVIEW", "REVISION", "REVALIDATION", "PROVISIONALLY_CALIBRATED",
+      "APPROVED", "AVAILABLE_FOR_EXAM", "PILOTED", "EMPIRICALLY_CALIBRATED"
+    ] },
+    "approvedStatus": { "enum": ["APPROVED", "AVAILABLE_FOR_EXAM", "PILOTED", "EMPIRICALLY_CALIBRATED"] },
+    "passingReview": { "properties": { "verdict": { "const": "pass" } } },
+    "review": {
+      "type": "object",
+      "required": ["reviewer", "verdict", "evidence"],
+      "properties": {
+        "reviewer": { "$ref": "#/$defs/text" },
+        "verdict": { "enum": ["pass", "revise", "blocked"] },
+        "evidence": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

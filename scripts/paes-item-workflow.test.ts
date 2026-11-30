@@ -1,0 +1,276 @@
+import { describe, expect, it } from 'vitest';
+import sourceRegistry from '../paes-agents/sources/registry.json';
+import { invalidateReviews, transitionItem, validateItem } from './paes-item-workflow.mjs';
+
+const draft = {
+  itemId: 'M1-ALG-000001',
+  version: 1,
+  status: 'DRAFT',
+  prueba: 'M1',
+  curriculumVersion: 'admision-2027',
+  eje: 'algebra_y_funciones',
+  habilidad: 'modelar',
+  unit: 'Álgebra',
+  content: 'Función lineal y afín',
+  cognitiveDemand: 'Traducir una condición a una expresión algebraica.',
+  dificultad: {
+    nivel: 3,
+    etiqueta: 'intermedia',
+    tipo: 'editorial_provisional',
+    justificacion: 'Requiere conectar dos representaciones.',
+    confianza: 0.8,
+  },
+  format: { type: 'standard', optionCount: 4 },
+  author: 'author-1',
+  stem: '¿Cuál es la expresión para el costo total?',
+  data: 'El precio fijo es 10 y cada unidad cuesta 2.',
+  options: [
+    { key: 'A', text: '$10+2x$' },
+    { key: 'B', text: '$2+10x$' },
+    { key: 'C', text: '$12x$' },
+    { key: 'D', text: '$10-2x$' },
+  ],
+  correctKey: 'A',
+  resolution: 'Se suma el costo fijo al producto de $2$ y $x$.',
+  distractors: [
+    { key: 'B', rationale: 'Intercambia las tasas.' },
+    { key: 'C', rationale: 'Multiplica los dos costos por la cantidad.' },
+    { key: 'D', rationale: 'Resta el costo variable.' },
+  ],
+  representations: ['symbolic'],
+  assets: [],
+  estimatedTimeSeconds: 90,
+  sources: [sourceRegistry.sources[0]],
+  transformationNote: 'Ítem original creado a partir del objetivo curricular documentado.',
+  reviews: {},
+  history: [],
+};
+
+const reviews = {
+  math: { reviewer: 'math-1', verdict: 'pass', evidence: 'Se obtuvo A de manera independiente.' },
+  language: { reviewer: 'language-1', verdict: 'pass', evidence: 'El lenguaje es claro.' },
+  rights: { reviewer: 'rights-1', verdict: 'pass', evidence: 'Sólo se usó el objetivo curricular.' },
+  duplicates: { reviewer: 'rights-1', verdict: 'pass', evidence: 'No se detectó coincidencia estructural.' },
+};
+
+const transition = {
+  actor: 'coordinator-1',
+  reason: 'Cierre de la etapa editorial.',
+  at: '2026-11-30T17:20:00.000Z',
+};
+const approval = { ...transition, from: 'PROVISIONALLY_CALIBRATED', to: 'APPROVED' };
+const approved = { ...draft, status: 'APPROVED', reviews, history: [approval] };
+const pilotMetrics = { sampleSize: 120, difficulty: 0.63, discrimination: 0.32 };
+
+function expectInvalid(item: unknown, error: RegExp) {
+  const result = validateItem(item);
+  expect(result.valid).toBe(false);
+  expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(error)]));
+}
+
+describe('validateItem', () => {
+  it('accepts complete draft and approved item records', () => {
+    expect(validateItem(draft)).toEqual({ valid: true, errors: [] });
+    expect(validateItem(approved)).toEqual({ valid: true, errors: [] });
+  });
+
+  it.each([
+    ['prueba', undefined], ['prueba', 'M3'], ['eje', undefined], ['eje', 'Algebra'], ['eje', 'constructor'],
+    ['habilidad', undefined], ['habilidad', 'memorizar'],
+    ['dificultad', undefined], ['content', 'matemática financiera'],
+  ])('rejects a missing or invalid %s value %j', (field, value) => {
+    expectInvalid({ ...draft, [field]: value }, new RegExp(field));
+  });
+
+  it.each([
+    ['nivel', undefined], ['nivel', 0], ['nivel', 6], ['nivel', 1.5],
+    ['etiqueta', undefined], ['etiqueta', 'alta'],
+    ['justificacion', undefined], ['justificacion', '  '],
+    ['confianza', undefined], ['confianza', -0.1], ['confianza', 1.1], ['confianza', 'alta'],
+    ['tipo', 'empirica'],
+  ])('rejects invalid provisional difficulty %s value %j', (field, value) => {
+    expectInvalid({ ...draft, dificultad: { ...draft.dificultad, [field]: value } }, new RegExp(field));
+  });
+
+  it('allows M2 extensions on their registered axis', () => {
+    const m2 = { ...draft, prueba: 'M2', content: 'funciones seno y coseno' };
+    expect(validateItem(m2).valid).toBe(true);
+    expectInvalid({ ...m2, eje: 'numeros' }, /content/);
+  });
+
+  it.each([undefined, 'admision-2026', 'admision-2028'])('rejects unverified M2 version %j', (curriculumVersion) => {
+    expectInvalid({ ...approved, prueba: 'M2', curriculumVersion }, /verified curriculum/);
+  });
+
+  it.each([3, 5])('rejects a standard item with %s alternatives', (length) => {
+    const options = [...draft.options, { key: 'E', text: '$10x-2$' }].slice(0, length);
+    expectInvalid({ ...draft, prueba: 'M2', options }, /exactly 4 options/);
+  });
+
+  it.each([4, 5])('accepts explicitly declared M2 Data Sufficiency with %s alternatives', (count) => {
+    const extraOptions = count === 5 ? [{ key: 'E', text: 'Se requiere información adicional.' }] : [];
+    const extraDistractors = count === 5 ? [{ key: 'E', rationale: 'Ignora una condición suficiente.' }] : [];
+    const item = {
+      ...draft,
+      prueba: 'M2',
+      format: { type: 'data_sufficiency', optionCount: count },
+      options: [...draft.options, ...extraOptions],
+      distractors: [...draft.distractors, ...extraDistractors],
+    };
+    expect(validateItem(item).valid).toBe(true);
+    expectInvalid({ ...item, prueba: 'M1' }, /Data Sufficiency.*M2/);
+    expectInvalid({ ...item, format: { type: 'data_sufficiency' } }, /optionCount/);
+  });
+
+  it('rejects duplicate option keys and a correct key without a matching option', () => {
+    expectInvalid({ ...draft, options: [draft.options[0], ...draft.options.slice(0, 3)] }, /option keys/);
+    expectInvalid({ ...draft, correctKey: 'E' }, /correctKey/);
+  });
+
+  it('requires a rationale for each distractor and only for distractors', () => {
+    expectInvalid({ ...draft, distractors: draft.distractors.slice(1) }, /distractors/);
+    expectInvalid({ ...draft, distractors: [{ key: 'A', rationale: 'Incorrecta' }, ...draft.distractors] }, /distractors/);
+  });
+
+  it('rejects an essential figure without provenance or alternative text', () => {
+    expectInvalid({ ...draft, assets: [{ path: 'assets/costo.svg', width: 160, height: 90 }] }, /assets\[0\].*alt/);
+    expectInvalid({ ...draft, assets: [{ path: 'assets/costo.svg', alt: 'Costo', width: 160, height: 90 }] }, /assets\[0\].*provenance/);
+  });
+
+  it('rejects a free source URL with absent license evidence', () => {
+    const source = { ...sourceRegistry.sources[0], license: 'unknown', licenseEvidence: undefined };
+    expectInvalid({ ...approved, sources: [source] }, /sources\[0\].*licenseEvidence/);
+    expectInvalid({ ...approved, sources: [source] }, /sources\[0\].*license/);
+  });
+
+  it('requires an independent reviewer even when approved status was set directly', () => {
+    expectInvalid({ ...approved, reviews: { ...reviews, math: { ...reviews.math, reviewer: draft.author } } }, /author.*review/i);
+  });
+
+  it('requires an approval history entry when approving an item directly', () => {
+    expectInvalid({ ...approved, history: [] }, /approval.*history/i);
+    expectInvalid({ ...approved, history: [{ ...approval, from: 'DRAFT' }] }, /approval.*history/i);
+    expectInvalid({ ...approved, history: [{ ...approval, actor: draft.author }] }, /author.*approve/i);
+  });
+
+  it.each(['math', 'language', 'rights', 'duplicates'])('blocks approval without a passing %s review', (role) => {
+    expectInvalid({ ...approved, reviews: { ...reviews, [role]: undefined } }, new RegExp(role));
+  });
+});
+
+describe('transitionItem', () => {
+  it('follows the editorial and post-pilot sequence and appends an immutable history entry', () => {
+    const need = {
+      itemId: draft.itemId, version: draft.version, status: 'NEED', prueba: draft.prueba,
+      curriculumVersion: draft.curriculumVersion, eje: draft.eje, habilidad: draft.habilidad,
+      dificultad: draft.dificultad, history: [],
+    };
+    const brief = transitionItem(need, { ...transition, to: 'BRIEF' });
+    const started = transitionItem({ ...draft, ...brief }, { ...transition, to: 'DRAFT' });
+    const submitted = transitionItem(started, { ...transition, to: 'PARALLEL_REVIEW' });
+    const revision = transitionItem(submitted, { ...transition, to: 'REVISION' });
+    const revalidation = transitionItem(revision, { ...transition, to: 'REVALIDATION' });
+    const calibrated = transitionItem({ ...revalidation, reviews }, { ...transition, to: 'PROVISIONALLY_CALIBRATED' });
+    const accepted = transitionItem(calibrated, { ...transition, to: 'APPROVED' });
+    const available = transitionItem(accepted, { ...transition, to: 'AVAILABLE_FOR_EXAM' });
+    const piloted = transitionItem(available, { ...transition, to: 'PILOTED' });
+    const measured = transitionItem({ ...piloted, empirical: pilotMetrics }, { ...transition, to: 'EMPIRICALLY_CALIBRATED' });
+    const retired = transitionItem(measured, { ...transition, to: 'RETIRED' });
+
+    expect(retired.status).toBe('RETIRED');
+    expect(retired.history).toHaveLength(11);
+    expect(retired.history[0]).toEqual({ ...transition, from: 'NEED', to: 'BRIEF' });
+    expect(need.history).toEqual([]);
+    expect(() => transitionItem(retired, { ...transition, to: 'BRIEF' })).toThrow(/RETIRED/);
+  });
+
+  it('blocks jumping from a draft straight to approval', () => {
+    expect(() => transitionItem({ ...draft, reviews }, { ...transition, to: 'APPROVED' })).toThrow(/DRAFT.*APPROVED/);
+  });
+
+  it('allows a passing parallel review to proceed without a revision', () => {
+    const item = { ...draft, status: 'PARALLEL_REVIEW', reviews };
+    expect(transitionItem(item, { ...transition, to: 'PROVISIONALLY_CALIBRATED' }).status).toBe('PROVISIONALLY_CALIBRATED');
+  });
+
+  it('rejects author self-approval even when every review is independent', () => {
+    const item = { ...approved, status: 'PROVISIONALLY_CALIBRATED' };
+    expect(() => transitionItem(item, { ...transition, to: 'APPROVED', actor: draft.author })).toThrow(/author.*approve/i);
+  });
+
+  it('rejects a stale M2 record even when every editorial review passes', () => {
+    const item = { ...approved, status: 'PROVISIONALLY_CALIBRATED', prueba: 'M2', curriculumVersion: 'admision-2026' };
+    expect(() => transitionItem(item, { ...transition, to: 'APPROVED' })).toThrow(/verified curriculum/);
+  });
+
+  it('records a blocked license and requires restarting from the brief', () => {
+    const item = { ...draft, sources: [{ ...draft.sources[0], license: 'unknown' }], reviews };
+    const blocked = transitionItem(item, { ...transition, reason: 'Licencia incierta.', to: 'BLOCKED' });
+
+    expect(blocked.history.at(-1)).toMatchObject({ to: 'BLOCKED', reason: 'Licencia incierta.' });
+    expect(() => transitionItem(blocked, { ...transition, to: 'DRAFT' })).toThrow(/BLOCKED.*DRAFT/);
+    const brief = transitionItem({ ...blocked, sources: draft.sources }, { ...transition, to: 'BRIEF' });
+    expect(brief.status).toBe('BRIEF');
+    expect(brief.reviews).toEqual({});
+  });
+
+  it('routes a blocked rights review through the brief instead of routine revision', () => {
+    const item = {
+      ...draft,
+      status: 'PARALLEL_REVIEW',
+      reviews: { ...reviews, rights: { ...reviews.rights, verdict: 'blocked' } },
+    };
+    expect(() => transitionItem(item, { ...transition, to: 'REVISION' })).toThrow(/rights.*BLOCKED/i);
+    expect(transitionItem(item, { ...transition, to: 'BLOCKED' }).status).toBe('BLOCKED');
+  });
+
+  it('rejects empirical calibration without separate pilot measurements', () => {
+    const item = { ...approved, status: 'PILOTED' };
+    expect(() => transitionItem(item, { ...transition, to: 'EMPIRICALLY_CALIBRATED' })).toThrow(/empirical/);
+  });
+});
+
+describe('invalidateReviews', () => {
+  it.each([
+    ['stem', '¿Cuál es la expresión para el costo medio?'],
+    ['data', 'El precio fijo es 12 y cada unidad cuesta 2.'],
+    ['options', draft.options.toReversed()],
+    ['correctKey', 'B'],
+    ['assets', [{ path: 'assets/costo.svg', alt: 'Costo', width: 160, height: 90, provenance: 'Original' }]],
+  ])('invalidates mathematical approval after a change to %s', (field, value) => {
+    const changed = { ...approved, version: 2, [field]: value };
+    const invalidated = invalidateReviews(approved, changed);
+
+    expect(invalidated.status).toBe('REVALIDATION');
+    expect(invalidated.reviews.math).toBeUndefined();
+    expect(changed.reviews.math).toEqual(reviews.math);
+    expect(() => transitionItem(invalidated, { ...transition, to: 'PROVISIONALLY_CALIBRATED' })).toThrow(/math/);
+  });
+
+  it('keeps mathematical review after a spelling-only metadata correction', () => {
+    const next = { ...structuredClone(approved), version: 2, unit: 'Álgebra y funciones' };
+    expect(invalidateReviews(approved, next)).toEqual(next);
+  });
+
+  it('invalidates mathematical review when a figure digest changes at the same path', () => {
+    const asset = { path: 'assets/costo.svg', alt: 'Costo', width: 160, height: 90, provenance: 'Original' };
+    const previous = { ...approved, assets: [{ ...asset, sha256: 'a'.repeat(64) }] };
+    const next = { ...previous, assets: [{ ...asset, sha256: 'b'.repeat(64) }] };
+    expect(invalidateReviews(previous, next).reviews.math).toBeUndefined();
+  });
+
+  it('invalidates rights approval when the source lineage changes', () => {
+    const next = { ...approved, transformationNote: 'Se usó también el concepto de costo marginal.' };
+    const invalidated = invalidateReviews(approved, next);
+    expect(invalidated.status).toBe('REVALIDATION');
+    expect(invalidated.reviews.rights).toBeUndefined();
+    expect(invalidated.reviews.math).toEqual(reviews.math);
+  });
+
+  it('removes pilot measurements when the assessed item changes', () => {
+    const empirical = { ...approved, status: 'EMPIRICALLY_CALIBRATED', empirical: pilotMetrics };
+    const edited = invalidateReviews(empirical, { ...empirical, stem: '¿Cuál es el costo por unidad?' });
+    expect(edited.status).toBe('REVALIDATION');
+    expect(edited.empirical).toBeUndefined();
+  });
+});

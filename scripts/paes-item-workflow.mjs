@@ -1,0 +1,327 @@
+import { isDeepStrictEqual } from 'node:util';
+import itemSchema from '../paes-agents/schemas/item.schema.json' with { type: 'json' };
+import { loadCurriculum, validateSource } from './paes-curriculum.mjs';
+
+const editorialStatuses = itemSchema.properties.status.enum;
+const difficultyLabels = itemSchema.properties.dificultad.properties.etiqueta.enum;
+const reviewRoles = Object.keys(itemSchema.properties.reviews.properties);
+const verdicts = itemSchema.$defs.review.properties.verdict.enum;
+const optionKeys = itemSchema.$defs.key.enum;
+const completeItemStatuses = itemSchema.$defs.completeItemStatus.enum;
+const approvedStatuses = itemSchema.$defs.approvedStatus.enum;
+const reviewedStatuses = ['PROVISIONALLY_CALIBRATED', ...approvedStatuses];
+
+const allowedTransitions = {
+  NEED: ['BRIEF', 'BLOCKED'],
+  BRIEF: ['DRAFT', 'BLOCKED'],
+  DRAFT: ['PARALLEL_REVIEW', 'BLOCKED'],
+  PARALLEL_REVIEW: ['REVISION', 'PROVISIONALLY_CALIBRATED', 'BLOCKED'],
+  REVISION: ['REVALIDATION', 'BLOCKED'],
+  REVALIDATION: ['REVISION', 'PROVISIONALLY_CALIBRATED', 'BLOCKED'],
+  PROVISIONALLY_CALIBRATED: ['REVISION', 'APPROVED', 'BLOCKED'],
+  APPROVED: ['AVAILABLE_FOR_EXAM', 'BLOCKED', 'RETIRED'],
+  AVAILABLE_FOR_EXAM: ['PILOTED', 'BLOCKED', 'RETIRED'],
+  PILOTED: ['EMPIRICALLY_CALIBRATED', 'BLOCKED', 'RETIRED'],
+  EMPIRICALLY_CALIBRATED: ['BLOCKED', 'RETIRED'],
+  BLOCKED: ['BRIEF', 'RETIRED'],
+  RETIRED: [],
+};
+
+const itemContentFields = [
+  'author', 'prueba', 'curriculumVersion', 'eje', 'habilidad', 'content', 'format',
+  'stem', 'data', 'options', 'correctKey', 'assets', 'representations',
+];
+const solutionFields = ['resolution', 'distractors'];
+const rightsFields = ['sources', 'transformationNote'];
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function hasText(value) {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function hasNumberInRange(value, min, max) {
+  return Number.isFinite(value) && value >= min && value <= max;
+}
+
+function validateDifficulty(difficulty, errors) {
+  if (!isRecord(difficulty)) {
+    errors.push('Provide dificultad as a provisional difficulty record.');
+    return;
+  }
+  const { nivel, etiqueta, tipo, justificacion, confianza } = difficulty;
+  const validLevel = Number.isInteger(nivel) && hasNumberInRange(nivel, 1, 5);
+  if (!validLevel) errors.push('Use dificultad.nivel between 1 and 5.');
+  if (!difficultyLabels.includes(etiqueta) || (validLevel && etiqueta !== difficultyLabels[nivel - 1])) {
+    errors.push('Match dificultad.etiqueta to the normalized label for dificultad.nivel.');
+  }
+  if (tipo !== 'editorial_provisional') errors.push('Use editorial_provisional for dificultad.tipo.');
+  if (!hasText(justificacion)) errors.push('Explain the rating in dificultad.justificacion.');
+  if (!hasNumberInRange(confianza, 0, 1)) errors.push('Use dificultad.confianza between 0 and 1.');
+}
+
+function validateCurriculum(item, errors) {
+  for (const field of ['prueba', 'eje', 'habilidad', 'curriculumVersion']) {
+    if (!hasText(item[field])) errors.push(`Provide ${field} for the item.`);
+  }
+  if (!itemSchema.properties.prueba.enum.includes(item.prueba)) {
+    errors.push('Use M1 or M2 for prueba.');
+    return;
+  }
+
+  let curriculum;
+  try {
+    curriculum = loadCurriculum(item.prueba, item.curriculumVersion);
+  } catch (error) {
+    errors.push(error.message);
+    return;
+  }
+
+  const hasAxis = curriculum.axes.includes(item.eje);
+  if (!hasAxis) errors.push('Use an eje ID from the verified curriculum.');
+  if (!curriculum.skills.includes(item.habilidad)) errors.push('Use a habilidad ID from the verified curriculum.');
+  if (item.content !== undefined && (!hasAxis || !curriculum.contents[item.eje].includes(item.content))) {
+    errors.push('Use content registered under eje in the verified curriculum.');
+  }
+  return curriculum;
+}
+
+function validateFormat(format, curriculum, test, errors) {
+  if (!isRecord(format) || !itemSchema.properties.format.properties.type.enum.includes(format.type)) {
+    errors.push('Declare format.type as standard or data_sufficiency.');
+    return;
+  }
+  if (format.type === 'standard') {
+    if (format.optionCount !== 4) errors.push('Declare format.optionCount as 4 for a standard item.');
+    return 4;
+  }
+  if (test !== 'M2' || (curriculum && !curriculum.supportsDataSufficiency)) {
+    errors.push('Data Sufficiency requires a verified M2 curriculum that supports the format.');
+  }
+  if (!(curriculum?.optionCounts ?? [4, 5]).includes(format.optionCount)) {
+    errors.push('Declare format.optionCount as 4 or 5 for M2 Data Sufficiency.');
+    return;
+  }
+  return format.optionCount;
+}
+
+function validateAnswers(item, optionCount, errors) {
+  const { options, correctKey, distractors } = item;
+  if (!Array.isArray(options) || (optionCount !== undefined && options.length !== optionCount)) {
+    errors.push(`Provide exactly ${optionCount ?? '4 or 5'} options for the declared format.`);
+  }
+  const keys = Array.isArray(options) ? Array.from(options, (option) => option?.key) : [];
+  if (new Set(keys).size !== keys.length || keys.some((key) => !optionKeys.slice(0, optionCount ?? 5).includes(key))) {
+    errors.push('Use distinct option keys A through D, or A through E for a five-option item.');
+  }
+  if (Array.isArray(options) && !Array.from(options).every((option) => isRecord(option) && hasText(option.text))) {
+    errors.push('Provide nonblank text for each option.');
+  }
+  if (!optionKeys.includes(correctKey) || !keys.includes(correctKey)) {
+    errors.push('Set correctKey to one of the option keys.');
+  }
+
+  const incorrectKeys = new Set(keys.filter((key) => key !== correctKey));
+  const distractorKeys = Array.isArray(distractors) ? Array.from(distractors, (entry) => entry?.key) : [];
+  if (!Array.isArray(distractors) || !Array.from(distractors).every((entry) => isRecord(entry) && hasText(entry.rationale))
+    || new Set(distractorKeys).size !== distractorKeys.length || distractorKeys.length !== incorrectKeys.size
+    || !distractorKeys.every((key) => incorrectKeys.has(key))) {
+    errors.push('Provide distractors with one rationale per incorrect option and no rationale for correctKey.');
+  }
+}
+
+function validateAssets(assets, errors) {
+  if (!Array.isArray(assets)) {
+    errors.push('Provide assets as an array, empty when no assets are needed.');
+    return;
+  }
+  Array.from(assets).forEach((asset, index) => {
+    const location = `assets[${index}]`;
+    for (const field of ['path', 'alt', 'provenance']) {
+      if (!hasText(asset?.[field])) errors.push(`Provide ${location}.${field}.`);
+    }
+    if (!Number.isInteger(asset?.width) || asset.width < 1 || !Number.isInteger(asset?.height) || asset.height < 1) {
+      errors.push(`Provide positive integer width and height for ${location}.`);
+    }
+    if (asset?.sha256 !== undefined && (typeof asset.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(asset.sha256))) {
+      errors.push(`Provide a lowercase SHA-256 digest for ${location}.sha256.`);
+    }
+  });
+}
+
+function validateSources(sources, required, errors) {
+  if (!Array.isArray(sources) || (required && sources.length === 0)) {
+    errors.push('Provide at least one licensed source in sources for the item lineage.');
+    return;
+  }
+  Array.from(sources).forEach((source, index) => {
+    errors.push(...validateSource(source).errors.map((error) => `sources[${index}]: ${error}`));
+  });
+}
+
+function isAuthor(actor, author) {
+  return hasText(actor) && hasText(author) && actor.trim() === author.trim();
+}
+
+function validateReviews(item, errors) {
+  const { reviews, author, status } = item;
+  if (!isRecord(reviews)) {
+    errors.push('Provide reviews as an object keyed by review role.');
+    return;
+  }
+  for (const [role, review] of Object.entries(reviews)) {
+    if (!reviewRoles.includes(role)) {
+      errors.push(`Use a declared role in reviews.${role}.`);
+    } else if (!isRecord(review) || !hasText(review.reviewer) || !verdicts.includes(review.verdict) || !hasText(review.evidence)) {
+      errors.push(`Record reviewer, verdict and evidence for reviews.${role}.`);
+    } else if (isAuthor(review.reviewer, author)) {
+      errors.push(`The author cannot review their own item in reviews.${role}.`);
+    }
+  }
+  if (reviewedStatuses.includes(status)) {
+    for (const role of reviewRoles) {
+      if (reviews[role]?.verdict !== 'pass') errors.push(`A passing reviews.${role} verdict is required for ${status}.`);
+    }
+  }
+}
+
+function isTimestamp(value) {
+  return typeof value === 'string'
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    && Number.isFinite(Date.parse(value))
+    && new Date(`${value.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) === value.slice(0, 10);
+}
+
+function validateHistory({ history, author, status }, errors) {
+  if (!Array.isArray(history)) {
+    errors.push('Provide history as an array of editorial transitions.');
+    return;
+  }
+  Array.from(history).forEach((entry, index) => {
+    if (!editorialStatuses.includes(entry?.from) || !editorialStatuses.includes(entry?.to)
+      || !hasText(entry.actor) || !hasText(entry.reason) || !isTimestamp(entry.at)) {
+      errors.push(`Record from, to, actor, reason and a timestamp on history[${index}].`);
+    } else if (entry.to === 'APPROVED' && isAuthor(entry.actor, author)) {
+      errors.push(`The author cannot approve their own item in history[${index}].`);
+    }
+  });
+  const approved = history.some((entry) => entry?.from === 'PROVISIONALLY_CALIBRATED' && entry.to === 'APPROVED');
+  if (approvedStatuses.includes(status) && !approved) {
+    errors.push('Record the editorial approval from PROVISIONALLY_CALIBRATED to APPROVED in item history.');
+  }
+}
+
+function validateEmpirical(empirical, errors) {
+  if (!isRecord(empirical) || !Number.isInteger(empirical.sampleSize) || empirical.sampleSize < 1
+    || !hasNumberInRange(empirical.difficulty, 0, 1) || !hasNumberInRange(empirical.discrimination, -1, 1)) {
+    errors.push('Provide empirical sampleSize, difficulty between 0 and 1, and discrimination between -1 and 1.');
+  }
+}
+
+function validateContent(item, curriculum, required, errors) {
+  for (const field of ['author', 'stem', 'unit', 'content', 'cognitiveDemand', 'resolution', 'transformationNote']) {
+    if ((required || item[field] !== undefined) && !hasText(item[field])) errors.push(`Provide ${field} for the item.`);
+  }
+  if (item.data !== undefined && !hasText(item.data)) errors.push('Use nonblank text for data.');
+  const optionCount = required || item.format !== undefined
+    ? validateFormat(item.format, curriculum, item.prueba, errors)
+    : undefined;
+  if (required || item.options !== undefined || item.correctKey !== undefined || item.distractors !== undefined) {
+    validateAnswers(item, optionCount, errors);
+  }
+  if (required || item.representations !== undefined) {
+    const values = item.representations;
+    if (!Array.isArray(values) || values.length === 0 || new Set(values).size !== values.length
+      || !Array.from(values).every(hasText)) {
+      errors.push('Provide distinct nonblank representations for the item.');
+    }
+  }
+  if (required || item.assets !== undefined) validateAssets(item.assets, errors);
+  if ((required || item.estimatedTimeSeconds !== undefined)
+    && (!Number.isFinite(item.estimatedTimeSeconds) || item.estimatedTimeSeconds <= 0)) {
+    errors.push('Provide estimatedTimeSeconds as a positive duration.');
+  }
+  if (required || item.sources !== undefined) validateSources(item.sources, required, errors);
+  if (required || item.reviews !== undefined) validateReviews(item, errors);
+}
+
+/** @param {unknown} item */
+export function validateItem(item) {
+  const errors = [];
+  if (!isRecord(item)) return { valid: false, errors: ['Provide an item record.'] };
+
+  if (!hasText(item.itemId)) errors.push('Provide itemId for the item.');
+  if (!Number.isInteger(item.version) || item.version < 1) errors.push('Use a positive integer item version.');
+  if (!editorialStatuses.includes(item.status)) errors.push('Use a declared editorial status.');
+  const curriculum = validateCurriculum(item, errors);
+  validateDifficulty(item.dificultad, errors);
+  validateContent(item, curriculum, completeItemStatuses.includes(item.status), errors);
+  validateHistory(item, errors);
+  if (item.status === 'EMPIRICALLY_CALIBRATED' || item.empirical !== undefined) validateEmpirical(item.empirical, errors);
+  return { valid: errors.length === 0, errors };
+}
+
+/**
+ * @param {Record<string, any>} item
+ * @param {{ to: string, actor: string, reason: string, at: string }} request
+ */
+export function transitionItem(item, request) {
+  const from = item?.status;
+  const { to, actor, reason, at } = request ?? {};
+  if (!editorialStatuses.includes(from) || !allowedTransitions[from].includes(to)) {
+    throw new Error(`Cannot transition PAES item from ${from} to ${to}.`);
+  }
+  if (!hasText(actor) || !hasText(reason) || !isTimestamp(at) || !Array.isArray(item.history)) {
+    throw new Error('Record actor, reason, a timestamp and existing history for each transition.');
+  }
+  if (to === 'APPROVED' && isAuthor(actor, item.author)) throw new Error('The author cannot approve their own item.');
+
+  const next = {
+    ...item,
+    status: to,
+    history: [...item.history, { from, to, actor, reason, at }],
+  };
+  if (from === 'BLOCKED' && to === 'BRIEF') {
+    next.reviews = {};
+    delete next.empirical;
+  }
+  // An invalid item can still be quarantined or retired with a recorded reason.
+  if (to !== 'BLOCKED' && to !== 'RETIRED') {
+    if (next.reviews?.rights?.verdict === 'blocked') {
+      throw new Error('A blocked rights review requires moving the item to BLOCKED and restarting from BRIEF.');
+    }
+    const result = validateItem(next);
+    if (!result.valid) throw new Error(`Cannot transition PAES item to ${to}: ${result.errors.join(' ')}`);
+  }
+  return next;
+}
+
+/**
+ * @param {Record<string, any>} previous
+ * @param {Record<string, any>} next
+ */
+export function invalidateReviews(previous, next) {
+  const changed = (fields) => fields.some((field) => !isDeepStrictEqual(previous[field], next[field]));
+  const contentChanged = changed(itemContentFields);
+  const solutionChanged = changed(solutionFields);
+  const rightsChanged = changed(rightsFields);
+  if (!contentChanged && !solutionChanged && !rightsChanged) return next;
+
+  const remainingReviews = { ...next.reviews };
+  if (contentChanged || solutionChanged) delete remainingReviews.math;
+  if (contentChanged) delete remainingReviews.language;
+  if (contentChanged || rightsChanged) {
+    delete remainingReviews.rights;
+    delete remainingReviews.duplicates;
+  }
+
+  const result = { ...next, reviews: remainingReviews };
+  if ((reviewedStatuses.includes(previous.status) || reviewedStatuses.includes(next.status))
+    && result.status !== 'BLOCKED' && result.status !== 'RETIRED') {
+    result.status = 'REVALIDATION';
+  }
+  if (contentChanged) delete result.empirical;
+  return result;
+}
