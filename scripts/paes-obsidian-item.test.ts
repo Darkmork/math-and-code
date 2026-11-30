@@ -438,6 +438,13 @@ it('distinguishes a fragment from an encoded filename in duplicate definitions',
   expect(() => exportPortableItem(note)).toThrow(/conflict/i);
 });
 
+it.each([['#a', './#a'], ['./#a', '#a']])
+('rejects duplicate references to the note and directory in the order %s then %s', (first, second) => {
+  const stem = `Lea [figura].\n\n[figura]: ${first}\n[figura]: ${second}`;
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(() => exportPortableItem(note)).toThrow(/conflict/i);
+});
+
 it.each(["$``cuesta \\$2''$ y ``un ejemplo``.", "$`\\verb|$|'$ y `un ejemplo`.",
   "$$``a \\verb*+$+ b''$$ y ``un ejemplo``.", "$``[a\\$2''$ y ](assets/recta.svg) con ``un ejemplo``."])
 ('preserves quoted TeX dollar signs followed by Markdown code %s', stem => {

@@ -166,7 +166,8 @@ literalParser.block.ruler.enableOnly('reference');
 const [readReference] = literalParser.block.ruler.getRules('');
 function normalizedDestination(href) {
   // Reserved URI characters retain their role (e.g. a literal # versus %23).
-  return decodeURI(href).replace(/^\.\//u, '');
+  // Keep ./ unless a relative path segment follows. ./#a targets the directory.
+  return decodeURI(href).replace(/^\.\/(?=[^/:?#]+(?:[/?#]|$))/u, '');
 }
 markdownParser.block.ruler.at('reference', (state, start, end, silent) => {
   if (state.src[state.bMarks[start] + state.tShift[start]] !== '[') return false;
