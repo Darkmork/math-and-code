@@ -6,7 +6,7 @@
   "properties": {
     "id": { "$ref": "#/$defs/text" },
     "title": { "$ref": "#/$defs/text" },
-    "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "url": { "$ref": "#/$defs/webUrl" },
     "holder": { "$ref": "#/$defs/text" },
     "license": { "enum": ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "EXPLICIT-PERMISSION", "DEMRE-REFERENCE-ONLY"] },
     "allowedUses": {
@@ -15,13 +15,16 @@
     },
     "attribution": { "$ref": "#/$defs/text" },
     "licenseEvidence": {
-      "$ref": "#/$defs/text",
-      "description": "Location of the published terms or rights holder's permission supporting the stated uses."
+      "$ref": "#/$defs/webUrl",
+      "description": "HTTP or HTTPS URL of the published terms or documented permission supporting the stated uses."
     },
     "accessedOn": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
     "restrictions": { "type": "array", "items": { "$ref": "#/$defs/text" } }
   },
   "if": { "properties": { "license": { "const": "DEMRE-REFERENCE-ONLY" } } },
   "then": { "properties": { "allowedUses": { "const": ["curriculum_reference"] } } },
-  "$defs": { "text": { "type": "string", "pattern": "\\S" } }
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "webUrl": { "type": "string", "format": "uri", "pattern": "^https?://[^/\\s?#]+(?:[/?#]\\S*)?$" }
+  }
 }

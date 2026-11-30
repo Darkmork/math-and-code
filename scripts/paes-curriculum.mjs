@@ -1,11 +1,16 @@
 import m1 from '../paes-agents/curriculum/m1-admision-2027.json' with { type: 'json' };
 import m2 from '../paes-agents/curriculum/m2-admision-2027.json' with { type: 'json' };
 import sourceSchema from '../paes-agents/schemas/source.schema.json' with { type: 'json' };
+import sourceRegistry from '../paes-agents/sources/registry.json' with { type: 'json' };
 
 const verifiedVersion = 'admision-2027';
 const curricula = [m1, m2];
 const compatibleLicenses = sourceSchema.properties.license.enum;
 const supportedUses = sourceSchema.properties.allowedUses.items.enum;
+const webUrlPattern = new RegExp(sourceSchema.$defs.webUrl.pattern, 'u');
+const demreLicense = 'DEMRE-REFERENCE-ONLY';
+const registeredDemreSources = structuredClone(sourceRegistry.sources.filter((source) => source.license === demreLicense));
+const registeredDemreByUrl = new Map(registeredDemreSources.map((source) => [documentKey(new URL(source.url)), source]));
 
 /**
  * @typedef {Omit<typeof m1, 'contents'> & {
@@ -43,8 +48,20 @@ function hasText(value) {
 }
 
 /** @param {unknown} value */
-function isWebUrl(value) {
-  return typeof value === 'string' && /^https?:\/\//.test(value) && URL.canParse(value);
+function parseWebUrl(value) {
+  if (typeof value !== 'string' || !webUrlPattern.test(value)) return null;
+  return URL.parse(value);
+}
+
+/** @param {URL} url */
+function documentKey(url) {
+  // Match the PDF across web aliases, page anchors and escaped path characters.
+  const host = url.hostname.replace(/^www\./, '').replace(/\.$/, '');
+  const path = url.pathname.replace(/%([0-9a-f]{2})/gi, (escape, hex) => {
+    const character = String.fromCharCode(Number.parseInt(hex, 16));
+    return /[a-z0-9._~-]/i.test(character) ? character : escape;
+  });
+  return `${host}${path}`;
 }
 
 /** @param {unknown} value */
@@ -68,20 +85,33 @@ export function validateSource(source) {
   for (const field of ['id', 'title', 'holder', 'attribution']) {
     if (!hasText(record[field])) errors.push(`Provide ${field} for the source.`);
   }
-  if (!isWebUrl(record.url)) errors.push('Provide the source url as an absolute HTTP or HTTPS URL.');
-  if (!hasText(record.licenseEvidence)) {
-    errors.push('Provide licenseEvidence pointing to the rights holder’s published terms or written permission.');
+  const sourceUrl = parseWebUrl(record.url);
+  if (!sourceUrl) errors.push('Provide the source url as an absolute HTTP or HTTPS URL.');
+  if (!parseWebUrl(record.licenseEvidence)) {
+    errors.push('Provide licenseEvidence as an HTTP or HTTPS URL for published terms or documented permission.');
   }
   if (typeof record.license !== 'string' || !compatibleLicenses.includes(record.license)) {
     errors.push(`Record a compatible license with evidence. Supported licenses: ${compatibleLicenses.join(', ')}.`);
+  }
+
+  const registeredById = registeredDemreSources.find((source) => source.id === record.id);
+  const registeredByUrl = sourceUrl ? registeredDemreByUrl.get(documentKey(sourceUrl)) : undefined;
+  const registered = registeredById ?? registeredByUrl;
+  if (registeredById && registeredById !== registeredByUrl) {
+    errors.push(`Use the url recorded for registered DEMRE source ${registeredById.id}.`);
+  }
+  if (registered && record.license !== registered.license) {
+    errors.push(`Use the registered license ${registered.license} for ${registered.id}.`);
+  } else if (!registered && record.license === demreLicense) {
+    errors.push(`Reserve license ${demreLicense} for registered DEMRE publications.`);
   }
 
   const { allowedUses } = record;
   if (!Array.isArray(allowedUses) || allowedUses.length === 0 || new Set(allowedUses).size !== allowedUses.length
     || !Array.from(allowedUses).every((use) => supportedUses.includes(use))) {
     errors.push(`Provide distinct allowedUses supported by the license: ${supportedUses.join(', ')}.`);
-  } else if (record.license === 'DEMRE-REFERENCE-ONLY' && allowedUses.includes('conceptual_reference')) {
-    errors.push('For DEMRE-REFERENCE-ONLY, allowedUses must be limited to curriculum_reference.');
+  } else if (registered && !allowedUses.every((use) => registered.allowedUses.includes(use))) {
+    errors.push(`Limit allowedUses for ${registered.id} to ${registered.allowedUses.join(', ')}.`);
   }
 
   if (!isCalendarDate(record.accessedOn)) errors.push('Provide a valid accessedOn date in YYYY-MM-DD format.');

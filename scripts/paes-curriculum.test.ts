@@ -114,6 +114,23 @@ describe('validateSource', () => {
     expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/licenseEvidence/)]));
   });
 
+  it.each(['unknown', 'approval from the publisher', 'https://', 'https://example.org/license pending'])(
+    'blocks license evidence without a checkable URL %j', (licenseEvidence) => {
+      const result = validateSource({ ...source, licenseEvidence });
+
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/licenseEvidence/)]));
+    },
+  );
+
+  it('accepts explicit permission with a documented permission URL', () => {
+    expect(validateSource({
+      ...source,
+      license: 'EXPLICIT-PERMISSION',
+      licenseEvidence: 'https://example.org/permissions/reviewed-concept-source.pdf',
+    })).toEqual({ valid: true, errors: [] });
+  });
+
   it.each(['unknown', 'free to read', 'CC-BY-NC-4.0'])('blocks unverified or incompatible license %j', (license) => {
     const result = validateSource({ ...source, license });
 
@@ -133,6 +150,35 @@ describe('validateSource', () => {
       expect(result.valid).toBe(false);
       expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/curriculum_reference/)]));
     }
+  });
+
+  it.each([
+    { id: 'demre-m1-admision-2027', url: 'https://example.org/another-publication' },
+    { id: 'other-source-id', url: 'https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf' },
+    { id: 'other-source-id', url: 'http://www.DEMRE.cl/publicaciones/%70df/2027-26-03-19-temario-paes-regular-m1.pdf?ref=1#page=3' },
+  ])('preserves DEMRE rights when a registered ID or official URL matches %#', (identity) => {
+    const result = validateSource({ ...source, ...identity });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(expect.arrayContaining([
+      expect.stringMatching(/license.*DEMRE-REFERENCE-ONLY/),
+      expect.stringMatching(/allowedUses.*curriculum_reference/),
+    ]));
+  });
+
+  it('blocks pairing a registered DEMRE ID with a different document URL', () => {
+    const [m1, m2] = registry.sources;
+    const result = validateSource({ ...m1, url: m2.url });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/url.*registered DEMRE/)]));
+  });
+
+  it('blocks the DEMRE classification for an unregistered publication', () => {
+    const result = validateSource({ ...source, license: 'DEMRE-REFERENCE-ONLY', allowedUses: ['curriculum_reference'] });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/registered DEMRE/)]));
   });
 
   it('blocks missing attribution and access metadata with field-specific errors', () => {
