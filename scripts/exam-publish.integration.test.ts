@@ -33,13 +33,14 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
     const snapshotHash = createHash('sha256').update(JSON.stringify(questionSnapshot)).digest('hex');
     const sourceIntegrityHash = examSourceIntegrityHash([{
       id: 'Q1', correctKey: 'B', resolution: 'Dos.',
-      imageStoragePaths: [{ path: 'protected-question-images/M1-01/original.png' }],
-      optionImageStoragePaths: {}, publicationStatus: 'approved',
+      imageStoragePaths: [{ path: 'protected-exam-images/Q1/original.png' }],
+      optionImageStoragePaths: {}, bankScope: 'exam', origin: 'original', publicationStatus: 'approved',
     }]);
     await db!.collection('examQuestions').doc('Q1').set({
       ...questionSnapshot[0],
-      imageStoragePaths: [{ path: 'protected-question-images/M1-01/original.png' }],
+      imageStoragePaths: [{ path: 'protected-exam-images/Q1/original.png' }],
       optionImageStoragePaths: {},
+      bankScope: 'exam', origin: 'original',
       publicationStatus: 'approved',
     });
     await db!.collection('examQuestionAnswers').doc('Q1').set({ correctKey: 'B', resolution: 'Dos.' });
@@ -75,7 +76,7 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
     expect((await db!.collection('examMediaSnapshots').doc(exam.id).get()).data()?.questions.Q1.imageStoragePaths[0].path)
       .toContain('original.png');
     await db!.collection('examQuestions').doc('Q1').update({
-      imageStoragePaths: [{ path: 'protected-question-images/M1-01/replaced.png' }],
+      imageStoragePaths: [{ path: 'protected-exam-images/Q1/replaced.png' }],
     });
     expect((await db!.collection('examMediaSnapshots').doc(exam.id).get()).data()?.questions.Q1.imageStoragePaths[0].path)
       .toContain('original.png');
@@ -86,7 +87,9 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       id: 'Q2', chapterId: 'M1-01', text: '¿Cuánto es 2 + 2?',
       options: { A: '2', B: '3', C: '4', D: '5' }, images: [], axis: 'numeros', difficultyBand: 'easy',
     }];
-    await db!.collection('examQuestions').doc('Q2').set({ ...questionSnapshot[0], publicationStatus: 'approved' });
+    await db!.collection('examQuestions').doc('Q2').set({
+      ...questionSnapshot[0], bankScope: 'exam', origin: 'original', publicationStatus: 'approved',
+    });
     await db!.collection('examQuestionAnswers').doc('Q2').set({ correctKey: 'C' });
     await db!.collection('examDrafts').doc('draftBlocked1').set({
       title: 'Bloqueado', level: 'M1', examType: 'custom', durationMinutes: 5,
@@ -95,7 +98,7 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       snapshotHash: createHash('sha256').update(JSON.stringify(questionSnapshot)).digest('hex'),
       sourceIntegrityHash: examSourceIntegrityHash([{
         id: 'Q2', correctKey: 'C', resolution: '', imageStoragePaths: [],
-        optionImageStoragePaths: {}, publicationStatus: 'approved',
+        optionImageStoragePaths: {}, bankScope: 'exam', origin: 'original', publicationStatus: 'approved',
       }]),
       composition: { repeatedQuestionIds: [], newQuestionIds: ['Q2'] }, status: 'draft',
     });
@@ -113,9 +116,10 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       id: 'Q3', chapterId: 'M1-01', text: '¿Cuánto es 3 + 3?',
       options: { A: '5', B: '6', C: '7', D: '8' }, images: [], axis: 'numeros', difficultyBand: 'easy',
     }];
-    const originalMedia = [{ path: 'protected-question-images/M1-01/q3-original.png' }];
+    const originalMedia = [{ path: 'protected-exam-images/Q3/q3-original.png' }];
     await db!.collection('examQuestions').doc('Q3').set({
       ...questionSnapshot[0], imageStoragePaths: originalMedia, optionImageStoragePaths: {}, publicationStatus: 'approved',
+      bankScope: 'exam', origin: 'original',
     });
     await db!.collection('examQuestionAnswers').doc('Q3').set({ correctKey: 'B', resolution: 'Seis.' });
     await db!.collection('examDrafts').doc('draftChanged1').set({
@@ -125,14 +129,14 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       snapshotHash: createHash('sha256').update(JSON.stringify(questionSnapshot)).digest('hex'),
       sourceIntegrityHash: examSourceIntegrityHash([{
         id: 'Q3', correctKey: 'B', resolution: 'Seis.', imageStoragePaths: originalMedia,
-        optionImageStoragePaths: {}, publicationStatus: 'approved',
+        optionImageStoragePaths: {}, bankScope: 'exam', origin: 'original', publicationStatus: 'approved',
       }]),
       composition: { repeatedQuestionIds: [], newQuestionIds: ['Q3'] }, status: 'draft',
     });
     await Promise.all([
       db!.collection('examQuestionAnswers').doc('Q3').update({ correctKey: 'A' }),
       db!.collection('examQuestions').doc('Q3').update({
-        imageStoragePaths: [{ path: 'protected-question-images/M1-01/q3-replaced.png' }],
+        imageStoragePaths: [{ path: 'protected-exam-images/Q3/q3-replaced.png' }],
       }),
     ]);
     const response = await fetch(endpoint, {

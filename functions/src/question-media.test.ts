@@ -22,8 +22,15 @@ describe('protected question media resolver', () => {
     const examQuestion = {
       imageStoragePaths: [{ path: 'protected-exam-images/M1-E22-P01/figure.png' }],
     };
-    expect(resolveQuestionMedia(examQuestion, { kind: 'question', index: '0' })?.path)
+    expect(resolveQuestionMedia(examQuestion, { kind: 'question', index: '0' }, 'exam')?.path)
       .toBe('protected-exam-images/M1-E22-P01/figure.png');
+  });
+
+  it('never crosses the guide and exam media namespaces', () => {
+    expect(resolveQuestionMedia(question, { kind: 'question', index: '0' }, 'exam')).toBeNull();
+    expect(resolveQuestionMedia({
+      imageStoragePaths: [{ path: 'protected-exam-images/M1-E22-P01/figure.png' }],
+    }, { kind: 'question', index: '0' }, 'guide')).toBeNull();
   });
 });
 

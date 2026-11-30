@@ -3,7 +3,17 @@ import { examSourceIntegrityHash, publicationUsageIsStale, validatePublishableQu
 
 describe('exam publication validation', () => {
   it('accepts a complete question whose key exists', () => {
-    expect(validatePublishableQuestion({ id: 'Q1', text: 'Pregunta', options: { A: '1', B: '2', C: '3', D: '4' }, images: [] }, 'B')).toEqual([]);
+    expect(validatePublishableQuestion({
+      id: 'Q1', text: 'Pregunta', options: { A: '1', B: '2', C: '3', D: '4' }, images: [],
+      bankScope: 'exam', origin: 'original', publicationStatus: 'approved',
+    }, 'B')).toEqual([]);
+  });
+
+  it('rejects official material pending permission even when structurally valid', () => {
+    expect(validatePublishableQuestion({
+      id: 'Q2', text: 'Pregunta', options: { A: '1', B: '2', C: '3', D: '4' }, images: [],
+      bankScope: 'exam', origin: 'official-demre', publicationStatus: 'blocked-pending-permission',
+    }, 'A')).toContain('Q2: origen o estado editorial no publicable.');
   });
 
   it('rejects missing alternatives, invalid key and blocked editorial state', () => {

@@ -1,22 +1,23 @@
-function validStorageEntry(value) {
+function validStorageEntry(value, namespace) {
     if (!value || typeof value !== 'object')
         return null;
     const path = value.path;
+    const prefix = namespace === 'exam' ? 'protected-exam-images' : 'protected-question-images';
     if (typeof path !== 'string' ||
-        !/^(?:protected-question-images|protected-exam-images)\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(path))
+        !new RegExp(`^${prefix}/[A-Za-z0-9-]+/[A-Za-z0-9._-]+$`).test(path))
         return null;
     return { path };
 }
-export function resolveQuestionMedia(question, query) {
+export function resolveQuestionMedia(question, query, namespace = 'guide') {
     if (query.kind === 'question') {
         const index = Number(query.index);
         if (!Number.isInteger(index) || index < 0 || index > 20 || !Array.isArray(question.imageStoragePaths))
             return null;
-        return validStorageEntry(question.imageStoragePaths[index]);
+        return validStorageEntry(question.imageStoragePaths[index], namespace);
     }
     if (query.kind === 'option' && typeof query.key === 'string' && /^[A-E]$/.test(query.key) &&
         question.optionImageStoragePaths && typeof question.optionImageStoragePaths === 'object') {
-        return validStorageEntry(question.optionImageStoragePaths[query.key]);
+        return validStorageEntry(question.optionImageStoragePaths[query.key], namespace);
     }
     return null;
 }

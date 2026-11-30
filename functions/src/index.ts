@@ -673,6 +673,7 @@ export const questionMedia = onRequest({ region: REGION, timeoutSeconds: 30, mem
     const attemptId = typeof request.query.attemptId === 'string' ? request.query.attemptId : '';
     let authorized = false;
     let mediaSource: StoredGuideQuestion | undefined;
+    let mediaNamespace: 'guide' | 'exam' = 'guide';
     if (/^[0-9a-f]{64}$/.test(attemptId)) {
       const attemptSnapshot = await db.collection('examAttempts').doc(attemptId).get();
       const attempt = attemptSnapshot.data();
@@ -684,6 +685,7 @@ export const questionMedia = onRequest({ region: REGION, timeoutSeconds: 30, mem
         mediaSource = manifest && typeof manifest === 'object'
           ? (manifest as Record<string, StoredGuideQuestion>)[questionId]
           : undefined;
+        mediaNamespace = 'exam';
       }
     }
     if (!authorized) {
@@ -700,7 +702,7 @@ export const questionMedia = onRequest({ region: REGION, timeoutSeconds: 30, mem
       kind: request.query.kind,
       index: request.query.index,
       key: request.query.key,
-    });
+    }, mediaNamespace);
     if (!media) return sendJson(response, 404, { error: 'Imagen no encontrada.' });
     const file = getStorage().bucket(PDF_BUCKET).file(media.path);
     const [metadata] = await file.getMetadata();
@@ -736,6 +738,8 @@ export const createExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, m
       return {
         id: document.id,
         bankScope: 'exam',
+        origin: question.origin,
+        publicationStatus: question.publicationStatus,
         chapterId: String(question.chapterId ?? question.topic ?? ''),
         level: String(question.level ?? question.exam) === 'M2' ? 'M2' : 'M1',
         axis: normalizeAxis(question.axis),
@@ -769,6 +773,8 @@ export const createExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, m
         resolution: answer.resolution ?? '',
         imageStoragePaths: question.imageStoragePaths ?? [],
         optionImageStoragePaths: question.optionImageStoragePaths ?? {},
+        bankScope: (question as Record<string, unknown>).bankScope ?? '',
+        origin: (question as Record<string, unknown>).origin ?? '',
         publicationStatus: (question as Record<string, unknown>).publicationStatus ?? '',
       };
     }));
@@ -820,6 +826,8 @@ export const examInventory = onRequest({ region: REGION, timeoutSeconds: 30, mem
       return {
         id: document.id,
         bankScope: 'exam',
+        origin: question.origin,
+        publicationStatus: question.publicationStatus,
         chapterId: String(question.chapterId ?? question.topic ?? ''),
         level: String(question.level) === 'M2' ? 'M2' : 'M1',
         axis: normalizeAxis(question.axis),
@@ -890,17 +898,34 @@ export const publishExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, 
       if (liveQuestionSnapshots.some(snapshot => !snapshot.exists) || liveAnswerSnapshots.some(snapshot => !snapshot.exists)) {
         throw new Error('draft-stale');
       }
+      const invalidMediaNamespace = liveQuestionSnapshots.some(snapshot => {
+        const question = snapshot.data() ?? {};
+        const images = Array.isArray(question.imageStoragePaths) ? question.imageStoragePaths : [];
+        const optionImages = question.optionImageStoragePaths && typeof question.optionImageStoragePaths === 'object'
+          ? Object.keys(question.optionImageStoragePaths) : [];
+        return images.some((_: unknown, index: number) =>
+          !resolveQuestionMedia(question, { kind: 'question', index }, 'exam')) ||
+          optionImages.some(key => !resolveQuestionMedia(question, { kind: 'option', key }, 'exam'));
+      });
+      if (invalidMediaNamespace) throw new Error('draft-stale');
       const liveSourceIntegrityHash = examSourceIntegrityHash(questionIds.map((id, index) => ({
         id,
         correctKey: liveAnswerSnapshots[index].data()?.correctKey,
         resolution: liveAnswerSnapshots[index].data()?.resolution ?? '',
         imageStoragePaths: liveQuestionSnapshots[index].data()?.imageStoragePaths ?? [],
         optionImageStoragePaths: liveQuestionSnapshots[index].data()?.optionImageStoragePaths ?? {},
+        bankScope: liveQuestionSnapshots[index].data()?.bankScope ?? '',
+        origin: liveQuestionSnapshots[index].data()?.origin ?? '',
         publicationStatus: liveQuestionSnapshots[index].data()?.publicationStatus ?? '',
       })));
       if (liveSourceIntegrityHash !== initialSourceIntegrityHash) throw new Error('draft-stale');
       const editorialIssues = initialQuestionSnapshot.flatMap((question, index) =>
-        validatePublishableQuestion({ ...question, publicationStatus: liveQuestionSnapshots[index].data()?.publicationStatus },
+        validatePublishableQuestion({
+          ...question,
+          bankScope: liveQuestionSnapshots[index].data()?.bankScope,
+          origin: liveQuestionSnapshots[index].data()?.origin,
+          publicationStatus: liveQuestionSnapshots[index].data()?.publicationStatus,
+        },
           liveAnswerSnapshots[index].data()?.correctKey));
       if (editorialIssues.length) throw new Error('draft-stale');
       const usage = statisticSnapshots.map(snapshot => ({

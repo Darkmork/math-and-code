@@ -5,7 +5,9 @@ export type ReuseMode = 'new_only' | 'mixed' | 'allow_repeat';
 
 export interface ExamCandidate {
   id: string;
-  bankScope: 'exam';
+  bankScope: string;
+  origin: string;
+  publicationStatus: string;
   chapterId: string;
   level: 'M1' | 'M2';
   axis: string;
@@ -209,6 +211,8 @@ export function composeExam(candidates: ExamCandidate[], rules: ExamCompositionR
   const included = rules.includedChapterIds?.length ? new Set(rules.includedChapterIds) : null;
   const eligible = candidates.filter(candidate =>
     candidate.bankScope === 'exam' &&
+    candidate.origin === 'original' &&
+    candidate.publicationStatus === 'approved' &&
     candidate.level === rules.level &&
     rules.axisCounts[candidate.axis] !== undefined &&
     (!included || included.has(candidate.chapterId)) &&

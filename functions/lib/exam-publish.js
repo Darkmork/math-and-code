@@ -11,8 +11,8 @@ export function validatePublishableQuestion(question, correctKey) {
         issues.push(`${id}: alternativas inválidas.`);
     if (typeof correctKey !== 'string' || !Object.hasOwn(options, correctKey))
         issues.push(`${id}: clave fuera de las alternativas.`);
-    if (question.publicationStatus === 'blocked' || question.publicationStatus === 'needs_review') {
-        issues.push(`${id}: estado editorial no publicable.`);
+    if (question.bankScope !== 'exam' || question.origin !== 'original' || question.publicationStatus !== 'approved') {
+        issues.push(`${id}: origen o estado editorial no publicable.`);
     }
     if (question.images !== undefined && !Array.isArray(question.images))
         issues.push(`${id}: imágenes inválidas.`);

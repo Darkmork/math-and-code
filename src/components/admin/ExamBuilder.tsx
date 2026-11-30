@@ -7,7 +7,7 @@ import {
   type ExamInventoryResult,
   type ExamReuseMode,
 } from '../../services/exam-builder';
-import { difficultyCounts, distributeTotal, getExamLevelDefaults, type DifficultyProfile } from './exam-builder-logic';
+import { canGenerateCompleteExam, difficultyCounts, distributeTotal, getExamLevelDefaults, type DifficultyProfile } from './exam-builder-logic';
 
 const AXES = ['numeros', 'algebra', 'geometria', 'probabilidad'];
 const AXIS_LABELS: Record<string, string> = {
@@ -38,6 +38,9 @@ export default function ExamBuilder() {
 
   const difficulty = difficultyCounts(total, profile);
   const axisTotal = Object.values(axisCounts).reduce((sum, value) => sum + value, 0);
+  const completeExamAvailable = inventory
+    ? canGenerateCompleteExam(level, inventory[level].total)
+    : false;
 
   function updateTotal(nextTotal: number) {
     setTotal(nextTotal);
@@ -48,6 +51,12 @@ export default function ExamBuilder() {
   async function generate() {
     setError('');
     setPublishedExamId('');
+    if (examType === 'full' && !completeExamAvailable) {
+      const available = inventory?.[level].total ?? 0;
+      const required = getExamLevelDefaults(level).total;
+      setError(`El banco ${level} tiene ${available} preguntas originales y un ensayo completo requiere ${required}. Crea nuevas preguntas o elige un ensayo personalizado más breve.`);
+      return;
+    }
     if (axisTotal !== total) {
       setError(`La distribución por eje suma ${axisTotal}; debe sumar ${total}.`);
       return;
@@ -152,8 +161,13 @@ export default function ExamBuilder() {
       Este generador utiliza exclusivamente el banco independiente de ensayos. Las preguntas de las guías de clases no participan en la selección.
     </p>
 
+    {examType === 'full' && inventory && !completeExamAvailable && <p className="exam-builder__message exam-builder__message--error" role="alert">
+      Ensayo completo {level} bloqueado: hay {inventory[level].total} preguntas originales y se necesitan al menos {getExamLevelDefaults(level).total}.
+      Puedes crear un ensayo personalizado más breve mientras ampliamos el banco.
+    </p>}
+
     {error && <p className="exam-builder__message exam-builder__message--error" role="alert">{error}</p>}
-    <button className="exam-builder__primary" type="button" disabled={submitting} onClick={() => void generate()}>
+    <button className="exam-builder__primary" type="button" disabled={submitting || (examType === 'full' && !completeExamAvailable)} onClick={() => void generate()}>
       {submitting ? 'Procesando…' : 'Generar borrador'}
     </button>
 

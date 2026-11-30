@@ -11,6 +11,15 @@ describe('exam builder distributions', () => {
     expect(defaults?.('M2')).toEqual({ total: 55, durationMinutes: 83 });
   });
 
+  it('blocks a complete exam when the isolated bank is below the official total', () => {
+    const canGenerate = (examBuilderLogic as unknown as {
+      canGenerateCompleteExam?: (level: 'M1' | 'M2', available: number) => boolean;
+    }).canGenerateCompleteExam;
+    expect(canGenerate?.('M2', 40)).toBe(false);
+    expect(canGenerate?.('M2', 55)).toBe(true);
+    expect(canGenerate?.('M1', 65)).toBe(true);
+  });
+
   it('distributes axis totals without losing questions', () => {
     expect(distributeTotal(65, ['a', 'b', 'c', 'd'])).toEqual({ a: 17, b: 16, c: 16, d: 16 });
   });

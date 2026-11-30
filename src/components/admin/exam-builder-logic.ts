@@ -5,6 +5,10 @@ export function getExamLevelDefaults(level: 'M1' | 'M2') {
   return { total, durationMinutes: Math.ceil(total * 1.5) };
 }
 
+export function canGenerateCompleteExam(level: 'M1' | 'M2', available: number) {
+  return available >= getExamLevelDefaults(level).total;
+}
+
 const PROFILE_RATIOS: Record<DifficultyProfile, [number, number, number]> = {
   leveling: [0.5, 0.4, 0.1],
   standard: [0.3, 0.5, 0.2],

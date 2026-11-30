@@ -8,6 +8,8 @@ function candidates(count = 120): ExamCandidate[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `Q${String(index + 1).padStart(3, '0')}`,
     bankScope: 'exam' as const,
+    origin: 'original' as const,
+    publicationStatus: 'approved' as const,
     chapterId: `M1-${String((index % 21) + 1).padStart(2, '0')}`,
     level: 'M1' as const,
     axis: axes[index % axes.length],
@@ -53,6 +55,17 @@ describe('exam composer', () => {
     expect(result.questionIds.every(id => id.startsWith('EXAM-'))).toBe(true);
   });
 
+  it('selects only approved original questions from the exam bank', () => {
+    const approved = candidates().map(item => ({
+      ...item, id: `ORIGINAL-${item.id}`, origin: 'original', publicationStatus: 'approved',
+    }));
+    const blocked = candidates().map(item => ({
+      ...item, id: `DEMRE-${item.id}`, origin: 'official-demre', publicationStatus: 'blocked-pending-permission',
+    }));
+    const result = composeExam([...approved, ...blocked] as ExamCandidate[], standardRules);
+    expect(result.questionIds.every(id => id.startsWith('ORIGINAL-'))).toBe(true);
+  });
+
   it('meets exact axis and difficulty totals without duplicates', () => {
     const result = composeExam(candidates(), standardRules);
     expect(result.questionIds).toHaveLength(60);
@@ -80,10 +93,10 @@ describe('exam composer', () => {
 
   it('finds a feasible new-only matrix instead of fixing the total matrix first', () => {
     const small: ExamCandidate[] = [
-      { id: 'AR', bankScope: 'exam', chapterId: 'a', level: 'M1', axis: 'a', topic: '', skill: '', difficultyBand: 'easy', publishedExamCount: 1 },
-      { id: 'AN', bankScope: 'exam', chapterId: 'a', level: 'M1', axis: 'a', topic: '', skill: '', difficultyBand: 'hard', publishedExamCount: 0 },
-      { id: 'BN', bankScope: 'exam', chapterId: 'b', level: 'M1', axis: 'b', topic: '', skill: '', difficultyBand: 'easy', publishedExamCount: 0 },
-      { id: 'BR', bankScope: 'exam', chapterId: 'b', level: 'M1', axis: 'b', topic: '', skill: '', difficultyBand: 'hard', publishedExamCount: 1 },
+      { id: 'AR', bankScope: 'exam', origin: 'original', publicationStatus: 'approved', chapterId: 'a', level: 'M1', axis: 'a', topic: '', skill: '', difficultyBand: 'easy', publishedExamCount: 1 },
+      { id: 'AN', bankScope: 'exam', origin: 'original', publicationStatus: 'approved', chapterId: 'a', level: 'M1', axis: 'a', topic: '', skill: '', difficultyBand: 'hard', publishedExamCount: 0 },
+      { id: 'BN', bankScope: 'exam', origin: 'original', publicationStatus: 'approved', chapterId: 'b', level: 'M1', axis: 'b', topic: '', skill: '', difficultyBand: 'easy', publishedExamCount: 0 },
+      { id: 'BR', bankScope: 'exam', origin: 'original', publicationStatus: 'approved', chapterId: 'b', level: 'M1', axis: 'b', topic: '', skill: '', difficultyBand: 'hard', publishedExamCount: 1 },
     ];
     const result = composeExam(small, {
       level: 'M1', totalQuestions: 2, axisCounts: { a: 1, b: 1 },
@@ -97,7 +110,7 @@ describe('exam composer', () => {
     for (const axis of ['a', 'b', 'c', 'd']) for (const difficultyBand of ['easy', 'intermediate', 'hard'] as const) {
       for (let index = 0; index < 20; index += 1) pool.push({
         id: `${axis}-${difficultyBand}-${index}`, chapterId: axis, level: 'M1', axis,
-        bankScope: 'exam', topic: '', skill: '', difficultyBand, publishedExamCount: 0,
+        bankScope: 'exam', origin: 'original', publicationStatus: 'approved', topic: '', skill: '', difficultyBand, publishedExamCount: 0,
       });
     }
     const result = composeExam(pool, {
