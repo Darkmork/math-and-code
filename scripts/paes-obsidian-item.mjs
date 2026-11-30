@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { decode as decodePng } from 'fast-png';
 import katex from 'katex';
 import MarkdownIt from 'markdown-it';
@@ -143,6 +144,78 @@ function checkTarget(target, assets) {
   if (!assets.has(path)) throw new Error('Link requires an undeclared local asset: ' + path);
 }
 
+// Inline rules run only at a Markdown token boundary. Code, link destinations,
+// link titles and fenced bodies are consumed by their own Markdown rules.
+function obsidianTarget(state, silent) {
+  if (!state.src.startsWith('[[', state.pos) && !state.src.startsWith('![[', state.pos)) return false;
+  const match = /^!?\[\[([^\]\n]+)\]\]/u.exec(state.src.slice(state.pos, state.posMax));
+  if (!match) return false;
+  if (!silent) state.push('obsidian_target', '', 0).content = match[1].split('|')[0];
+  state.pos += match[0].length;
+  return true;
+}
+
+const literalParser = new MarkdownIt({ html: true });
+literalParser.validateLink = markdownParser.validateLink;
+literalParser.inline.ruler.before('link', 'obsidian_target', obsidianTarget);
+markdownParser.inline.ruler.before('link', 'obsidian_target', obsidianTarget);
+
+markdownParser.block.ruler.before('fence', 'paes_display_math', (state, start, end, silent) => {
+  const line = i => state.src.slice(state.bMarks[i] + state.tShift[i], state.eMarks[i]).trimEnd();
+  if (line(start) !== '$$') return false;
+  let close = start + 1;
+  while (close < end && line(close) !== '$$') close++;
+  if (close === end) return false;
+  if (!silent) {
+    const token = state.push('paes_math', '', 0);
+    token.content = state.getLines(start + 1, close, state.blkIndent, false);
+    token.markup = '$$';
+    state.line = close + 1;
+  }
+  return true;
+}, { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
+
+markdownParser.inline.ruler.before('escape', 'paes_math', (state, silent) => {
+  if (state.src[state.pos] !== '$') return false;
+  const delimiter = state.src.startsWith('$$', state.pos) ? '$$' : '$';
+  const contentStart = state.pos + delimiter.length;
+  const cursor = new literalParser.inline.State(state.src, literalParser, state.env, []);
+  cursor.pos = contentStart;
+  cursor.posMax = state.posMax;
+  while (cursor.pos < cursor.posMax) {
+    if (state.src[cursor.pos] !== '$') {
+      literalParser.inline.skipToken(cursor);
+      continue;
+    }
+    const close = cursor.pos;
+    while (cursor.pos < cursor.posMax && state.src[cursor.pos] === '$') cursor.pos++;
+    if (cursor.pos - close !== delimiter.length || close === contentStart) {
+      if (silent) return false;
+      throw new Error('Mismatched math delimiters.');
+    }
+    if (!silent) {
+      const token = state.push('paes_math', '', 0);
+      token.markup = delimiter;
+      token.content = state.src.slice(contentStart, close);
+    }
+    state.pos = cursor.pos;
+    return true;
+  }
+  if (silent) return false;
+  throw new Error('Unclosed math delimiter.');
+});
+
+function validateMath(token) {
+  const display = token.markup === '$$';
+  if (!token.content.trim() || (!display && token.content.includes('\n'))) throw new Error('Invalid inline math delimiters.');
+  try {
+    katex.renderToString(token.content, { displayMode: display, throwOnError: true, strict: 'ignore',
+      trust() { throw new Error('Math requires a URL or HTML command.'); } });
+  } catch (error) {
+    throw new Error('Invalid LaTeX: ' + error.message, { cause: error });
+  }
+}
+
 function checkTokens(tokens, assets) {
   for (const token of tokens) {
     if (token.type === 'fence' && /^(query|dataview|dataviewjs)(?:\s|$)/iu.test(token.info.trim())) {
@@ -150,52 +223,24 @@ function checkTokens(tokens, assets) {
     }
     if (token.type === 'link_open') checkTarget(token.attrGet('href'), assets);
     if (token.type === 'image') checkTarget(token.attrGet('src'), assets);
+    if (token.type === 'obsidian_target') checkTarget(token.content, assets);
+    if (token.type === 'paes_math') validateMath(token);
+    if (token.type === 'text' && /\b(?:https?|file|ftp):\/\/|\bwww\./iu.test(token.content)) {
+      throw new Error('Remote solving dependency in the Markdown body.');
+    }
     if (token.type.startsWith('html_')) throw new Error('Use portable Markdown for content and figures instead of embedded HTML.');
     if (token.children) checkTokens(token.children, assets);
   }
 }
 
-// Replace each independently validated expression with an inert text character.
-function markdownOutsideMath(value) {
-  let open;
-  let previousEnd = 0;
-  const parts = [];
-  for (const match of value.matchAll(/(\\*)(\$+)/gu)) {
-    const dollars = match[2].slice(match[1].length % 2);
-    if (!dollars) continue;
-    const end = match.index + match[0].length;
-    if (dollars.length > 2 || (open && open.delimiter !== dollars)) throw new Error('Mismatched math delimiters.');
-    if (!open) {
-      parts.push(value.slice(previousEnd, end - dollars.length));
-      open = { delimiter: dollars, start: end };
-      continue;
-    }
-    const expression = value.slice(open.start, end - dollars.length);
-    if (!expression.trim() || (dollars === '$' && expression.includes('\n'))) throw new Error('Invalid inline math delimiters.');
-    try {
-      katex.renderToString(expression, { displayMode: dollars === '$$', throwOnError: true, strict: 'ignore',
-        trust() { throw new Error('Math requires a URL or HTML command.'); } });
-    } catch (error) {
-      throw new Error('Invalid LaTeX: ' + error.message, { cause: error });
-    }
-    parts.push('×');
-    previousEnd = end;
-    open = undefined;
-  }
-  if (open) throw new Error('Unclosed math delimiter.');
-  parts.push(value.slice(previousEnd));
-  return parts.join('');
-}
-
 function checkBody(item, assets) {
   const values = [item.stem, item.data, item.resolution, ...(item.options ?? []).map(option => option.text),
-    ...(item.distractors ?? []).map(entry => entry.rationale)];
-  const prose = values.filter(value => value !== undefined).map(markdownOutsideMath);
-  for (const value of prose) {
-    for (const match of value.matchAll(/!?\[\[([^\]\n]+)\]\]/gu)) checkTarget(match[1].split('|')[0], assets);
-    if (/\b(?:https?|file|ftp):\/\/|\bwww\./iu.test(value)) throw new Error('Remote solving dependency in the Markdown body.');
-  }
-  checkTokens(markdownParser.parse(prose.join('\n\n'), {}), assets);
+    ...(item.distractors ?? []).map(entry => entry.rationale)].filter(value => value !== undefined);
+  // References apply to the whole note. Block boundaries, including code fences
+  // and display math, stay within the authored question, option or answer field.
+  const environment = {};
+  for (const value of values) markdownParser.block.parse(value, markdownParser, environment, []);
+  for (const value of values) checkTokens(markdownParser.parse(value, environment), assets);
 }
 
 const svgElements = new Set(('svg g defs title desc symbol use path rect circle ellipse line polyline polygon ' +
@@ -237,26 +282,45 @@ function checkSvg(bytes) {
   parser.write(bytes.toString('utf8')).close();
 }
 
+function checkPngScanlines(bytes, chunks) {
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  const depth = bytes[24];
+  const channels = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[bytes[25]];
+  if (bytes[28] !== 0) throw new Error('Unsupported interlaced PNG: use a non-interlaced figure.');
+  if (!width || !height || !channels) throw new Error('Invalid PNG image header.');
+  // Every non-interlaced row starts with one filter byte; sub-byte samples
+  // are padded to the next byte independently on each row.
+  const expected = height * (1 + Math.ceil(width * channels * depth / 8));
+  const compressed = Buffer.concat(chunks);
+  const { buffer, engine } = inflateSync(compressed, { info: true, maxOutputLength: expected });
+  if (buffer.length !== expected || engine.bytesWritten !== compressed.length) throw new Error('Invalid PNG scanline length or zlib trailer.');
+}
+
 function checkPng(bytes) {
   // The image decoder reads until its first IEND. Also require the standard chunk
   // ordering and verify that all supplied bytes belong to this one PNG.
   let offset = 8;
   let previousType;
-  let hasData = false;
+  const chunks = [];
   while (offset + 12 <= bytes.length) {
     const length = bytes.readUInt32BE(offset);
     const type = bytes.toString('latin1', offset + 4, offset + 8);
     if ((offset === 8) !== (type === 'IHDR')) throw new Error('Invalid PNG header order.');
+    if (type === 'IHDR' && length !== 13) throw new Error('Invalid PNG header length.');
+    const dataStart = offset + 8;
     offset += length + 12;
     if (offset > bytes.length) throw new Error('Truncated PNG chunk.');
     if (type === 'IDAT') {
-      if (hasData && previousType !== 'IDAT') throw new Error('PNG image data must be consecutive.');
-      hasData = true;
+      if (chunks.length && previousType !== 'IDAT') throw new Error('PNG image data must be consecutive.');
+      chunks.push(bytes.subarray(dataStart, dataStart + length));
     }
     if (type === 'IEND') {
-      if (!hasData || length !== 0 || offset !== bytes.length) throw new Error('Invalid PNG end or missing image data.');
-      try { decodePng(bytes, { checkCrc: true }); }
-      catch (error) { throw new Error('Invalid PNG image data: ' + error.message, { cause: error }); }
+      if (!chunks.length || length !== 0 || offset !== bytes.length) throw new Error('Invalid PNG end or missing image data.');
+      try {
+        checkPngScanlines(bytes, chunks);
+        decodePng(bytes, { checkCrc: true });
+      } catch (error) { throw new Error('Invalid PNG image data: ' + error.message, { cause: error }); }
       return;
     }
     previousType = type;

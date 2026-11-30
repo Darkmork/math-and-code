@@ -431,11 +431,12 @@ export function transitionItem(item, request) {
   if (!allowDefectiveContent && next.reviews?.rights?.verdict === 'blocked') {
     throw new Error('A blocked rights review requires moving the item to BLOCKED and restarting from BRIEF.');
   }
+  if (from === 'PROVISIONALLY_CALIBRATED' && to === 'REVISION') next.reviews = {};
   const result = validateItemRecord(next, allowDefectiveContent);
   if (!result.valid) throw new Error(`Cannot transition PAES item to ${to}: ${result.errors.join(' ')}`);
   if (to === 'APPROVED' || to === 'PROVISIONALLY_CALIBRATED') {
     // An explicit editorial transition attests to content. Rendering a note never attests to it.
-    checkReviewBinding(item, false);
+    checkReviewBinding(item, to === 'APPROVED');
     next.history.at(-1).reviewedContentSha256 = reviewedContentDigest(next);
   }
   return next;

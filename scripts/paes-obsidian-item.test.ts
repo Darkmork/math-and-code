@@ -303,10 +303,65 @@ it.each([
   ['second IHDR', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAADUlIRFIAAAABAAAAAQgAAAAAOn6bVQAAAApJREFUeJxjYAAAAAIAAUivpHEAAAAASUVORK5CYII=', false],
   ['duplicate IEND', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJgggAAAABJRU5ErkJggg==', false],
   ['nonconsecutive IDAT', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAAAklEQVR4nGKkkSsAAAANdEVYdEF1dGhvcgBFZGl0b3J/rnGOAAAACElEQVRjYAAAAAIAAU8ZUsIAAAAASUVORK5CYII=', false],
+  ['incorrect zlib Adler checksum', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgAAP6iU5wAAAABJRU5ErkJggg==', false],
+  ['missing grayscale pixel', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACUlEQVR4nGMAAAABAAFe/335AAAAAElFTkSuQmCC', false],
+  ['extra grayscale pixel', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAAC0lEQVR4nGNgZAIAAAcABHZJ4ygAAAAASUVORK5CYII=', false],
+  ['excess data after zlib stream', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAAD0lEQVR4nGNgAAAAAgABZXh0cmGhAJUYAAAAAElFTkSuQmCC', false],
+  ['unsupported Adam7 interlace', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAFNeavDAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==', false],
+  ['packed 1-bit rows', 'iVBORw0KGgoAAAANSUhEUgAAAAkAAAABAQAAAAAkubnQAAAAC0lEQVR4nGP43wAAAoEBgFnpL/wAAAAASUVORK5CYII=', true],
   ['complete image data', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==', true],
 ])('validates PNG %s', (_name, base64, valid) => {
   const path = 'assets/punto.png';
   writeFileSync(join(directory, path), Buffer.from(base64 as string, 'base64'));
   writeFileSync(note, renderItemNote({ ...item, stem: '![Punto](assets/punto.png)', assets: [{ ...item.assets[0], path, width: 1, height: 1 }] }));
   expect(validatePortableItem(note).valid).toBe(valid);
+});
+
+it('requires fresh reviews when an unsigned legacy calibration returns through revision', () => {
+  const approved = reviewedFigure();
+  const history = approved.history.slice(0, -1).map(({ reviewedContentSha256: _digest, ...event }: Record<string, unknown>) => event);
+  const legacy = { ...approved, history, status: 'PROVISIONALLY_CALIBRATED', stem: 'Una pregunta diferente' };
+  expect(() => transitionItem(legacy, { ...operator, to: 'APPROVED' })).toThrow(/review|digest/i);
+  const revision = transitionItem(legacy, { ...operator, to: 'REVISION' });
+  const ready = transitionItem(revision, { ...operator, to: 'REVALIDATION' });
+  expect(ready.reviews).toEqual({});
+  expect(() => transitionItem(ready, { ...operator, to: 'PROVISIONALLY_CALIBRATED' })).toThrow(/math/i);
+  const calibrated = transitionItem({ ...ready, reviews }, { ...operator, to: 'PROVISIONALLY_CALIBRATED' });
+  expect(transitionItem(calibrated, { ...operator, to: 'APPROVED' }).status).toBe('APPROVED');
+});
+
+it.each([
+  ['`$$`\n\n~~~dataview\nLIST\n~~~\n\n`$$`', /vault/i],
+  ['`$$` ![recta](assets/ausente.svg) `$$`', /ausente/i],
+  ['`$$` [Tabla](https://example.org/tabla) `$$`', /relative|remote/i],
+  ['`$$` ![[Otra nota#Tabla]] `$$`', /Otra nota/i],
+])('validates real Markdown between literal math examples %s', (stem, error) => {
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(validatePortableItem(note).errors.join(' ')).toMatch(error);
+});
+
+it.each(['![Figura](assets/trazo$x$.svg)', '![[assets/trazo$x$.svg|80]]',
+  '![Figura][trazo]\n\n[trazo]: assets/trazo$x$.svg'])('preserves dollar signs in literal asset destinations %s', stem => {
+  const path = 'assets/trazo$x$.svg';
+  writeFileSync(join(directory, path), figure);
+  writeFileSync(note, renderItemNote({ ...item, stem, assets: [{ ...item.assets[0], path }] }));
+  expect(validatePortableItem(note)).toEqual({ valid: true, errors: [] });
+});
+
+it.each(['El delimitador es `$`.', '~~~text\n$un ejemplo\n~~~',
+  'Ejemplo literal: `![recurso](https://example.org/a.png)`.'])('leaves code examples literal %s', stem => {
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(validatePortableItem(note)).toEqual({ valid: true, errors: [] });
+});
+
+it.each(['$a + `literal$`', '$a + ![recta](assets/trazo$.svg)', '$a + ![[assets/trazo$.svg]]'])
+('a dollar in a literal cannot close an unmatched formula %s', stem => {
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(validatePortableItem(note).errors.join(' ')).toMatch(/math delimiter/i);
+});
+
+it('preserves a multiline display expression containing a blank line', () => {
+  const resolution = '$$\nf(x) = x\n\n+1\n$$';
+  writeFileSync(note, renderItemNote({ ...item, resolution }));
+  expect(exportPortableItem(note).item.resolution).toBe(resolution);
 });
