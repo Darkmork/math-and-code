@@ -1,4 +1,4 @@
-import { cert, initializeApp } from 'firebase-admin/app';
+import { applicationDefault, initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,7 +18,7 @@ if (!process.argv.includes('--commit')) {
   process.exit(0);
 }
 
-initializeApp({ credential: cert(JSON.parse(readFileSync(join(scriptDirectory, 'service-account.json'), 'utf8'))) });
+initializeApp({ credential: applicationDefault(), projectId: 'jgangaleclases' });
 const db = getFirestore();
 const existing = await db.collection('freePracticeQuestions').get();
 const desiredIds = new Set(generated.questions.map((question) => question.id));

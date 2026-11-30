@@ -1,7 +1,8 @@
 {
   "functions": {
     "source": "functions",
-    "runtime": "nodejs22"
+    "runtime": "nodejs22",
+    "predeploy": ["npm --prefix functions run build"]
   },
   "firestore": {
     "database": "(default)",
@@ -27,6 +28,91 @@
           "functionId": "freePracticeCheck",
           "region": "southamerica-west1"
         }
+      },
+      {
+        "source": "/api/daily-challenge",
+        "function": { "functionId": "dailyChallenge", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/daily-challenge/answer",
+        "function": { "functionId": "dailyChallengeAnswer", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/daily-challenge/image",
+        "function": { "functionId": "dailyChallengeImage", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/daily-challenge/ranking",
+        "function": { "functionId": "dailyChallengeRanking", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/guides/**",
+        "function": {
+          "functionId": "guidePdf",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/guide-practice/questions",
+        "function": {
+          "functionId": "guidePracticeQuestions",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/guide-practice/answer",
+        "function": {
+          "functionId": "guidePracticeAnswer",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/question-media",
+        "function": {
+          "functionId": "questionMedia",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/exam-drafts/create",
+        "function": {
+          "functionId": "createExamDraft",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/exam-drafts/publish",
+        "function": {
+          "functionId": "publishExamDraft",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/exams/list",
+        "function": { "functionId": "listPublishedExams", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/exam-attempts/start",
+        "function": { "functionId": "startExamAttempt", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/exam-attempts/answer",
+        "function": { "functionId": "saveExamAnswer", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/exam-attempts/submit",
+        "function": { "functionId": "submitExamAttempt", "region": "southamerica-west1" }
+      },
+      {
+        "source": "/api/contact",
+        "function": {
+          "functionId": "contactForm",
+          "region": "southamerica-west1"
+        }
+      },
+      {
+        "source": "/api/metrics",
+        "function": { "functionId": "siteMetricEvent", "region": "southamerica-west1" }
       },
       {
         "source": "**",

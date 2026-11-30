@@ -1,0 +1,41 @@
+function validStorageEntry(value) {
+    if (!value || typeof value !== 'object')
+        return null;
+    const path = value.path;
+    if (typeof path !== 'string' || !/^protected-question-images\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(path))
+        return null;
+    return { path };
+}
+export function resolveQuestionMedia(question, query) {
+    if (query.kind === 'question') {
+        const index = Number(query.index);
+        if (!Number.isInteger(index) || index < 0 || index > 20 || !Array.isArray(question.imageStoragePaths))
+            return null;
+        return validStorageEntry(question.imageStoragePaths[index]);
+    }
+    if (query.kind === 'option' && typeof query.key === 'string' && /^[A-E]$/.test(query.key) &&
+        question.optionImageStoragePaths && typeof question.optionImageStoragePaths === 'object') {
+        return validStorageEntry(question.optionImageStoragePaths[query.key]);
+    }
+    return null;
+}
+export function addExamAttemptToMediaUrls(question, attemptId) {
+    if (!question || typeof question !== 'object')
+        return question;
+    const value = question;
+    const withAttempt = (entry) => {
+        if (!entry || typeof entry !== 'object')
+            return entry;
+        const media = entry;
+        if (typeof media.url !== 'string' || !media.url.startsWith('/api/question-media?'))
+            return entry;
+        return { ...media, url: `${media.url}&attemptId=${encodeURIComponent(attemptId)}` };
+    };
+    return {
+        ...value,
+        images: Array.isArray(value.images) ? value.images.map(withAttempt) : value.images,
+        optionImages: value.optionImages && typeof value.optionImages === 'object'
+            ? Object.fromEntries(Object.entries(value.optionImages).map(([key, entry]) => [key, withAttempt(entry)]))
+            : value.optionImages,
+    };
+}

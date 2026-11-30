@@ -12,6 +12,16 @@ dist
 dist-ssr
 *.local
 scripts/generated/free-practice-private.json
+scripts/service-account.json
+scripts/*service-account*.json
+scripts/M1-01-Ejercicios-M1-Numeros-enteros.md
+scripts/M1-01-questions-firestore.json
+scripts/generate-questions-json.mjs
+scripts/generate-questions-json.ts
+scripts/load-questions.ts
+.firebase/
+output/
+tmp/
 
 # Editor directories and files
 .vscode/*
@@ -23,3 +33,4 @@ scripts/generated/free-practice-private.json
 *.njsproj
 *.sln
 *.sw?
+.gstack/

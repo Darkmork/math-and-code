@@ -1,0 +1,170 @@
+import katex from 'katex';
+
+/**
+ * Convert a markdown pipe table (Obsidian format) to an HTML table.
+ * Handles multiline tables embedded anywhere in the surrounding prose.
+ *
+ * Algorithm:
+ * 1. Find a |...| header immediately followed by a separator row
+ * 2. Collect the contiguous |...| body rows with the same column count
+ * 3. Preserve all prose before and after the table block
+ * 4. Render as <table> with <thead> and <tbody>
+ */
+function convertMarkdownTables(text: string): string {
+  const lines = text.split('\n');
+  const output: string[] = [];
+  const cs = 'padding:0.3rem 0.7rem;border:1px solid #ccc;text-align:center;';
+
+  const parseRow = (line: string): string[] | null => {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) return null;
+    return trimmed.slice(1, -1).split('|').map(cell => cell.trim());
+  };
+
+  const isSeparator = (cells: string[] | null): boolean =>
+    Boolean(cells && cells.length >= 2 && cells.every(cell => /^:?-{3,}:?$/.test(cell)));
+
+  for (let index = 0; index < lines.length;) {
+    const headerCells = parseRow(lines[index]);
+    const separatorCells = index + 1 < lines.length ? parseRow(lines[index + 1]) : null;
+
+    if (!headerCells || !isSeparator(separatorCells) || separatorCells?.length !== headerCells.length) {
+      output.push(lines[index]);
+      index += 1;
+      continue;
+    }
+
+    const bodyRows: string[][] = [];
+    let nextIndex = index + 2;
+    while (nextIndex < lines.length) {
+      const cells = parseRow(lines[nextIndex]);
+      if (!cells || cells.length !== headerCells.length) break;
+      bodyRows.push(cells);
+      nextIndex += 1;
+    }
+
+    const thead = `<thead><tr>${headerCells.map(cell => `<th style="${cs}">${cell}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${bodyRows.map(cells =>
+      `<tr>${cells.map(cell => `<td style="${cs}">${cell}</td>`).join('')}</tr>`
+    ).join('')}</tbody>`;
+
+    output.push(`<table style="border-collapse:collapse;margin:0.75rem 0;font-size:0.9em;border:1px solid #ccc;">${thead}${tbody}</table>`);
+    index = nextIndex;
+  }
+
+  return output.join('\n');
+}
+
+/**
+ * Render $...$ and $$...$$ without treating an escaped dollar (\$) as a
+ * delimiter. Outside math, \$ becomes a literal currency symbol. Inside math,
+ * it remains part of the LaTeX expression so KaTeX can render it correctly.
+ */
+function renderMathExpressions(text: string): { text: string; fragments: string[] } {
+  let output = '';
+  let index = 0;
+  const fragments: string[] = [];
+
+  while (index < text.length) {
+    if (text[index] === '\\' && text[index + 1] === '$') {
+      output += '$';
+      index += 2;
+      continue;
+    }
+
+    if (text[index] !== '$') {
+      output += text[index];
+      index += 1;
+      continue;
+    }
+
+    const delimiter = text[index + 1] === '$' ? '$$' : '$';
+    const contentStart = index + delimiter.length;
+    let closingIndex = contentStart;
+
+    while (closingIndex < text.length) {
+      if (text[closingIndex] === '\\') {
+        closingIndex += 2;
+        continue;
+      }
+      if (text.startsWith(delimiter, closingIndex)) break;
+      closingIndex += 1;
+    }
+
+    if (closingIndex >= text.length) {
+      output += delimiter;
+      index = contentStart;
+      continue;
+    }
+
+    const latex = text.slice(contentStart, closingIndex).trim();
+    try {
+      const rendered = katex.renderToString(latex, {
+        throwOnError: false,
+        displayMode: delimiter === '$$',
+      });
+      const token = `\uE000JG_MATH_${fragments.length}\uE001`;
+      fragments.push(rendered);
+      output += token;
+    } catch {
+      output += text.slice(index, closingIndex + delimiter.length);
+    }
+    index = closingIndex + delimiter.length;
+  }
+
+  return { text: output, fragments };
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function replaceNewlinesOutsideTags(html: string): string {
+  let output = '';
+  let insideTag = false;
+  for (const character of html) {
+    if (character === '<') insideTag = true;
+    if (character === '\n' && !insideTag) {
+      output += '<br>';
+      continue;
+    }
+    output += character;
+    if (character === '>') insideTag = false;
+  }
+  return output;
+}
+
+/**
+ * Render LaTeX math expressions inside a text string.
+ * - Markdown pipe tables → HTML tables (thead + tbody)
+ * - $$...$$ → KaTeX display math
+ * - $...$ → KaTeX inline math
+ * - newlines → <br>
+ * Returns HTML string safe for dangerouslySetInnerHTML.
+ */
+export function renderLatex(text: string): string {
+  if (!text) return '';
+
+  const math = renderMathExpressions(text);
+  let result = escapeHtml(math.text);
+
+  // ── Step 1: Escape untrusted source and convert Markdown tables ──────────────
+  result = convertMarkdownTables(result);
+
+  // ── Step 2: Restore only the HTML generated by KaTeX ─────────────────────────
+  math.fragments.forEach((fragment, index) => {
+    result = result.replaceAll(`\uE000JG_MATH_${index}\uE001`, fragment);
+  });
+
+  // ── Step 3: Convert newlines to <br>, skip newlines inside HTML tags ───────
+  result = replaceNewlinesOutsideTags(result);
+
+  return result;
+}
+
+export const renderLatexBlock = renderLatex;

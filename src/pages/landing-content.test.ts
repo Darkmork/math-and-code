@@ -9,11 +9,30 @@ describe('landing content contract', () => {
     expect(landingContent.m1.axes.reduce((sum, axis) => sum + axis.exercises, 0)).toBe(1260);
   });
 
-  it('describes M2 honestly and routes to practice and login', () => {
-    expect(landingContent.m2.status).toBe('En preparación');
+  it('publishes the completed M2 curriculum and routes to practice and login', () => {
+    expect(landingContent.m2.status).toBe('34 de 34 disponibles');
+    expect(landingContent.m2.guides).toBe(34);
+    expect(landingContent.m2.exercises).toBe(1620);
     expect(landingContent.m2.publicExercises).toBe(8);
     expect(landingContent.actions.practice).toBe('/practica-gratis');
     expect(landingContent.actions.login).toBe('/login');
+  });
+
+  it('publishes thematic guides and the essay schedule', () => {
+    expect(landingContent.studyPlan.thematicGuides).toBe(true);
+    expect(landingContent.studyPlan.monthlyEssays).toBe(true);
+    expect(landingContent.studyPlan.weeklyEssaysFrom).toBe('octubre');
+  });
+
+  it('presents the PAES curriculum as a fixed learning sequence', () => {
+    expect(landingContent.actions.m2).toBe('#m2');
+    expect(landingContent.method.principle).toMatch(/cada guía.*siguiente/i);
+    expect(landingContent.method.steps.map((step) => step.title)).toEqual([
+      'Comienza por las bases',
+      'Sigue las guías en orden',
+      'Consolida cada etapa',
+      'Integra lo aprendido',
+    ]);
   });
 
   it('does not offer public account creation', () => {

@@ -1,4 +1,5 @@
 export type UserRole = 'teacher' | 'student';
+export type GuidePlan = 'M1' | 'M2' | 'M1M2';
 
 export interface AppUser {
   uid: string;
@@ -6,4 +7,7 @@ export interface AppUser {
   name: string;
   role: UserRole;
   createdAt: Date;
+  guidePlan?: GuidePlan;
+  enabledGuideIds?: string[];
+  manuallyUnlockedChapterIds?: string[];
 }

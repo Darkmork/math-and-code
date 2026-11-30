@@ -1,0 +1,4 @@
+.brand-logo{display:inline-flex;height:3.25rem;align-items:center;line-height:1}
+.brand-logo__image{display:block;width:auto;height:100%;object-fit:contain}
+.brand-logo--compact{height:2.5rem;aspect-ratio:1.075}
+.brand-logo--compact .brand-logo__image{width:100%;height:100%}

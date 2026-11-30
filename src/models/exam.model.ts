@@ -1,10 +1,16 @@
 export interface Exam {
   id: string;
   title: string;
-  questionIds: string[];
+  questionIds?: string[];
+  questionCount?: number;
   timeMinutes: number;
   topic: string;
   createdBy: string; // teacher uid
+  level?: string;
+  examType?: string;
+  durationMinutes?: number;
+  status?: 'draft' | 'published' | 'archived';
+  questionSnapshot?: unknown[];
 }
 
 export interface ExamResult {

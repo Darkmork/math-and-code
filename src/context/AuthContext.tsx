@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
@@ -17,8 +18,9 @@ import type { AppUser } from '../models/user.model';
 interface AuthContextType {
   user: AppUser | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<AppUser>;
   logout: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -29,32 +31,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        const snap = await getDoc(doc(db, 'users', firebaseUser.uid));
-        if (snap.exists()) {
-          setUser({ uid: firebaseUser.uid, ...snap.data() } as AppUser);
+      try {
+        if (firebaseUser) {
+          const profile = await getUserProfile(firebaseUser.uid);
+          if (!profile) {
+            await signOut(auth);
+          }
+          setUser(profile);
+        } else {
+          setUser(null);
         }
-      } else {
+      } catch {
         setUser(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     });
     return unsubscribe;
   }, []);
 
-  async function login(email: string, password: string) {
-    await signInWithEmailAndPassword(auth, email, password);
+  async function login(email: string, password: string): Promise<AppUser> {
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    const profile = await getUserProfile(credential.user.uid);
+
+    if (!profile) {
+      await signOut(auth);
+      throw Object.assign(new Error('Profile not found'), { code: 'auth/profile-not-found' });
+    }
+
+    setUser(profile);
+    return profile;
   }
 
   async function logout() {
     await signOut(auth);
   }
 
+  async function resetPassword(email: string) {
+    await sendPasswordResetEmail(auth, email);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, resetPassword }}>
       {children}
     </AuthContext.Provider>
   );
+}
+
+async function getUserProfile(uid: string): Promise<AppUser | null> {
+  const snap = await getDoc(doc(db, 'users', uid));
+  return snap.exists() ? ({ uid, ...snap.data() } as AppUser) : null;
 }
 
 export function useAuth() {
