@@ -90,6 +90,22 @@ describe('loadCurriculum', () => {
   });
 });
 
+describe('source schema URL shape', () => {
+  const shape = new RegExp(sourceSchema.$defs.webUrl.pattern, 'u');
+
+  it.each([
+    ['https://', false],
+    ['ftp://example.org/terms', false],
+    ['https://example.org/terms pending', false],
+    ['https://%EF%BC%8Fexample.org/', true],
+    ['https://example.org:65536/terms', true],
+    ['https://example.org/%zz', true],
+    ['https://%65xample.org/terms', true],
+  ] as const)('checks the HTTP(S) scheme, authority and nonblank text in %j', (value, validShape) => {
+    expect(shape.test(value)).toBe(validShape);
+  });
+});
+
 describe('validateSource', () => {
   const source = {
     id: 'reviewed-concept-source',
@@ -136,6 +152,8 @@ describe('validateSource', () => {
     ['https://example.org/%zz', false],
     ['https://%z5xample.org/terms', false],
     ['https://%2Fexample.org/terms', false],
+    ['https://%EF%BC%8Fexample.org/', false],
+    ['https://%E2%80%8Dexample.org/', false],
     ['https://%FFexample.org/terms', false],
     ['https://ex%C3ample.org/terms', false],
     ['https://ex%E0%80%AFample.org/terms', false],
@@ -147,13 +165,12 @@ describe('validateSource', () => {
     ['https://256.256.256.256/terms', false],
     ['https://192.0.2.1/t%C3%A9rminos', true],
     ['https://%65xample.org/terms', true],
+    ['https://%EF%BD%85xample.org/terms', true],
     ['https://%C3%A9xample.org/terms', true],
     ['https://%E4%BE%8B.org/%FF%2F', true],
     ['https://%F0%9F%98%80.org/terms', true],
     ['https://example.org:65535/terms%20of%20use', true],
-  ])('validates web URL %j consistently for both source fields', (url, valid) => {
-    const pattern = new RegExp(sourceSchema.$defs.webUrl.pattern, 'u');
-    expect.soft(pattern.test(url)).toBe(valid);
+  ])('checks URL semantics for %j in both the source and license evidence', (url, valid) => {
     expect.soft(validateSource({ ...source, url }).valid).toBe(valid);
     expect(validateSource({ ...source, licenseEvidence: url }).valid).toBe(valid);
   });
@@ -190,6 +207,7 @@ describe('validateSource', () => {
     { id: 'demre-m1-admision-2027', url: 'https://example.org/another-publication' },
     { id: 'other-source-id', url: 'https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf' },
     { id: 'other-source-id', url: 'https://%64emre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf' },
+    { id: 'other-source-id', url: 'https://%EF%BD%84emre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf' },
     { id: 'other-source-id', url: 'http://www.DEMRE.cl/publicaciones/%70df/2027-26-03-19-temario-paes-regular-m1.pdf?ref=1#page=3' },
   ])('preserves DEMRE rights when a registered ID or official URL matches %#', (identity) => {
     const result = validateSource({ ...source, ...identity });
@@ -209,7 +227,7 @@ describe('validateSource', () => {
     expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/url.*registered DEMRE/)]));
   });
 
-  it.each(['https://demre.cl:8443', 'https://demre.cl:443', 'http://demre.cl:80', 'https://%64emre.cl:443'])(
+  it.each(['https://demre.cl:8443', 'https://demre.cl:443', 'http://demre.cl:80', 'https://%64emre.cl:443', 'https://%EF%BD%84emre.cl:443'])(
     'blocks an explicit port in the official DEMRE source URL %j', (origin) => {
       const [record] = registry.sources;
       const url = `${origin}${new URL(record.url).pathname}`;
