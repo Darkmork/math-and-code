@@ -305,3 +305,55 @@ it('checks a display-math fraction for numeric equivalence after extracting the 
   const options = [{ key: 'A', text: '[$$\\frac{1}{2}$$](#primera)' }, { key: 'B', text: '[50%](#segunda)' }, ...template.options.slice(2)];
   expect(() => projected({ options })).toThrow(/A.*B/);
 });
+
+function optionRecord(...texts: string[]) {
+  const options = texts.map((text, i) => ({ key: 'ABCD'[i], text }));
+  return projected({ options });
+}
+
+it.each([
+  '\\color{Transparent}{x}', '\\textcolor{#abc0}{x}', '\\color{#11223300}{\\sqrt{x}}',
+  '\\color{red}{\\phantom{x}}', '{}^{}', '\\rule{0em}{2em}', '\\rule{2em}{0em}',
+])('blocks a choice with no painted marks in the exam UI: %s', expression => {
+  expect(() => optionRecord('$' + expression + '$', 'B', 'C', 'D')).toThrow(/empty|ink|visual review/i);
+});
+
+it.each([
+  ['red', 'Red'], ['Red', '#ff0000'], ['#F00', '#ff0000ff'], ['aqua', 'cyan'],
+])('recognizes two spellings of the same rendered color: %s and %s', (one, two) => {
+  expect(() => optionRecord('$\\color{' + one + '}{x}$', '$\\color{' + two + '}{x}$', 'C', 'D')).toThrow(/A.*B/);
+});
+
+it('keeps choices distinguished by an upright math font or by intentional spacing between digits', () => {
+  const texts = ['$x$', '$\\mathrm{x}$', '$1\\quad2$', '$12$'];
+  expect(Object.values(optionRecord(...texts).options)).toEqual(texts);
+});
+
+it('recognizes visible child colors even when the surrounding formula is transparent', () => {
+  const texts = ['$\\color{transparent}{\\color{red}{x}}$', '$\\color{blue}{x}$', 'C', 'D'];
+  expect(Object.values(optionRecord(...texts).options)).toEqual(texts);
+});
+
+it('requests visual review for an unrecognized CSS color rather than relying on an uncertain signature', () => {
+  expect(() => optionRecord('$\\color{unrecognized}{x}$', '$x$', 'C', 'D')).toThrow(/visual review/i);
+});
+
+it('rechecks presentation when invisible glyphs may still space visible glyphs apart', () => {
+  expect(() => optionRecord('$a\\phantom{b}c$', '$ac$', 'C', 'D')).toThrow(/visual review/i);
+});
+
+it('requires a measured width before treating a fraction bar between two empty groups as visible', () => {
+  expect(() => optionRecord('$\\frac{}{}$', '$x$', 'C', 'D')).toThrow(/empty|visual review/i);
+});
+
+it.each([
+  ['$\\mathrm{xy}$', '$\\mathrm{x}\\mathrm{y}$'],
+  ['$\\mathsf{x}$', '$\\textsf{x}$'],
+  ['$\\color{red}{ab}$', '$\\color{Red}{a}\\color{#f00}{b}$'],
+])('detects equal glyph runs despite different source grouping or equivalent font rules', (a, b) => {
+  expect(() => optionRecord(a, b, 'C', 'D')).toThrow(/A.*B|visual review/i);
+});
+
+it('requires visual review when different layout wrappers paint the same glyphs without a verified distinction', () => {
+  expect(() => optionRecord('$x$', '$\\smash{x}$', 'C', 'D')).toThrow(/visual review|identical/i);
+});

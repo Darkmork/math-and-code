@@ -113,13 +113,19 @@ function studentContent(record, id) {
     if (images.length) optionImageStoragePaths[option.key] = images[0];
   }
   const seen = new Map();
+  const paintEvidence = new Map();
   const displayed = item.options.map(({ key }) => {
     const view = optionDisplay(options[key]);
     const path = optionImageStoragePaths[key]?.path;
     if (view.text === '' && !path) throw new Error(item.itemId + ': empty displayed option ' + key);
-    const signature = JSON.stringify([view, path]);
+    const signature = JSON.stringify([view.text, view.structure, path]);
     if (seen.has(signature)) throw new Error(item.itemId + ': displayed options ' + seen.get(signature) + ' and ' + key + ' are identical.');
     seen.set(signature, key);
+    const evidence = JSON.stringify([view.evidence, path]);
+    if (paintEvidence.has(evidence)) {
+      throw new Error(item.itemId + ': independent visual review required for options ' + paintEvidence.get(evidence) + ' and ' + key + '.');
+    }
+    paintEvidence.set(evidence, key);
     return { key, text: view.text || options[key] };
   });
   const figurePaths = Object.fromEntries(Object.entries(optionImageStoragePaths).map(([key, entry]) => [key, entry.path]));
