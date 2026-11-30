@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path';
+import { decode as decodePng } from 'fast-png';
 import katex from 'katex';
 import MarkdownIt from 'markdown-it';
 import { SaxesParser } from 'saxes';
@@ -51,7 +52,7 @@ function renderBody(field, value) {
 
 /** The Markdown body is the only stored copy of the question, alternatives and answer. */
 export function renderItemNote(item) {
-  const validation = validateItem(item);
+  const validation = validateItem(item, { requireReviewedDigest: true });
   if (!validation.valid) throw new Error(validation.errors.join(' '));
   const metadata = Object.fromEntries(Object.entries(item).filter(([key]) => !Object.hasOwn(sections, key)));
   for (const field of ['options', 'distractors']) {
@@ -90,9 +91,7 @@ function parseBody(field, body) {
     .map(([key, value]) => ({ key, [property]: unescapeHeadings(value) }));
 }
 
-/** Parse plain Markdown and standard YAML as saved by Obsidian. Asset I/O occurs on export. */
-export function parseItemNote(markdown, itemDirectory) {
-  if (typeof itemDirectory !== 'string' || !itemDirectory) throw new Error('Provide the item directory.');
+function parseRecord(markdown) {
   const normalized = markdown.replaceAll('\r\n', '\n');
   const match = /^---\n([\s\S]*?)\n---(?:\n|$)/u.exec(normalized);
   if (!match) throw new Error('Expected YAML frontmatter for the canonical PAES note.');
@@ -116,7 +115,7 @@ export function parseItemNote(markdown, itemDirectory) {
       delete item[metadataKey];
     }
   }
-  const validation = validateItem(item);
+  const validation = validateItem(item, { requireReviewedDigest: true });
   if (!validation.valid) throw new Error(validation.errors.join(' '));
   for (const [key, label] of Object.entries(labels(item))) {
     if (item[key] !== undefined && item[key] !== label) throw new Error('Update ' + key + ' to match the normalized property.');
@@ -146,6 +145,9 @@ function checkTarget(target, assets) {
 
 function checkTokens(tokens, assets) {
   for (const token of tokens) {
+    if (token.type === 'fence' && /^(query|dataview|dataviewjs)(?:\s|$)/iu.test(token.info.trim())) {
+      throw new Error('Replace the vault query with its materialized results.');
+    }
     if (token.type === 'link_open') checkTarget(token.attrGet('href'), assets);
     if (token.type === 'image') checkTarget(token.attrGet('src'), assets);
     if (token.type.startsWith('html_')) throw new Error('Use portable Markdown for content and figures instead of embedded HTML.');
@@ -153,14 +155,18 @@ function checkTokens(tokens, assets) {
   }
 }
 
-function checkMath(value) {
+// Replace each independently validated expression with an inert text character.
+function markdownOutsideMath(value) {
   let open;
+  let previousEnd = 0;
+  const parts = [];
   for (const match of value.matchAll(/(\\*)(\$+)/gu)) {
     const dollars = match[2].slice(match[1].length % 2);
     if (!dollars) continue;
     const end = match.index + match[0].length;
     if (dollars.length > 2 || (open && open.delimiter !== dollars)) throw new Error('Mismatched math delimiters.');
     if (!open) {
+      parts.push(value.slice(previousEnd, end - dollars.length));
       open = { delimiter: dollars, start: end };
       continue;
     }
@@ -172,20 +178,24 @@ function checkMath(value) {
     } catch (error) {
       throw new Error('Invalid LaTeX: ' + error.message, { cause: error });
     }
+    parts.push('×');
+    previousEnd = end;
     open = undefined;
   }
   if (open) throw new Error('Unclosed math delimiter.');
+  parts.push(value.slice(previousEnd));
+  return parts.join('');
 }
 
 function checkBody(item, assets) {
   const values = [item.stem, item.data, item.resolution, ...(item.options ?? []).map(option => option.text),
     ...(item.distractors ?? []).map(entry => entry.rationale)];
-  for (const value of values.filter(v => v !== undefined)) {
-    checkMath(value);
+  const prose = values.filter(value => value !== undefined).map(markdownOutsideMath);
+  for (const value of prose) {
     for (const match of value.matchAll(/!?\[\[([^\]\n]+)\]\]/gu)) checkTarget(match[1].split('|')[0], assets);
     if (/\b(?:https?|file|ftp):\/\/|\bwww\./iu.test(value)) throw new Error('Remote solving dependency in the Markdown body.');
   }
-  checkTokens(markdownParser.parse(values.join('\n\n'), {}), assets);
+  checkTokens(markdownParser.parse(prose.join('\n\n'), {}), assets);
 }
 
 const svgElements = new Set(('svg g defs title desc symbol use path rect circle ellipse line polyline polygon ' +
@@ -227,6 +237,33 @@ function checkSvg(bytes) {
   parser.write(bytes.toString('utf8')).close();
 }
 
+function checkPng(bytes) {
+  // The image decoder reads until its first IEND. Also require the standard chunk
+  // ordering and verify that all supplied bytes belong to this one PNG.
+  let offset = 8;
+  let previousType;
+  let hasData = false;
+  while (offset + 12 <= bytes.length) {
+    const length = bytes.readUInt32BE(offset);
+    const type = bytes.toString('latin1', offset + 4, offset + 8);
+    if ((offset === 8) !== (type === 'IHDR')) throw new Error('Invalid PNG header order.');
+    offset += length + 12;
+    if (offset > bytes.length) throw new Error('Truncated PNG chunk.');
+    if (type === 'IDAT') {
+      if (hasData && previousType !== 'IDAT') throw new Error('PNG image data must be consecutive.');
+      hasData = true;
+    }
+    if (type === 'IEND') {
+      if (!hasData || length !== 0 || offset !== bytes.length) throw new Error('Invalid PNG end or missing image data.');
+      try { decodePng(bytes, { checkCrc: true }); }
+      catch (error) { throw new Error('Invalid PNG image data: ' + error.message, { cause: error }); }
+      return;
+    }
+    previousType = type;
+  }
+  throw new Error('Missing PNG end chunk.');
+}
+
 function readAsset(root, asset) {
   checkRelativePath(asset.path);
   const actual = realpathSync(join(root, asset.path));
@@ -238,11 +275,7 @@ function readAsset(root, asset) {
   if (asset.sha256 && asset.sha256 !== sha256) throw new Error('Asset SHA256 differs from the declared digest: ' + asset.path);
   switch (extname(asset.path).toLowerCase()) {
     case '.svg': checkSvg(bytes); break;
-    case '.png':
-      if (!bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))
-        || bytes.length < 45 || bytes.toString('ascii', 12, 16) !== 'IHDR'
-        || bytes.toString('ascii', bytes.length - 8, bytes.length - 4) !== 'IEND') throw new Error('Invalid PNG asset.');
-      break;
+    case '.png': checkPng(bytes); break;
     default: throw new Error('Use an SVG or PNG for a portable figure.');
   }
   return { path: asset.path, base64: bytes.toString('base64'), sha256 };
@@ -262,11 +295,9 @@ function locateNote(input) {
   return { root, filename };
 }
 
-/** An in-memory, JSON-safe copy of the complete private item. No writes to the source vault. */
-export function exportPortableItem(itemDirectory) {
-  const { root, filename } = locateNote(itemDirectory);
-  const markdown = readFileSync(filename, 'utf8');
-  const item = parseItemNote(markdown, root);
+function readPortableRecord(markdown, itemDirectory) {
+  if (typeof itemDirectory !== 'string' || !itemDirectory) throw new Error('Provide the item directory.');
+  const item = parseRecord(markdown);
   const assetsByPath = new Map();
   for (const asset of item.assets ?? []) {
     checkRelativePath(asset.path);
@@ -274,7 +305,20 @@ export function exportPortableItem(itemDirectory) {
     assetsByPath.set(asset.path, asset);
   }
   checkBody(item, assetsByPath);
-  const assets = [...assetsByPath.keys()].sort().map(path => readAsset(root, assetsByPath.get(path)));
+  const assets = [...assetsByPath.keys()].sort().map(path => readAsset(realpathSync(itemDirectory), assetsByPath.get(path)));
+  return { item, assets };
+}
+
+/** Verify the canonical note, its reviewed content binding and its local figure bytes. */
+export function parseItemNote(markdown, itemDirectory) {
+  return readPortableRecord(markdown, itemDirectory).item;
+}
+
+/** An in-memory, JSON-safe copy of the complete private item. No writes to the source vault. */
+export function exportPortableItem(itemDirectory) {
+  const { root, filename } = locateNote(itemDirectory);
+  const markdown = readFileSync(filename, 'utf8');
+  const { item, assets } = readPortableRecord(markdown, root);
 
   // SHA-256 of an unambiguous manifest of the source bytes and ordered asset names/digests.
   const noteDigest = createHash('sha256').update(markdown).digest('hex');

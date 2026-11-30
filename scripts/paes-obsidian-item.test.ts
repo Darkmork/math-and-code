@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { transitionItem, invalidateReviews } from './paes-item-workflow.mjs';
 import sources from '../paes-agents/sources/registry.json';
 import { exportPortableItem, parseItemNote, renderItemNote, validatePortableItem } from './paes-obsidian-item.mjs';
 
@@ -214,4 +215,98 @@ it('exposes the numeric editorial difficulty and its provenance as searchable Ob
   expect(markdown).toMatch(/^dificultad_nivel: 2$/m);
   expect(markdown).toMatch(/^dificultad_tipo: editorial_provisional$/m);
   expect(parseItemNote(markdown, directory)).toEqual(item);
+});
+
+const reviews = Object.fromEntries(['math', 'language', 'rights', 'duplicates'].map(role => [
+  role, { reviewer: 'Revisor ' + role, verdict: 'pass', evidence: 'Revisión terminada.' },
+]));
+const operator = { actor: 'Editor', reason: 'Revisión independiente.', at: '2026-11-30T15:00:00Z' };
+
+function reviewedFigure() {
+  const asset = { ...item.assets[0], sha256: createHash('sha256').update(figure).digest('hex') };
+  const reviewed = transitionItem({ ...item, assets: [asset], reviews }, { ...operator, to: 'PARALLEL_REVIEW' });
+  const calibrated = transitionItem(reviewed, { ...operator, to: 'PROVISIONALLY_CALIBRATED' });
+  return transitionItem(calibrated, { ...operator, to: 'APPROVED' });
+}
+
+it('blocks an edited approved note and allows a fresh review through the editorial workflow', () => {
+  const original = reviewedFigure();
+  const markdown = renderItemNote(original);
+  writeFileSync(note, markdown);
+  expect(exportPortableItem(note).item).toEqual(original);
+  const edited = markdown.replace('Omite el factor.', 'Interpreta mal la pendiente.');
+  writeFileSync(note, edited);
+  expect(() => parseItemNote(edited, directory)).toThrow(/review|approval/i);
+  expect(() => exportPortableItem(note)).toThrow(/review|approval/i);
+  expect(() => renderItemNote({ ...original, stem: '¿Cómo se obtiene la pendiente?' })).toThrow(/review|approval/i);
+
+  const repaired = invalidateReviews(original, { ...original, version: 2, stem: '¿Cómo se obtiene la pendiente?' });
+  expect(repaired.status).toBe('REVALIDATION');
+  const calibrated = transitionItem({ ...repaired, reviews }, { ...operator, to: 'PROVISIONALLY_CALIBRATED' });
+  const approved = transitionItem(calibrated, { ...operator, to: 'APPROVED' });
+  writeFileSync(note, renderItemNote(approved));
+  expect(exportPortableItem(note).item).toEqual(approved);
+});
+
+it('checks the reviewed asset bytes on both direct parsing and export', () => {
+  const approved = reviewedFigure();
+  const markdown = renderItemNote(approved);
+  writeFileSync(note, markdown);
+  writeFileSync(join(directory, item.assets[0].path), figure.replace('80 0', '60 0'));
+  expect(() => parseItemNote(markdown, directory)).toThrow(/digest|sha256/i);
+  expect(() => exportPortableItem(note)).toThrow(/digest|sha256/i);
+  const newDigest = createHash('sha256').update(figure.replace('80 0', '60 0')).digest('hex');
+  expect(() => parseItemNote(markdown.replace(approved.assets[0].sha256, newDigest), directory))
+    .toThrow(/review|approval/i);
+});
+
+it('keeps approval across editorial metadata-only version updates, but requires a seal on approved notes', () => {
+  const approved = reviewedFigure();
+  const updated = invalidateReviews(approved, { ...approved, version: 2, unit: 'Funciones afines' });
+  const markdown = renderItemNote(updated);
+  expect(parseItemNote(markdown, directory)).toEqual(updated);
+  const unsigned = markdown.replace(/^\s+reviewedContentSha256: .+\n/gm, '\n');
+  expect(() => parseItemNote(unsigned, directory)).toThrow(/review|approval/i);
+});
+
+it('requires figure digests when binding a review to item content', () => {
+  const reviewed = transitionItem({ ...item, reviews }, { ...operator, to: 'PARALLEL_REVIEW' });
+  expect(() => transitionItem(reviewed, { ...operator, to: 'PROVISIONALLY_CALIBRATED' })).toThrow(/asset|figure/i);
+});
+
+it('detects a calibrated text edit before independently approving it', () => {
+  const approved = reviewedFigure();
+  const calibrated = { ...approved, status: 'PROVISIONALLY_CALIBRATED', history: approved.history.slice(0, -1) };
+  expect(() => transitionItem({ ...calibrated, stem: 'Una pregunta diferente' }, { ...operator, to: 'APPROVED' }))
+    .toThrow(/review|approval/i);
+});
+
+it.each(['$a<b>c$', '$[x^2](1+x)^4$', '$$\n[x^2](1+x)^4\n$$'])('keeps validated LaTeX outside Markdown link and HTML parsing (%s)', stem => {
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(validatePortableItem(note)).toEqual({ valid: true, errors: [] });
+});
+
+it('still checks links adjacent to a valid formula', () => {
+  writeFileSync(note, renderItemNote({ ...item, stem: '$[x^2](1+x)^4$ seguida de [tabla](otra-nota.md)' }));
+  expect(validatePortableItem(note).errors.join(' ')).toMatch(/otra-nota/);
+});
+
+it.each(['query', 'dataview', 'dataviewjs'])('blocks a live %s vault dependency', language => {
+  writeFileSync(note, renderItemNote({ ...item, data: ['~~~' + language, 'LIST FROM "otras notas"', '~~~'].join('\n') }));
+  expect(validatePortableItem(note).errors.join(' ')).toMatch(/query|dataview|vault/i);
+});
+
+it.each([
+  ['no image data', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAAAElFTkSuQmCC', false],
+  ['corrupt compressed image data', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAABElEQVRmYWtlBqrJdAAAAABJRU5ErkJggg==', false],
+  ['trailing bytes after IEND', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggnRyYWlsaW5n', false],
+  ['second IHDR', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAADUlIRFIAAAABAAAAAQgAAAAAOn6bVQAAAApJREFUeJxjYAAAAAIAAUivpHEAAAAASUVORK5CYII=', false],
+  ['duplicate IEND', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJgggAAAABJRU5ErkJggg==', false],
+  ['nonconsecutive IDAT', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAAAklEQVR4nGKkkSsAAAANdEVYdEF1dGhvcgBFZGl0b3J/rnGOAAAACElEQVRjYAAAAAIAAU8ZUsIAAAAASUVORK5CYII=', false],
+  ['complete image data', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==', true],
+])('validates PNG %s', (_name, base64, valid) => {
+  const path = 'assets/punto.png';
+  writeFileSync(join(directory, path), Buffer.from(base64 as string, 'base64'));
+  writeFileSync(note, renderItemNote({ ...item, stem: '![Punto](assets/punto.png)', assets: [{ ...item.assets[0], path, width: 1, height: 1 }] }));
+  expect(validatePortableItem(note).valid).toBe(valid);
 });

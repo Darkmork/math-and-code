@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import itemSchema from '../paes-agents/schemas/item.schema.json' with { type: 'json' };
 import { loadCurriculum, validateSource } from './paes-curriculum.mjs';
@@ -323,7 +324,35 @@ function validateContent(item, curriculum, required, errors) {
   if (required || item.reviews !== undefined) validateReviews(item, errors);
 }
 
-function validateItemRecord(item, allowDefectiveContent) {
+function reviewedContentDigest(item) {
+  if (item.assets.some(asset => !/^[a-f0-9]{64}$/u.test(asset?.sha256))) {
+    throw new Error('Record the SHA-256 digest of each reviewed asset before calibration or approval.');
+  }
+  const fields = ['itemId', ...itemContentFields, ...solutionFields, ...rightsFields, 'reviews'];
+  const content = Object.fromEntries(fields.map(field => [field, item[field]]));
+  // YAML property order and platform line endings do not change the reviewed content.
+  const canonical = JSON.stringify(content, (_key, value) => {
+    if (typeof value === 'string') return value.replaceAll('\r\n', '\n');
+    if (isRecord(value)) return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
+    return value;
+  });
+  return createHash('sha256').update(canonical).digest('hex');
+}
+
+function checkReviewBinding(item, required) {
+  if (!reviewedStatuses.includes(item.status)) return;
+  const checkpoint = approvedStatuses.includes(item.status) ? 'APPROVED' : 'PROVISIONALLY_CALIBRATED';
+  const event = Array.isArray(item.history) && item.history.findLast(entry => entry?.to === checkpoint && !entry.kind);
+  if (!event || event.reviewedContentSha256 === undefined) {
+    if (required) throw new Error('Missing reviewed content digest. Obtain a fresh independent review before portable export.');
+    return;
+  }
+  if (event.reviewedContentSha256 !== reviewedContentDigest(item)) {
+    throw new Error('Reviewed content differs from the review digest. Revalidate the edited item through the editorial workflow.');
+  }
+}
+
+function validateItemRecord(item, allowDefectiveContent, requireReviewedDigest = false) {
   const errors = [];
   if (!isRecord(item)) return { valid: false, errors: ['Provide an item record.'] };
 
@@ -335,14 +364,18 @@ function validateItemRecord(item, allowDefectiveContent) {
   validateHistory(item, errors);
   if (!allowDefectiveContent) {
     validateContent(item, curriculum, completeItemStatuses.includes(item.status), errors);
+    if (!errors.length) {
+      try { checkReviewBinding(item, requireReviewedDigest); }
+      catch (error) { errors.push(error.message); }
+    }
     if (item.status === 'EMPIRICALLY_CALIBRATED' || item.empirical !== undefined) validateEmpirical(item.empirical, errors);
   }
   return { valid: errors.length === 0, errors };
 }
 
-/** @param {unknown} item */
-export function validateItem(item) {
-  return validateItemRecord(item, false);
+/** @param {unknown} item @param {{ requireReviewedDigest?: boolean }} [options] */
+export function validateItem(item, { requireReviewedDigest = false } = {}) {
+  return validateItemRecord(item, false, requireReviewedDigest);
 }
 
 /**
@@ -400,6 +433,11 @@ export function transitionItem(item, request) {
   }
   const result = validateItemRecord(next, allowDefectiveContent);
   if (!result.valid) throw new Error(`Cannot transition PAES item to ${to}: ${result.errors.join(' ')}`);
+  if (to === 'APPROVED' || to === 'PROVISIONALLY_CALIBRATED') {
+    // An explicit editorial transition attests to content. Rendering a note never attests to it.
+    checkReviewBinding(item, false);
+    next.history.at(-1).reviewedContentSha256 = reviewedContentDigest(next);
+  }
   return next;
 }
 

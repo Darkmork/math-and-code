@@ -117,6 +117,10 @@
           "from": { "$ref": "#/properties/status" },
           "to": { "$ref": "#/properties/status" },
           "version": { "$ref": "#/properties/version" },
+          "reviewedContentSha256": {
+            "type": "string", "pattern": "^[a-f0-9]{64}$",
+            "description": "Digest of substantive content, asset digests and reviews attested at calibration or approval."
+          },
           "kind": { "enum": ["review_invalidation", "metadata_edit", "legacy_reapproval"] },
           "legacyStatus": { "$ref": "#/properties/status" },
           "legacyHistory": {
