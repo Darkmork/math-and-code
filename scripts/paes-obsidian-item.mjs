@@ -122,7 +122,7 @@ function parseRecord(markdown) {
     if (item[key] !== undefined && item[key] !== label) throw new Error('Update ' + key + ' to match the normalized property.');
     delete item[key];
   }
-  return item;
+  return { item, body };
 }
 
 const markdownParser = new MarkdownIt({ html: true });
@@ -182,9 +182,24 @@ markdownParser.inline.ruler.before('escape', 'paes_math', (state, silent) => {
   const cursor = new literalParser.inline.State(state.src, literalParser, state.env, []);
   cursor.pos = contentStart;
   cursor.posMax = state.posMax;
+  let groupDepth = 0;
   while (cursor.pos < cursor.posMax) {
-    if (state.src[cursor.pos] !== '$') {
-      literalParser.inline.skipToken(cursor);
+    const char = state.src[cursor.pos];
+    if (char === '\\') {
+      const verbatim = /^\\verb\*?([^\sA-Za-z])([^\n]*?)\1/u.exec(state.src.slice(cursor.pos, cursor.posMax));
+      cursor.pos += verbatim ? verbatim[0].length : 2;
+      continue;
+    }
+    if (char === '{') groupDepth++;
+    if (char === '}' && groupDepth > 0) groupDepth--;
+    if (char !== '$') {
+      // Inside a TeX group all characters, including backticks, belong to TeX.
+      // Paired TeX quotation marks can also occur outside groups.
+      const quote = !groupDepth && char === '`' &&
+        /^(``[^$\n]*?''|`[^$\n]*?')/u.exec(state.src.slice(cursor.pos, cursor.posMax));
+      if (quote) cursor.pos += quote[0].length;
+      else if (!groupDepth && (char === '`' || char === '[' || char === '!')) literalParser.inline.skipToken(cursor);
+      else cursor.pos++;
       continue;
     }
     const close = cursor.pos;
@@ -233,13 +248,13 @@ function checkTokens(tokens, assets) {
   }
 }
 
-function checkBody(item, assets) {
+function checkBody(body, item, assets) {
   const values = [item.stem, item.data, item.resolution, ...(item.options ?? []).map(option => option.text),
     ...(item.distractors ?? []).map(entry => entry.rationale)].filter(value => value !== undefined);
   // References apply to the whole note. Block boundaries, including code fences
   // and display math, stay within the authored question, option or answer field.
   const environment = {};
-  for (const value of values) markdownParser.block.parse(value, markdownParser, environment, []);
+  checkTokens(markdownParser.parse(body, environment), assets);
   for (const value of values) checkTokens(markdownParser.parse(value, environment), assets);
 }
 
@@ -361,14 +376,14 @@ function locateNote(input) {
 
 function readPortableRecord(markdown, itemDirectory) {
   if (typeof itemDirectory !== 'string' || !itemDirectory) throw new Error('Provide the item directory.');
-  const item = parseRecord(markdown);
+  const { item, body } = parseRecord(markdown);
   const assetsByPath = new Map();
   for (const asset of item.assets ?? []) {
     checkRelativePath(asset.path);
     if (assetsByPath.has(asset.path)) throw new Error('Duplicate asset path: ' + asset.path);
     assetsByPath.set(asset.path, asset);
   }
-  checkBody(item, assetsByPath);
+  checkBody(body, item, assetsByPath);
   const assets = [...assetsByPath.keys()].sort().map(path => readAsset(realpathSync(itemDirectory), assetsByPath.get(path)));
   return { item, assets };
 }

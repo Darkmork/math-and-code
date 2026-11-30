@@ -365,3 +365,34 @@ it('preserves a multiline display expression containing a blank line', () => {
   writeFileSync(note, renderItemNote({ ...item, resolution }));
   expect(exportPortableItem(note).item.resolution).toBe(resolution);
 });
+
+it.each(['https://example.org/recta.svg', 'assets/faltante.svg'])
+('resolves duplicate figure definitions in source order when an option uses %s', target => {
+  const record = { ...item, stem: 'Lea ![la recta][figura].', options: [
+    { key: 'A', text: 'Cuatro\n\n[figura]: ' + target }, ...item.options.slice(1),
+  ], resolution: 'Sustituimos.\n\n[figura]: assets/recta.svg' };
+  writeFileSync(note, renderItemNote(record));
+  expect(() => exportPortableItem(note)).toThrow(/relative|remote|faltante|conflict/i);
+});
+
+it('uses the actual edited section order for reference targets', () => {
+  const record = { ...item, stem: 'Lea ![la recta][figura].', data: '[figura]: assets/recta.svg',
+    resolution: 'Sustituimos.\n\n[figura]: assets/faltante.svg' };
+  const rendered = renderItemNote(record);
+  const data = '## Datos\n\n[figura]: assets/recta.svg\n\n';
+  const reordered = rendered.replace(data, '').replace('## Distractores', data + '## Distractores');
+  writeFileSync(note, reordered);
+  expect(() => exportPortableItem(note)).toThrow(/faltante|conflict/i);
+});
+
+it('keeps TeX quotes inside a formula before a separate Markdown code span', () => {
+  const stem = "$\\text{``sí''}$ seguido de ``código de ejemplo``.";
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(exportPortableItem(note).item.stem).toBe(stem);
+});
+
+it.each(["$``sí''$ y ``un ejemplo``.", "$\\text{la marca ``}$ y ``un ejemplo``.", "$\\verb|``|$ y ``un ejemplo``."])
+('interprets TeX quotation and verbatim syntax before returning to Markdown %s', stem => {
+  writeFileSync(note, renderItemNote({ ...item, stem }));
+  expect(exportPortableItem(note).item.stem).toBe(stem);
+});
