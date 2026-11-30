@@ -49,8 +49,13 @@ function hasText(value) {
 
 /** @param {unknown} value */
 function parseWebUrl(value) {
-  if (typeof value !== 'string' || !webUrlPattern.test(value)) return null;
-  return URL.parse(value);
+  if (typeof value !== 'string') return null;
+  const match = webUrlPattern.exec(value);
+  if (!match) return null;
+
+  const url = URL.parse(value);
+  // URL.port omits protocol defaults even when the input explicitly names one.
+  return url ? { url, hasExplicitPort: match.groups?.port !== undefined } : null;
 }
 
 /** @param {URL} url */
@@ -95,8 +100,11 @@ export function validateSource(source) {
   }
 
   const registeredById = registeredDemreSources.find((source) => source.id === record.id);
-  const registeredByUrl = sourceUrl ? registeredDemreByUrl.get(documentKey(sourceUrl)) : undefined;
+  const registeredByUrl = sourceUrl ? registeredDemreByUrl.get(documentKey(sourceUrl.url)) : undefined;
   const registered = registeredById ?? registeredByUrl;
+  if (registeredByUrl && sourceUrl?.hasExplicitPort) {
+    errors.push(`Use the registered DEMRE url without an explicit port for ${registeredByUrl.id}.`);
+  }
   if (registeredById && registeredById !== registeredByUrl) {
     errors.push(`Use the url recorded for registered DEMRE source ${registeredById.id}.`);
   }
@@ -104,6 +112,9 @@ export function validateSource(source) {
     errors.push(`Use the registered license ${registered.license} for ${registered.id}.`);
   } else if (!registered && record.license === demreLicense) {
     errors.push(`Reserve license ${demreLicense} for registered DEMRE publications.`);
+  }
+  if (registered && record.licenseEvidence !== registered.licenseEvidence) {
+    errors.push(`Use the licenseEvidence URL recorded for registered DEMRE source ${registered.id}.`);
   }
 
   const { allowedUses } = record;

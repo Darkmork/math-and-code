@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadCurriculum, validateSource } from './paes-curriculum.mjs';
+import sourceSchema from '../paes-agents/schemas/source.schema.json' with { type: 'json' };
 import registry from '../paes-agents/sources/registry.json' with { type: 'json' };
 
 const version = 'admision-2027';
@@ -131,6 +132,21 @@ describe('validateSource', () => {
     })).toEqual({ valid: true, errors: [] });
   });
 
+  it.each([
+    ['https://example.org/%zz', false],
+    ['https://example.org:99999/terms', false],
+    ['https://example.org:65536/terms', false],
+    ['https://example.org/términos', false],
+    ['https://example.org/#terms#license', false],
+    ['https://256.256.256.256/terms', false],
+    ['https://192.0.2.1/t%C3%A9rminos', true],
+    ['https://example.org:65535/terms%20of%20use', true],
+  ])('validates evidence URL %j consistently in the source schema and runtime', (licenseEvidence, valid) => {
+    const pattern = new RegExp(sourceSchema.$defs.webUrl.pattern, 'u');
+    expect.soft(pattern.test(licenseEvidence)).toBe(valid);
+    expect(validateSource({ ...source, licenseEvidence }).valid).toBe(valid);
+  });
+
   it.each(['unknown', 'free to read', 'CC-BY-NC-4.0'])('blocks unverified or incompatible license %j', (license) => {
     const result = validateSource({ ...source, license });
 
@@ -172,6 +188,25 @@ describe('validateSource', () => {
 
     expect(result.valid).toBe(false);
     expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/url.*registered DEMRE/)]));
+  });
+
+  it.each(['https://demre.cl:8443', 'https://demre.cl:443', 'http://demre.cl:80'])(
+    'blocks an explicit port in the official DEMRE source URL %j', (origin) => {
+      const [record] = registry.sources;
+      const url = `${origin}${new URL(record.url).pathname}`;
+      const result = validateSource({ ...record, url });
+
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/url.*port/)]));
+    },
+  );
+
+  it('blocks a different evidence URL for a registered DEMRE source', () => {
+    const [record] = registry.sources;
+    const result = validateSource({ ...record, licenseEvidence: 'https://example.org/unrelated-license' });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/licenseEvidence.*registered/)]));
   });
 
   it('blocks the DEMRE classification for an unregistered publication', () => {
