@@ -192,6 +192,29 @@ function isTimestamp(value) {
     && new Date(`${value.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) === value.slice(0, 10);
 }
 
+function followsLegacyStatus(previousStatus, status) {
+  // Legacy edits could enter REVALIDATION without writing a transition.
+  return previousStatus === status || (reviewedStatuses.includes(previousStatus) && status === 'REVALIDATION');
+}
+
+function legacyHistoryEnd(history, status) {
+  if (!Array.isArray(history) || history.length === 0
+    || (!reviewedStatuses.includes(status) && status !== 'REVALIDATION')) return;
+
+  let previousStatus = history[0]?.from;
+  let previousTime = -Infinity;
+  for (const entry of history) {
+    if (!editorialStatuses.includes(entry?.from) || !allowedTransitions[entry.from].includes(entry.to)
+      || entry.version !== undefined || entry.kind !== undefined || !followsLegacyStatus(previousStatus, entry.from)
+      || !hasText(entry.actor) || !hasText(entry.reason) || !isTimestamp(entry.at)) return;
+    const time = Date.parse(entry.at);
+    if (time < previousTime) return;
+    previousStatus = entry.to;
+    previousTime = time;
+  }
+  if (followsLegacyStatus(previousStatus, status)) return previousTime;
+}
+
 function validateHistory({ history, author, status, version }, errors) {
   if (!Array.isArray(history)) {
     errors.push('Provide history as an array of editorial transitions.');
@@ -219,7 +242,14 @@ function validateHistory({ history, author, status, version }, errors) {
       errors.push(`${location} must be continuous from NEED and follow item version order.`);
     }
 
-    if (entry.kind === 'review_invalidation') {
+    if (entry.kind === 'legacy_reapproval') {
+      const legacyEnd = legacyHistoryEnd(entry.legacyHistory, entry.legacyStatus);
+      if (index !== 0 || entry.from !== 'NEED' || entry.to !== 'REVALIDATION' || legacyEnd === undefined) {
+        errors.push(`Preserve the original legacy history when starting reapproval in ${location}.`);
+      } else {
+        previousTime = legacyEnd;
+      }
+    } else if (entry.kind === 'review_invalidation') {
       if (!reviewedStatuses.includes(entry.from) || entry.to !== 'REVALIDATION') {
         errors.push(`${location} must return a reviewed item to REVALIDATION after an edit.`);
       }
@@ -313,6 +343,30 @@ export function validateItem(item) {
 }
 
 /**
+ * Preserve unversioned audit history and start a fresh review cycle.
+ * @param {Record<string, any>} item
+ */
+export function markLegacyForReapproval(item) {
+  const migrated = {
+    ...item,
+    status: 'REVALIDATION',
+    reviews: item?.reviews?.rights?.verdict === 'blocked' ? { rights: item.reviews.rights } : {},
+    history: [{
+      kind: 'legacy_reapproval',
+      from: 'NEED',
+      to: 'REVALIDATION',
+      version: item?.version,
+      legacyStatus: item?.status,
+      legacyHistory: item?.history,
+    }],
+  };
+  delete migrated.empirical;
+  const result = validateItem(migrated);
+  if (!result.valid) throw new Error(`Cannot migrate PAES legacy history for reapproval: ${result.errors.join(' ')}`);
+  return { ...migrated, history: structuredClone(migrated.history) };
+}
+
+/**
  * @param {Record<string, any>} item
  * @param {{ to: string, actor: string, reason: string, at: string }} request
  */
@@ -343,6 +397,13 @@ export function transitionItem(item, request) {
   const result = validateItemRecord(next, allowDefectiveContent);
   if (!result.valid) throw new Error(`Cannot transition PAES item to ${to}: ${result.errors.join(' ')}`);
   return next;
+}
+
+function hasCurrentApproval(item) {
+  const errors = [];
+  validateHistory(item, errors);
+  validateReviews(item, errors);
+  return errors.length === 0;
 }
 
 /**
@@ -376,7 +437,7 @@ export function invalidateReviews(previous, next) {
       kind: 'review_invalidation', from: previous.status, to: result.status, version: next.version,
     }];
   } else if (!reviewInvalidated && next.version > previous.version
-    && approvedStatuses.includes(previous.status) && validateItem(previous).valid) {
+    && approvedStatuses.includes(previous.status) && hasCurrentApproval(previous)) {
     result.history = [...previous.history, {
       kind: 'metadata_edit', from: previous.status, to: previous.status, version: next.version,
     }];

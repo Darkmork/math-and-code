@@ -117,13 +117,23 @@
           "from": { "$ref": "#/properties/status" },
           "to": { "$ref": "#/properties/status" },
           "version": { "$ref": "#/properties/version" },
-          "kind": { "enum": ["review_invalidation", "metadata_edit"] },
+          "kind": { "enum": ["review_invalidation", "metadata_edit", "legacy_reapproval"] },
+          "legacyStatus": { "$ref": "#/properties/status" },
+          "legacyHistory": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/legacyTransition" }
+          },
           "actor": { "$ref": "#/$defs/text" },
           "reason": { "$ref": "#/$defs/text" },
           "at": { "type": "string", "format": "date-time" }
         },
         "if": { "required": ["kind"] },
-        "then": { "required": ["version"] },
+        "then": {
+          "required": ["version"],
+          "if": { "properties": { "kind": { "const": "legacy_reapproval" } } },
+          "then": { "required": ["legacyStatus", "legacyHistory"] }
+        },
         "else": { "required": ["actor", "reason", "at"] }
       }
     },
@@ -218,6 +228,18 @@
       "APPROVED", "AVAILABLE_FOR_EXAM", "PILOTED", "EMPIRICALLY_CALIBRATED"
     ] },
     "approvedStatus": { "enum": ["APPROVED", "AVAILABLE_FOR_EXAM", "PILOTED", "EMPIRICALLY_CALIBRATED"] },
+    "legacyTransition": {
+      "type": "object",
+      "required": ["from", "to", "actor", "reason", "at"],
+      "not": { "anyOf": [{ "required": ["version"] }, { "required": ["kind"] }] },
+      "properties": {
+        "from": { "$ref": "#/properties/status" },
+        "to": { "$ref": "#/properties/status" },
+        "actor": { "$ref": "#/$defs/text" },
+        "reason": { "$ref": "#/$defs/text" },
+        "at": { "type": "string", "format": "date-time" }
+      }
+    },
     "passingReview": { "properties": { "verdict": { "const": "pass" } } },
     "review": {
       "type": "object",

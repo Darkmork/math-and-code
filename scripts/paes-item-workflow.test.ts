@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sourceRegistry from '../paes-agents/sources/registry.json';
-import { invalidateReviews, transitionItem, validateItem } from './paes-item-workflow.mjs';
+import { invalidateReviews, markLegacyForReapproval, transitionItem, validateItem } from './paes-item-workflow.mjs';
 
 const transition = {
   actor: 'coordinator-1',
@@ -323,6 +323,43 @@ describe('transitionItem', () => {
   });
 });
 
+describe('markLegacyForReapproval', () => {
+  it('archives an original unversioned version 2 approval and requires fresh review', () => {
+    const history = [legacyEntry(approval)];
+    const legacy = { ...approved, version: 2, history };
+    expect(validateItem(legacy).valid).toBe(false);
+
+    const migrated = markLegacyForReapproval(legacy);
+    expect(migrated.status).toBe('REVALIDATION');
+    expect(migrated.reviews).toEqual({});
+    expect(migrated.history[0]).toMatchObject({ kind: 'legacy_reapproval', legacyStatus: 'APPROVED', legacyHistory: history });
+    expect(migrated.history[0].legacyHistory).not.toBe(history);
+    expect(legacy.history).toBe(history);
+    expect(validateItem(migrated).valid).toBe(true);
+    expect(() => transitionItem(migrated, { ...transition, to: 'PROVISIONALLY_CALIBRATED' })).toThrow(/math/);
+
+    const ready = transitionItem({ ...migrated, reviews }, { ...transition, to: 'PROVISIONALLY_CALIBRATED' });
+    const accepted = transitionItem(ready, { ...transition, at: '2026-12-01T17:20:00Z', to: 'APPROVED' });
+    expect(accepted.history.at(-1)).toMatchObject({ to: 'APPROVED', version: 2 });
+    expect(validateItem(accepted).valid).toBe(true);
+  });
+
+  it('preserves legacy history containing an implicit return to revalidation', () => {
+    const archive = [...approved.history, entry('REVALIDATION', 'PROVISIONALLY_CALIBRATED'), approval].map(legacyEntry);
+    const legacy = { ...approved, version: 2, history: archive };
+    expectInvalid(legacy, /history.*continuous/i);
+    const migrated = markLegacyForReapproval(legacy);
+
+    expect(migrated.history[0].legacyHistory).toEqual(archive);
+    expect(validateItem(migrated).valid).toBe(true);
+  });
+
+  it('rejects migration when the legacy history records retirement', () => {
+    const history = [...approved.history, entry('APPROVED', 'RETIRED')].map(legacyEntry);
+    expect(() => markLegacyForReapproval({ ...approved, version: 2, history })).toThrow(/legacy.*history/i);
+  });
+});
+
 describe('invalidateReviews', () => {
   it('preserves a blocked rights verdict until an explicit brief restart', () => {
     const rights = { ...reviews.rights, verdict: 'blocked' };
@@ -378,6 +415,24 @@ describe('invalidateReviews', () => {
     expect(edited).toMatchObject({ status: 'APPROVED', unit: next.unit, reviews });
     expect(edited.history.at(-1)).toEqual({ kind: 'metadata_edit', from: 'APPROVED', to: 'APPROVED', version: 2 });
     expect(validateItem(edited).valid).toBe(true);
+  });
+
+  it('keeps a valid approval when a blank unit is repaired in a new version', () => {
+    const incomplete = { ...approved, unit: '' };
+    expectInvalid(incomplete, /unit/);
+    const edited = invalidateReviews(incomplete, { ...incomplete, unit: 'Álgebra', version: 2 });
+    expect(edited.reviews).toEqual(reviews);
+    expect(validateItem(edited).valid).toBe(true);
+  });
+
+  it('does not extend approval when old review evidence is missing during a metadata repair', () => {
+    const incomplete = { ...approved, unit: '', reviews: { ...reviews, math: undefined } };
+    const edited = invalidateReviews(incomplete, { ...incomplete, unit: 'Álgebra', version: 2, reviews });
+    expectInvalid(edited, /approval.*version/i);
+    const blocked = transitionItem(edited, { ...transition, to: 'BLOCKED' });
+    const restarted = transitionItem(blocked, { ...transition, to: 'BRIEF' });
+    expect(restarted.reviews).toEqual({});
+    expect(validateItem(restarted).valid).toBe(true);
   });
 
   it('invalidates mathematical review when a figure digest changes at the same path', () => {
