@@ -49,6 +49,25 @@ export class ExamCompositionError extends Error {
   }
 }
 
+export function summarizeExamInventory(candidates: ExamCandidate[]) {
+  const eligible = candidates.filter(candidate => candidate.bankScope === 'exam');
+  return {
+    total: eligible.length,
+    unused: eligible.filter(candidate => candidate.publishedExamCount === 0).length,
+    used: eligible.filter(candidate => candidate.publishedExamCount > 0).length,
+    byLevel: {
+      M1: eligible.filter(candidate => candidate.level === 'M1').length,
+      M2: eligible.filter(candidate => candidate.level === 'M2').length,
+    },
+    byDifficulty: Object.fromEntries(DIFFICULTIES.map(difficulty => [difficulty,
+      eligible.filter(candidate => candidate.difficultyBand === difficulty).length])),
+    byAxis: eligible.reduce<Record<string, number>>((result, candidate) => {
+      result[candidate.axis] = (result[candidate.axis] ?? 0) + 1;
+      return result;
+    }, {}),
+  };
+}
+
 const DIFFICULTIES: DifficultyBand[] = ['easy', 'intermediate', 'hard'];
 
 function sum(values: number[]) {

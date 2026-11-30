@@ -9,7 +9,7 @@ import { checkFreePracticeAnswer, createAttemptToken, FreePracticeError, getLoca
 import { canAccessGuidePdf, extractBearerToken, guideIdFromPath } from './guide-pdf.js';
 import { buildContactEmail, parseContactSubmission } from './contact.js';
 import { parseGuideAnswerInput, parseQuestionCount, sanitizeGuideQuestion } from './guide-practice.js';
-import { composeExam, ExamCompositionError, normalizeDifficultyBand, } from './exam-composer.js';
+import { composeExam, ExamCompositionError, normalizeDifficultyBand, summarizeExamInventory, } from './exam-composer.js';
 import { submitExamTransaction } from './exam-submit.js';
 import { addExamAttemptToMediaUrls, resolveQuestionMedia } from './question-media.js';
 import { canAccessPublishedExam } from './exam-access.js';
@@ -793,6 +793,50 @@ export const createExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, m
             return sendJson(response, 409, { error: error.message, issues: error.issues });
         console.error('createExamDraft failed', error);
         sendJson(response, 500, { error: 'No fue posible generar el borrador.' });
+    }
+});
+export const examInventory = onRequest({ region: REGION, timeoutSeconds: 30, memory: '256MiB' }, async (request, response) => {
+    response.set('Cache-Control', 'private, no-store');
+    if (request.method !== 'POST')
+        return sendJson(response, 405, { error: 'Método no permitido.' });
+    try {
+        const authenticated = await authenticatedProfile(request.headers.authorization);
+        if (!authenticated || !teacherProfile(authenticated))
+            return sendJson(response, 403, { error: 'Acceso reservado al profesor.' });
+        const [questionsSnapshot, statsSnapshot, blockedOfficialSnapshot, guideCountSnapshot] = await Promise.all([
+            db.collection('examQuestions').get(),
+            db.collection('questionStats').get(),
+            db.collection('dailyChallengeQuestions').where('publicationStatus', '==', 'blocked-pending-permission').count().get(),
+            db.collection('questions').count().get(),
+        ]);
+        const stats = new Map(statsSnapshot.docs.map(document => [document.id, document.data()]));
+        const candidates = questionsSnapshot.docs.map(document => {
+            const question = document.data();
+            const usage = stats.get(document.id) ?? {};
+            return {
+                id: document.id,
+                bankScope: 'exam',
+                chapterId: String(question.chapterId ?? question.topic ?? ''),
+                level: String(question.level) === 'M2' ? 'M2' : 'M1',
+                axis: normalizeAxis(question.axis),
+                topic: String(question.topic ?? ''),
+                skill: String(question.skill ?? ''),
+                difficultyBand: normalizeDifficultyBand(question.difficultyBand),
+                publishedExamCount: Number(usage.publishedExamCount ?? 0),
+                lastUsedAtMs: usage.lastUsedAt instanceof Timestamp ? usage.lastUsedAt.toMillis() : null,
+            };
+        });
+        sendJson(response, 200, {
+            overall: summarizeExamInventory(candidates),
+            M1: summarizeExamInventory(candidates.filter(candidate => candidate.level === 'M1')),
+            M2: summarizeExamInventory(candidates.filter(candidate => candidate.level === 'M2')),
+            blockedOfficialDemre: blockedOfficialSnapshot.data().count,
+            guideQuestionsExcluded: guideCountSnapshot.data().count,
+        });
+    }
+    catch (error) {
+        console.error('examInventory failed', error);
+        sendJson(response, 500, { error: 'No fue posible auditar el banco de ensayos.' });
     }
 });
 export const publishExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, memory: '512MiB' }, async (request, response) => {

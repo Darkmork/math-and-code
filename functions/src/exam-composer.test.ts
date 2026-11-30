@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { composeExam, ExamCompositionError, normalizeDifficultyBand, type ExamCandidate } from './exam-composer.js';
+import * as examComposer from './exam-composer.js';
 
 function candidates(count = 120): ExamCandidate[] {
   const axes = ['numeros', 'algebra', 'geometria', 'probabilidad'];
@@ -26,6 +27,25 @@ const standardRules = {
 };
 
 describe('exam composer', () => {
+  it('summarizes only the isolated exam inventory by level, axis and difficulty', () => {
+    const summarize = (examComposer as unknown as {
+      summarizeExamInventory?: (items: ExamCandidate[]) => unknown;
+    }).summarizeExamInventory;
+    const pool = [
+      { ...candidates(1)[0], id: 'E1', bankScope: 'exam', publishedExamCount: 0 },
+      { ...candidates(1)[0], id: 'E2', bankScope: 'exam', difficultyBand: 'hard', publishedExamCount: 2 },
+      { ...candidates(1)[0], id: 'G1', bankScope: 'guide', publishedExamCount: 0 },
+    ] as ExamCandidate[];
+    expect(summarize?.(pool)).toEqual({
+      total: 2,
+      unused: 1,
+      used: 1,
+      byLevel: { M1: 2, M2: 0 },
+      byDifficulty: { easy: 1, intermediate: 0, hard: 1 },
+      byAxis: { numeros: 2 },
+    });
+  });
+
   it('never selects guide-bank questions for an exam', () => {
     const examBank = candidates().map(item => ({ ...item, id: `EXAM-${item.id}`, bankScope: 'exam' }));
     const guideBank = candidates().map(item => ({ ...item, id: `GUIDE-${item.id}`, bankScope: 'guide' }));

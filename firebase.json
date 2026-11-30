@@ -74,6 +74,10 @@
         }
       },
       {
+        "source": "/api/exam-inventory",
+        "function": { "functionId": "examInventory", "region": "southamerica-west1" }
+      },
+      {
         "source": "/api/exam-drafts/create",
         "function": {
           "functionId": "createExamDraft",

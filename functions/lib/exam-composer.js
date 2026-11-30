@@ -7,6 +7,24 @@ export class ExamCompositionError extends Error {
         this.name = 'ExamCompositionError';
     }
 }
+export function summarizeExamInventory(candidates) {
+    const eligible = candidates.filter(candidate => candidate.bankScope === 'exam');
+    return {
+        total: eligible.length,
+        unused: eligible.filter(candidate => candidate.publishedExamCount === 0).length,
+        used: eligible.filter(candidate => candidate.publishedExamCount > 0).length,
+        byLevel: {
+            M1: eligible.filter(candidate => candidate.level === 'M1').length,
+            M2: eligible.filter(candidate => candidate.level === 'M2').length,
+        },
+        byDifficulty: Object.fromEntries(DIFFICULTIES.map(difficulty => [difficulty,
+            eligible.filter(candidate => candidate.difficultyBand === difficulty).length])),
+        byAxis: eligible.reduce((result, candidate) => {
+            result[candidate.axis] = (result[candidate.axis] ?? 0) + 1;
+            return result;
+        }, {}),
+    };
+}
 const DIFFICULTIES = ['easy', 'intermediate', 'hard'];
 function sum(values) {
     return values.reduce((total, value) => total + value, 0);

@@ -34,6 +34,23 @@ export interface ExamDraftResult {
   questions: Question[];
 }
 
+export interface ExamInventorySummary {
+  total: number;
+  unused: number;
+  used: number;
+  byLevel: { M1: number; M2: number };
+  byDifficulty: Record<ExamDifficultyBand, number>;
+  byAxis: Record<string, number>;
+}
+
+export interface ExamInventoryResult {
+  overall: ExamInventorySummary;
+  M1: ExamInventorySummary;
+  M2: ExamInventorySummary;
+  blockedOfficialDemre: number;
+  guideQuestionsExcluded: number;
+}
+
 async function teacherRequest<T>(url: string, init: RequestInit): Promise<T> {
   const currentUser = auth.currentUser;
   if (!currentUser) throw new Error('Debes iniciar sesión como profesor.');
@@ -50,6 +67,10 @@ export function createExamDraft(input: ExamDraftRequest) {
   return teacherRequest<ExamDraftResult>('/api/exam-drafts/create', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
   });
+}
+
+export function getExamInventory() {
+  return teacherRequest<ExamInventoryResult>('/api/exam-inventory', { method: 'POST' });
 }
 
 export function publishExamDraft(draftId: string) {

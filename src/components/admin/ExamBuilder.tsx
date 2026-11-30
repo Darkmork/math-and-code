@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   createExamDraft,
+  getExamInventory,
   publishExamDraft,
   type ExamDraftResult,
+  type ExamInventoryResult,
   type ExamReuseMode,
 } from '../../services/exam-builder';
 import { difficultyCounts, distributeTotal, getExamLevelDefaults, type DifficultyProfile } from './exam-builder-logic';
@@ -26,6 +28,13 @@ export default function ExamBuilder() {
   const [publishedExamId, setPublishedExamId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [inventory, setInventory] = useState<ExamInventoryResult | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getExamInventory().then(result => { if (active) setInventory(result); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   const difficulty = difficultyCounts(total, profile);
   const axisTotal = Object.values(axisCounts).reduce((sum, value) => sum + value, 0);
@@ -77,6 +86,16 @@ export default function ExamBuilder() {
       <div><span>Motor editorial</span><h2>Crear ensayo</h2></div>
       <p>Define cobertura, dificultad y reutilización. Primero se genera un borrador revisable.</p>
     </header>
+
+    {inventory && <section className="exam-builder__inventory" aria-label="Inventario del banco de ensayos">
+      <article><strong>{inventory.overall.total}</strong><span>preguntas originales</span></article>
+      <article><strong>{inventory.M1.total}</strong><span>disponibles M1</span></article>
+      <article className={inventory.M2.total < 55 ? 'exam-builder__inventory-warning' : ''}>
+        <strong>{inventory.M2.total}</strong><span>disponibles M2 · meta mínima 55</span>
+      </article>
+      <article><strong>{inventory.guideQuestionsExcluded}</strong><span>ejercicios de guías excluidos</span></article>
+      <p>{inventory.blockedOfficialDemre} preguntas oficiales DEMRE permanecen bloqueadas hasta contar con permiso.</p>
+    </section>}
 
     <section className="exam-builder__grid">
       <label>Nombre<input value={title} onChange={event => { setTitle(event.target.value); setDraft(null); }} /></label>

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const source = readFileSync(new URL('../functions/src/index.ts', import.meta.url), 'utf8');
 const createDraftBlock = source.slice(
   source.indexOf('export const createExamDraft'),
-  source.indexOf('export const publishExamDraft'),
+  source.indexOf('export const examInventory'),
 );
 const publishDraftBlock = source.slice(
   source.indexOf('export const publishExamDraft'),
