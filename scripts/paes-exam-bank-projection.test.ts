@@ -357,3 +357,49 @@ it.each([
 it('requires visual review when different layout wrappers paint the same glyphs without a verified distinction', () => {
   expect(() => optionRecord('$x$', '$\\smash{x}$', 'C', 'D')).toThrow(/visual review|identical/i);
 });
+
+it.each(['\u2800', '\u2800\u200b\u2060\u0007', '\u0600', '$\\char"2800$'])('requires visible ink in an option containing blank characters (%j)', blank => {
+  expect(() => optionRecord(blank, 'B', 'C', 'D')).toThrow(/empty|nonblank|visual review/i);
+});
+
+it.each([
+  ['$1\\quad\\quad2$', '$1\\qquad2$'],
+  ['$1\\hspace{0.4em}\\hspace{0.6em}2$', '$1\\quad2$'],
+  ['$1\\,\\!2$', '$12$'],
+  ['$x{\\large\\quad\\quad}y$', '$x\\hspace{2.4em}y$'],
+  ['$a^{1\\quad\\quad2}$', '$a^{1\\qquad2}$'],
+  ['$1\\,\\,\\,2$', '$1\\hspace{0.5em}2$'],
+])('compares the total rendered gap between digits in %s and %s', (a, b) => {
+  expect(() => optionRecord(a, b, 'C', 'D')).toThrow(/A.*B/);
+});
+
+it('preserves distinguishable total gaps between the same digits', () => {
+  const texts = ['$12$', '$1\\quad2$', '$1\\qquad2$', '$1\\quad\\qquad2$'];
+  expect(Object.values(optionRecord(...texts).options)).toEqual(texts);
+});
+
+it('uses the current font size for spacing in the exam', () => {
+  const texts = ['$x{\\large\\quad}y$', '$x\\quad y$', 'C', 'D'];
+  expect(Object.values(optionRecord(...texts).options)).toEqual(texts);
+});
+
+it.each([
+  '$\\colorbox{red}{\\textcolor{#ff0000}{x}}$',
+  '$\\textcolor{red}{\\colorbox{red}{x}}$',
+  '$\\fcolorbox{blue}{red}{\\textcolor{Red}{x}}$',
+  '$\\colorbox{white}{\\colorbox{red}{\\textcolor{red}{x}}}$',
+  '$\\colorbox{red}{\\textcolor{red}{\\rule{1em}{1em}}}$',
+  '$\\colorbox{red}{\\textcolor{blue}{\\colorbox{inherit}{\\textcolor{red}{x}}}}$',
+  '$\\colorbox{red}{\\textcolor{blue}{\\colorbox{unset}{\\textcolor{red}{x}}}}$',
+  '$\\rlap{\\colorbox{red}{\\rule{0pt}{1em}\\quad}}\\textcolor{red}{x}$',
+])('requires visual review when a box can mask the painted glyph in %s', option => {
+  expect(() => optionRecord(option, 'B', 'C', 'D')).toThrow(/visual review/i);
+});
+
+it('uses the immediate box background and keeps its effect local to the box', () => {
+  const texts = [
+    '$\\colorbox{red}{\\colorbox{white}{\\textcolor{red}{x}}}$',
+    '$\\colorbox{red}{\\textcolor{blue}{x}}\\textcolor{red}{y}$', 'C', 'D',
+  ];
+  expect(Object.values(optionRecord(...texts).options)).toEqual(texts);
+});

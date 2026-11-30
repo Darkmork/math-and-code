@@ -5,17 +5,20 @@ import { SaxesParser } from 'saxes';
 import { renderLatex } from '../src/utils/latex.ts';
 
 const neutralClasses = new Set('katex katex-display katex-html katex-base mord mopen mclose mbin mrel mpunct minner text'.split(' '));
+const invisibleCharacters = /[\p{Default_Ignorable_Code_Point}\p{Cf}\u2800]|(?![\t\n\r])\p{Cc}/gu;
 
-// Resolve equivalent font class names against the exact stylesheet that ships with the renderer.
+// Read the font families and relative font sizes used by the exam renderer.
 const fontRules = new Map();
+const sizeRules = new Map();
 const katexCss = new URL(import.meta.resolve('katex/dist/katex.css'));
 postcss.parse(readFileSync(katexCss, 'utf8')).walkRules(rule => {
   const font = {};
   rule.walkDecls(/^font-(family|style|weight)$/u, ({ prop, value }) => { font[prop] = value; });
-  if (!Object.keys(font).length) return;
   for (const selector of rule.selectors) {
     const cls = /^\.katex \.([\w-]+)$/u.exec(selector)?.[1];
-    if (cls) fontRules.set(cls, { ...fontRules.get(cls), ...font });
+    if (cls && Object.keys(font).length) fontRules.set(cls, { ...fontRules.get(cls), ...font });
+    const sizing = /^\.katex \.katex-sizing\.(reset-size\d+)\.(size\d+)$/u.exec(selector);
+    if (sizing) rule.walkDecls('font-size', ({ value }) => sizeRules.set(sizing[1] + '.' + sizing[2], parseFloat(value)));
   }
 });
 const roman = { 'font-family': 'KaTeX_Main', 'font-style': 'normal', 'font-weight': 'normal' };
@@ -37,7 +40,11 @@ function paint(value, inherited) {
 function append(parts, value) {
   const last = parts.at(-1);
   if (typeof value === 'string' && typeof last === 'string') parts[parts.length - 1] += value;
-  else if (last?.[0] === 'glyph' && value[0] === 'glyph' && last[1] === value[1] && last[2] === value[2]) last[3] += value[3];
+  else if (last?.[0] === 'space' && value[0] === 'space') {
+    const total = last[1] + value[1];
+    if (total) parts[parts.length - 1] = ['space', total];
+    else parts.pop();
+  } else if (last?.[0] === 'glyph' && value[0] === 'glyph' && last[1] === value[1] && last[2] === value[2]) last[3] += value[3];
   else parts.push(value);
 }
 
@@ -56,15 +63,38 @@ function visualNode(name, attributes, parent) {
   const style = styleMap(attributes.style);
   node.color = paint(style.color, parent.color);
   delete style.color;
+  node.backdrop = parent.backdrop;
+  node.vlist = classes.includes('vlist') ? node : parent.vlist;
   node.inScript = parent.inScript || classes.includes('msupsub');
   node.scriptOffset = node.inScript ? style.top ?? parent.scriptOffset ?? 'script' : '';
   const border = paint(style['border-color'], node.color);
-  const background = paint(style['background-color'], 'transparent');
+  const backgroundColor = style['background-color']?.toLowerCase();
+  let background = 'transparent';
+  if (backgroundColor === 'inherit') background = parent.background;
+  else if (backgroundColor && !['unset', 'initial'].includes(backgroundColor)) background = paint(backgroundColor, node.color);
+  node.background = background;
   delete style['border-color'];
   delete style['background-color'];
   node.font = { ...(classes.includes('katex') ? roman : parent.font) };
   for (const cls of classes) Object.assign(node.font, fontRules.get(cls));
-  const layout = classes.filter(cls => !neutralClasses.has(cls) && !fontRules.has(cls));
+  node.scale = parent.scale;
+  if (classes.includes('katex-sizing')) {
+    const reset = classes.find(cls => /^reset-size\d+$/u.test(cls));
+    const target = classes.find(cls => /^size\d+$/u.test(cls));
+    const size = sizeRules.get(reset + '.' + target);
+    if (!size) throw new Error('Independent visual review required for an unknown KaTeX font size.');
+    node.scale *= size;
+  }
+  const gap = classes.includes('mspace') && style['margin-right'];
+  node.mayOverlap = classes.some(cls => ['llap', 'rlap', 'clap', 'katex-smash'].includes(cls)) || parseFloat(gap) < 0;
+  if (gap) {
+    // KaTeX serializes dimensions to four decimal places in em.
+    if (!/^-?\d+(?:\.\d{1,4})?em$/u.test(gap)) throw new Error('Independent visual review required for spacing ' + gap + '.');
+    const width = Math.round(node.scale * parseFloat(gap) * 10000);
+    if (width) node.parts.push(['space', width]);
+    delete style['margin-right'];
+  }
+  const layout = classes.filter(cls => !neutralClasses.has(cls) && !fontRules.has(cls) && !(gap && cls === 'mspace'));
   if (name === 'svg') layout.push(attributes);
   if (name !== 'root' && name !== 'span') layout.push(name);
   if (Object.keys(style).length) layout.push(style);
@@ -79,50 +109,68 @@ function visualNode(name, attributes, parent) {
     : line ? parseFloat(style['border-bottom-width']) > 0 : parseFloat(style['border-width']) > 0;
   if (hasBorder && border !== 'transparent') {
     node.parts.push(['border', border]);
+    node.uncertain ||= uncertainContrast(border, background === 'transparent' ? node.backdrop : background);
     // A bar sized to 100% only paints if the surrounding fraction or accent has width.
     node.relativeLine = line;
     node.ink = !line;
   }
   if (background !== 'transparent') {
+    node.backdrop = background;
     node.parts.push(['background', background]);
-    // KaTeX color boxes have CSS padding and an explicit height. Other background-only
-    // elements may have zero area and require a layout measurement.
-    if (classes.includes('colorbox') && parseFloat(style.height) > 0) node.ink = true;
-    else node.uncertain = true;
+    // KaTeX paints the background in the first layer of a vlist, then the
+    // foreground in a sibling layer. Nested boxes have their own vlist.
+    if (classes.some(cls => cls === 'colorbox' || cls === 'fcolorbox') && node.vlist && parseFloat(style.height) > 0) {
+      node.vlist.backdrop = background;
+      node.ink = true;
+    } else node.uncertain = true;
   }
   if (['path', 'line'].includes(name) && node.color !== 'transparent') {
     node.parts.push(['drawing', node.color, attributes]);
+    node.uncertain ||= uncertainContrast(node.color, node.backdrop);
     node.ink = true;
   }
-  if (classes.includes('mspace') && parseFloat(style['margin-right'])) node.parts.push(['space']);
   return node;
+}
+
+function uncertainContrast(color, backdrop) {
+  if (!backdrop) return false;
+  // The inherited UI color and translucent backdrops depend on the exam theme.
+  return color === 'foreground' || backdrop === 'foreground' || backdrop.length === 9 || color.slice(0, 7) === backdrop;
 }
 
 // Read the visual KaTeX HTML used by the exam. Neutral grouping spans and the parallel
 // accessibility tree have no ink. Font classes, explicit glue, script positioning and drawn
 // marks all contribute to the signature of a visible choice.
 export function optionDisplay(text) {
-  const clean = text.replace(/\p{Default_Ignorable_Code_Point}|(?![\t\n\r])\p{Cc}/gu, '');
-  const root = { parts: [], color: 'foreground', font: {}, ink: false, uncertain: false };
+  const clean = text.replace(invisibleCharacters, '');
+  const root = { parts: [], color: 'foreground', background: 'transparent', font: {}, scale: 1, ink: false, uncertain: false };
   const stack = [root];
   // A different DOM wrapper does not by itself establish a discernible distinction.
   // Record the glyphs, their effective paint and font, explicit gaps and drawn geometry.
   const marks = [];
+  let hasBackground = false;
+  let mayOverlap = false;
   const parser = new SaxesParser();
   parser.ENTITIES.nbsp = '\u00a0';
   parser.on('opentag', ({ name, attributes }) => {
     const node = visualNode(name, attributes, stack.at(-1));
     stack.push(node);
-    for (const mark of node.parts) append(marks, typeof mark === 'string' ? mark : [mark, node.layout]);
+    if (node.hidden) return;
+    hasBackground ||= node.background !== 'transparent';
+    mayOverlap ||= node.mayOverlap;
+    for (const mark of node.parts) {
+      append(marks, typeof mark === 'string' || mark[0] === 'space' ? mark : [mark, node.layout]);
+    }
   });
   parser.on('text', value => {
     const node = stack.at(-1);
-    const glyphs = value.normalize('NFC').replace(/\p{Default_Ignorable_Code_Point}/gu, '').replace(/\s+/gu, ' ');
+    const glyphs = value.normalize('NFC').replace(invisibleCharacters, '').replace(/\s+/gu, ' ');
     if (node.hidden || !glyphs) return;
     if (node.color === 'transparent') {
       node.invisibleGlyphs ||= Boolean(glyphs.trim());
       return;
     }
+    if (glyphs.trim() && uncertainContrast(node.color, node.backdrop)) node.uncertain = true;
     const { 'font-family': family, 'font-style': style, 'font-weight': weight } = node.font;
     const font = family ? [family, style, weight].join('/') : '';
     const currencyOrNumber = font === 'KaTeX_Main/normal/normal' && /^[\d\s\p{Sc}.,%]+$/u.test(glyphs);
@@ -144,11 +192,21 @@ export function optionDisplay(text) {
     else for (const part of node.parts) append(parent.parts, part);
   });
   parser.write('<root>' + renderLatex(clean).replaceAll('<br>', '<br/>') + '</root>').close();
-  if (root.uncertain || (root.relativeLine && !root.ink) || (root.ink && root.invisibleGlyphs)) {
+  if (root.uncertain || (hasBackground && mayOverlap) || (root.relativeLine && !root.ink) || (root.ink && root.invisibleGlyphs)) {
     throw new Error('Independent visual review required for the layout or painted area of this option.');
   }
   if (!root.ink) return { text: '', evidence: '[]' };
-  const evidence = JSON.stringify(marks);
+  // Independent rounding of KaTeX margins can introduce a 0.0001em discrepancy
+  // between equal gaps (three thin spaces and a half em, for example). Keep
+  // the full precision in the structure and compare paint evidence to 0.001em.
+  const visibleMarks = [];
+  for (const mark of marks) {
+    if (mark[0] === 'space') {
+      const width = Math.round(mark[1] / 10);
+      if (width) visibleMarks.push(['space', width]);
+    } else append(visibleMarks, mark);
+  }
+  const evidence = JSON.stringify(visibleMarks);
   if (root.parts.every(part => typeof part === 'string')) return { text: root.parts.join('').replace(/\s+/gu, ' ').trim(), evidence };
   return { structure: JSON.stringify(root.parts), evidence };
 }
