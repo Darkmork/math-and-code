@@ -197,9 +197,12 @@ function followsLegacyStatus(previousStatus, status) {
   return previousStatus === status || (reviewedStatuses.includes(previousStatus) && status === 'REVALIDATION');
 }
 
+function legacyRecoveryStatus(status) {
+  return reviewedStatuses.includes(status) || status === 'REVISION' ? 'REVALIDATION' : status;
+}
+
 function legacyHistoryEnd(history, status) {
-  if (!Array.isArray(history) || history.length === 0
-    || (!reviewedStatuses.includes(status) && status !== 'REVALIDATION')) return;
+  if (!Array.isArray(history) || history.length === 0 || status === 'RETIRED') return;
 
   let previousStatus = history[0]?.from;
   let previousTime = -Infinity;
@@ -244,7 +247,7 @@ function validateHistory({ history, author, status, version }, errors) {
 
     if (entry.kind === 'legacy_reapproval') {
       const legacyEnd = legacyHistoryEnd(entry.legacyHistory, entry.legacyStatus);
-      if (index !== 0 || entry.from !== 'NEED' || entry.to !== 'REVALIDATION' || legacyEnd === undefined) {
+      if (index !== 0 || entry.from !== 'NEED' || entry.to !== legacyRecoveryStatus(entry.legacyStatus) || legacyEnd === undefined) {
         errors.push(`Preserve the original legacy history when starting reapproval in ${location}.`);
       } else {
         previousTime = legacyEnd;
@@ -343,25 +346,26 @@ export function validateItem(item) {
 }
 
 /**
- * Preserve unversioned audit history and start a fresh review cycle.
+ * Archive unversioned history. Reviewed items restart review and blocked items await a brief restart.
  * @param {Record<string, any>} item
  */
 export function markLegacyForReapproval(item) {
+  const status = legacyRecoveryStatus(item?.status);
   const migrated = {
     ...item,
-    status: 'REVALIDATION',
+    status,
     reviews: item?.reviews?.rights?.verdict === 'blocked' ? { rights: item.reviews.rights } : {},
     history: [{
       kind: 'legacy_reapproval',
       from: 'NEED',
-      to: 'REVALIDATION',
+      to: status,
       version: item?.version,
       legacyStatus: item?.status,
       legacyHistory: item?.history,
     }],
   };
   delete migrated.empirical;
-  const result = validateItem(migrated);
+  const result = validateItemRecord(migrated, status === 'BLOCKED');
   if (!result.valid) throw new Error(`Cannot migrate PAES legacy history for reapproval: ${result.errors.join(' ')}`);
   return { ...migrated, history: structuredClone(migrated.history) };
 }
@@ -411,6 +415,9 @@ function hasCurrentApproval(item) {
  * @param {Record<string, any>} next
  */
 export function invalidateReviews(previous, next) {
+  if (!hasText(previous?.itemId) || previous.itemId !== next?.itemId) {
+    throw new Error('Editing an item requires the same nonblank itemId on both records.');
+  }
   const changed = (fields) => fields.some((field) => !isDeepStrictEqual(previous[field], next[field]));
   const contentChanged = changed(itemContentFields);
   const solutionChanged = changed(solutionFields);

@@ -354,6 +354,53 @@ describe('markLegacyForReapproval', () => {
     expect(validateItem(migrated).valid).toBe(true);
   });
 
+  it('restarts review for a legacy revision after an implicit revalidation', () => {
+    const history = [...approved.history, entry('REVALIDATION', 'REVISION')].map(legacyEntry);
+    const legacy = { ...approved, version: 2, status: 'REVISION', history };
+    const migrated = markLegacyForReapproval(legacy);
+
+    expect(migrated.status).toBe('REVALIDATION');
+    expect(migrated.history[0]).toMatchObject({ legacyStatus: 'REVISION', legacyHistory: history });
+    expect(migrated.reviews).toEqual({});
+    expect(() => transitionItem(migrated, { ...transition, to: 'PROVISIONALLY_CALIBRATED' })).toThrow(/math/);
+    const ready = transitionItem({ ...migrated, reviews }, { ...transition, to: 'PROVISIONALLY_CALIBRATED' });
+    expect(validateItem(transitionItem(ready, { ...transition, to: 'APPROVED' })).valid).toBe(true);
+  });
+
+  it('keeps a legacy quarantine in force until an explicit brief restart', () => {
+    const history = [...approved.history, entry('REVALIDATION', 'BLOCKED')].map(legacyEntry);
+    const rights = { ...reviews.rights, verdict: 'blocked' };
+    const legacy = {
+      ...approved, version: 2, status: 'BLOCKED', history, reviews: { ...reviews, rights },
+      sources: [{ ...draft.sources[0], license: 'unknown' }],
+    };
+    const migrated = markLegacyForReapproval(legacy);
+
+    expect(migrated.status).toBe('BLOCKED');
+    expect(migrated.history[0]).toMatchObject({ legacyStatus: 'BLOCKED', legacyHistory: history });
+    expect(migrated.reviews.rights).toEqual(rights);
+    expect(() => transitionItem(migrated, { ...transition, to: 'REVALIDATION' })).toThrow(/BLOCKED.*REVALIDATION/);
+    const bypass = { ...migrated.history[0], to: 'REVALIDATION' };
+    expectInvalid({ ...migrated, status: 'REVALIDATION', history: [bypass] }, /legacy history/i);
+
+    const brief = transitionItem({ ...migrated, sources: draft.sources }, { ...transition, to: 'BRIEF' });
+    expect(brief.history.at(-1)).toEqual({ ...entry('BLOCKED', 'BRIEF'), version: 2 });
+    expect(brief.reviews).toEqual({});
+    expect(validateItem(brief).valid).toBe(true);
+  });
+
+  it('preserves the editorial stage when the legacy quarantine was already restarted', () => {
+    const history = [
+      ...approved.history, entry('REVALIDATION', 'BLOCKED'), entry('BLOCKED', 'BRIEF'), entry('BRIEF', 'DRAFT'),
+    ].map(legacyEntry);
+    const migrated = markLegacyForReapproval({ ...draft, version: 2, history });
+
+    expect(migrated.status).toBe('DRAFT');
+    expect(migrated.history[0]).toMatchObject({ legacyStatus: 'DRAFT', legacyHistory: history });
+    const reviewed = transitionItem(migrated, { ...transition, to: 'PARALLEL_REVIEW' });
+    expect(validateItem(reviewed).valid).toBe(true);
+  });
+
   it('rejects migration when the legacy history records retirement', () => {
     const history = [...approved.history, entry('APPROVED', 'RETIRED')].map(legacyEntry);
     expect(() => markLegacyForReapproval({ ...approved, version: 2, history })).toThrow(/legacy.*history/i);
@@ -423,6 +470,17 @@ describe('invalidateReviews', () => {
     const edited = invalidateReviews(incomplete, { ...incomplete, unit: 'Álgebra', version: 2 });
     expect(edited.reviews).toEqual(reviews);
     expect(validateItem(edited).valid).toBe(true);
+  });
+
+  it.each([
+    ['', 'M1-ALG-000002', 2],
+    ['   ', '   ', 2],
+    [approved.itemId, 'M1-ALG-000002', 2],
+    [approved.itemId, 'M1-ALG-000002', 1],
+  ])('rejects copying history from itemId %j to %j at version %i', (previousId, nextId, version) => {
+    const previous = { ...approved, itemId: previousId };
+    const next = { ...previous, itemId: nextId, version, unit: 'Álgebra y funciones' };
+    expect(() => invalidateReviews(previous, next)).toThrow(/itemId/);
   });
 
   it('does not extend approval when old review evidence is missing during a metadata repair', () => {
