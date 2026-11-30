@@ -6,7 +6,8 @@ export interface StoredQuestionMedia {
 function validStorageEntry(value: unknown): { path: string } | null {
   if (!value || typeof value !== 'object') return null;
   const path = (value as Record<string, unknown>).path;
-  if (typeof path !== 'string' || !/^protected-question-images\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(path)) return null;
+  if (typeof path !== 'string' ||
+      !/^(?:protected-question-images|protected-exam-images)\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(path)) return null;
   return { path };
 }
 

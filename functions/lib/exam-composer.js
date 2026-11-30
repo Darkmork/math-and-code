@@ -131,7 +131,8 @@ export function composeExam(candidates, rules) {
     const now = rules.nowMs ?? Date.now();
     const cooldownMs = (rules.cooldownDays ?? 0) * 86_400_000;
     const included = rules.includedChapterIds?.length ? new Set(rules.includedChapterIds) : null;
-    const eligible = candidates.filter(candidate => candidate.level === rules.level &&
+    const eligible = candidates.filter(candidate => candidate.bankScope === 'exam' &&
+        candidate.level === rules.level &&
         rules.axisCounts[candidate.axis] !== undefined &&
         (!included || included.has(candidate.chapterId)) &&
         (rules.maxUsageCount == null || candidate.publishedExamCount < rules.maxUsageCount) &&

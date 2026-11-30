@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { difficultyCounts, distributeTotal } from './exam-builder-logic';
+import * as examBuilderLogic from './exam-builder-logic';
 
 describe('exam builder distributions', () => {
+  it('uses the official M1 and M2 question totals with 90 seconds per question', () => {
+    const defaults = (examBuilderLogic as unknown as {
+      getExamLevelDefaults?: (level: string) => unknown;
+    }).getExamLevelDefaults;
+    expect(defaults?.('M1')).toEqual({ total: 65, durationMinutes: 98 });
+    expect(defaults?.('M2')).toEqual({ total: 55, durationMinutes: 83 });
+  });
+
   it('distributes axis totals without losing questions', () => {
     expect(distributeTotal(65, ['a', 'b', 'c', 'd'])).toEqual({ a: 17, b: 16, c: 16, d: 16 });
   });

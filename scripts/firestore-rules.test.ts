@@ -23,6 +23,8 @@ beforeAll(async () => {
   await Promise.all([
     adminDb.doc('questions/M1-01-P001').set({ chapterId: 'M1-01' }),
     adminDb.doc('questionAnswers/M1-01-P001').set({ correctKey: 'A' }),
+    adminDb.doc('examQuestions/EXAM-M1-001').set({ bankScope: 'exam', level: 'M1' }),
+    adminDb.doc('examQuestionAnswers/EXAM-M1-001').set({ correctKey: 'A' }),
     adminDb.doc('chapters/M1-01').set({ title: 'Números enteros' }),
     adminDb.doc('freePracticeQuestions/FREE-M1-001').set({ correctKey: 'A' }),
     adminDb.doc('freePracticeConfig/catalog').set({ total: 28 }),
@@ -45,6 +47,8 @@ describe.skipIf(!emulatorsConfigured)('Firestore rules for the isolated public c
     const credential = await createUserWithEmailAndPassword(clientAuth, 'student@example.com', 'secure-password');
     await expect(getDoc(doc(clientDb, 'questions/M1-01-P001'))).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(getDoc(doc(clientDb, 'questionAnswers/M1-01-P001'))).rejects.toMatchObject({ code: 'permission-denied' });
+    await expect(getDoc(doc(clientDb, 'examQuestions/EXAM-M1-001'))).rejects.toMatchObject({ code: 'permission-denied' });
+    await expect(getDoc(doc(clientDb, 'examQuestionAnswers/EXAM-M1-001'))).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(getDoc(doc(clientDb, 'exams/published-exam'))).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(getDoc(doc(clientDb, 'chapters/M1-01'))).resolves.toMatchObject({ exists: expect.any(Function) });
     await expect(getDoc(doc(clientDb, 'freePracticeQuestions/FREE-M1-001'))).rejects.toMatchObject({ code: 'permission-denied' });

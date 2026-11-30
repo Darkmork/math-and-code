@@ -16,6 +16,14 @@ Fecha de primera ejecución: 2026-11-30. Proyecto: `jgangaleclases`.
 3. Ejecutar `node scripts/migrate-question-answers.mjs --commit`.
 4. Ejecutar `node scripts/verify-question-answer-migration.mjs`; debe terminar con código 0 y reportar 3.280 documentos seguros.
 5. Desplegar reglas e índices. Desde ese momento alumnos no pueden leer `questions`, `questionAnswers`, `exams` ni escribir resultados/progreso.
+6. Ejecutar `node scripts/migrate-exam-bank.mjs` para auditar la fuente sin escribir.
+7. Ejecutar `node scripts/migrate-exam-bank.mjs --commit` para copiar únicamente contenido
+   original aprobado a `examQuestions` y sus claves a `examQuestionAnswers`.
+8. Ejecutar `node scripts/verify-exam-bank.mjs`; debe reportar 185 preguntas, 185 claves,
+   cero fugas y cero cruces con las 3.280 preguntas de las guías.
+
+Las preguntas oficiales DEMRE con estado `blocked-pending-permission` no se migran. El
+generador de ensayos no consulta `questions` bajo ninguna circunstancia.
 6. Probar login, práctica de guía, listado/inicio/entrega de ensayo y panel admin.
 
 ## Rollback

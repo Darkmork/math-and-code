@@ -13,6 +13,7 @@ interface ExamAttemptStart {
     questions: Question[];
   };
   answers: Record<string, string>;
+  answerRevisions: Record<string, number>;
   markedForReview: string[];
   startedAt: string | null;
   expiresAt: string | null;

@@ -31,6 +31,9 @@ service cloud.firestore {
     match /questionAnswers/{questionId} {
       allow read, write: if isTeacher();
     }
+    // Dedicated exam bank. Guide questions are never candidates for an exam.
+    match /examQuestions/{questionId} { allow read, write: if isTeacher(); }
+    match /examQuestionAnswers/{questionId} { allow read, write: if isTeacher(); }
     match /guidePracticeAttempts/{attemptId} {
       allow read, write: if false;
       match /answers/{questionId} { allow read, write: if false; }

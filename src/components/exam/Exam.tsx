@@ -60,7 +60,7 @@ export default function Exam() {
   const [, setAnsweredIds] = useState<Record<string, string[]>>({});
   const [guideAccessProfile, setGuideAccessProfile] = useState<GuideAccessProfile>({});
   const submitExamRef = useRef<() => Promise<void>>(async () => undefined);
-  const answerRevisionRef = useRef(Date.now());
+  const answerRevisionRef = useRef(0);
 
   const handleSubmitExam = useCallback(async () => {
     if (!examAttemptId || examSubmitting) return;
@@ -117,6 +117,7 @@ export default function Exam() {
       setExamAttemptId(attempt.attemptId);
       setQuestions(attempt.exam.questions);
       setAnswers(attempt.answers ?? {});
+      answerRevisionRef.current = Math.max(0, ...Object.values(attempt.answerRevisions ?? {}));
       const expiry = attempt.expiresAt ? new Date(attempt.expiresAt).getTime() : Date.now() + attempt.exam.durationMinutes * 60_000;
       setRemainingSeconds(Math.max(0, Math.ceil((expiry - Date.now()) / 1000)));
       setMode('practice');
@@ -167,7 +168,7 @@ export default function Exam() {
     if (corrected[questionId]) return;
     setAnswers(prev => ({ ...prev, [questionId]: key }));
     if (activeExam && examAttemptId) {
-      answerRevisionRef.current = Math.max(answerRevisionRef.current + 1, Date.now());
+      answerRevisionRef.current += 1;
       void saveExamResponse(examAttemptId, questionId, key, answerRevisionRef.current).catch(error => {
         setCorrectionErrors(previous => ({ ...previous, [questionId]: error instanceof Error ? error.message : 'No se guardó la respuesta.' }));
       });

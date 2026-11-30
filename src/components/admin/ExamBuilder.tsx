@@ -1,62 +1,38 @@
-import { useMemo, useState } from 'react';
-import type { Chapter } from '../../models/question.model';
+import { useState } from 'react';
 import {
   createExamDraft,
   publishExamDraft,
   type ExamDraftResult,
   type ExamReuseMode,
 } from '../../services/exam-builder';
-import { difficultyCounts, distributeTotal, type DifficultyProfile } from './exam-builder-logic';
+import { difficultyCounts, distributeTotal, getExamLevelDefaults, type DifficultyProfile } from './exam-builder-logic';
 
 const AXES = ['numeros', 'algebra', 'geometria', 'probabilidad'];
 const AXIS_LABELS: Record<string, string> = {
   numeros: 'Números', algebra: 'Álgebra y funciones', geometria: 'Geometría', probabilidad: 'Probabilidad y estadística',
 };
 
-function axisId(value: string) {
-  const normalized = value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  if (normalized.startsWith('numero')) return 'numeros';
-  if (normalized.startsWith('algebra')) return 'algebra';
-  if (normalized.startsWith('geometria')) return 'geometria';
-  return 'probabilidad';
-}
-
-export default function ExamBuilder({ chapters }: { chapters: Chapter[] }) {
+export default function ExamBuilder() {
   const [title, setTitle] = useState('Ensayo M1');
   const [level, setLevel] = useState<'M1' | 'M2'>('M1');
   const [examType, setExamType] = useState<'full' | 'thematic' | 'axis' | 'diagnostic' | 'custom'>('full');
-  const [total, setTotal] = useState(60);
-  const [duration, setDuration] = useState(90);
+  const [total, setTotal] = useState(65);
+  const [duration, setDuration] = useState(98);
   const [profile, setProfile] = useState<DifficultyProfile>('standard');
   const [reuseMode, setReuseMode] = useState<ExamReuseMode>('new_only');
   const [targetNewPercent, setTargetNewPercent] = useState(80);
-  const [axisCounts, setAxisCounts] = useState(() => distributeTotal(60, AXES));
-  const [selectedChapters, setSelectedChapters] = useState<string[]>([]);
+  const [axisCounts, setAxisCounts] = useState(() => distributeTotal(65, AXES));
   const [draft, setDraft] = useState<ExamDraftResult | null>(null);
   const [publishedExamId, setPublishedExamId] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const availableChapters = useMemo(() => chapters.filter(chapter => chapter.level === level), [chapters, level]);
   const difficulty = difficultyCounts(total, profile);
   const axisTotal = Object.values(axisCounts).reduce((sum, value) => sum + value, 0);
 
   function updateTotal(nextTotal: number) {
     setTotal(nextTotal);
-    const activeAxes = selectedChapters.length
-      ? [...new Set(availableChapters.filter(item => selectedChapters.includes(item.id)).map(item => axisId(item.axis)))]
-      : AXES;
-    setAxisCounts({ ...Object.fromEntries(AXES.map(axis => [axis, 0])), ...distributeTotal(nextTotal, activeAxes) });
-    setDraft(null);
-  }
-
-  function toggleChapter(chapter: Chapter) {
-    const next = selectedChapters.includes(chapter.id)
-      ? selectedChapters.filter(id => id !== chapter.id)
-      : [...selectedChapters, chapter.id];
-    setSelectedChapters(next);
-    const activeAxes = [...new Set(availableChapters.filter(item => next.includes(item.id)).map(item => axisId(item.axis)))];
-    setAxisCounts({ ...Object.fromEntries(AXES.map(axis => [axis, 0])), ...distributeTotal(total, activeAxes.length ? activeAxes : AXES) });
+    setAxisCounts(distributeTotal(nextTotal, AXES));
     setDraft(null);
   }
 
@@ -72,7 +48,6 @@ export default function ExamBuilder({ chapters }: { chapters: Chapter[] }) {
       setDraft(await createExamDraft({
         title, level, examType, totalQuestions: total, durationMinutes: duration,
         axisCounts, difficultyCounts: difficulty,
-        includedChapterIds: selectedChapters.length ? selectedChapters : undefined,
         reuseMode, targetNewPercent: reuseMode === 'mixed' ? targetNewPercent : undefined,
         cooldownDays: 0,
       }));
@@ -106,7 +81,10 @@ export default function ExamBuilder({ chapters }: { chapters: Chapter[] }) {
     <section className="exam-builder__grid">
       <label>Nombre<input value={title} onChange={event => { setTitle(event.target.value); setDraft(null); }} /></label>
       <label>Prueba<select value={level} onChange={event => {
-        const next = event.target.value as 'M1' | 'M2'; setLevel(next); setSelectedChapters([]); setDraft(null);
+        const next = event.target.value as 'M1' | 'M2';
+        const defaults = getExamLevelDefaults(next);
+        setLevel(next); setTotal(defaults.total); setDuration(defaults.durationMinutes);
+        setAxisCounts(distributeTotal(defaults.total, AXES)); setDraft(null);
       }}><option>M1</option><option>M2</option></select></label>
       <label>Tipo<select value={examType} onChange={event => { setExamType(event.target.value as typeof examType); setDraft(null); }}>
         <option value="full">Completo</option><option value="thematic">Temático</option>
@@ -151,13 +129,9 @@ export default function ExamBuilder({ chapters }: { chapters: Chapter[] }) {
       </label>}
     </section>
 
-    <details className="exam-builder__chapters" open={examType === 'thematic'}>
-      <summary>Limitar a guías específicas ({selectedChapters.length || 'todas'})</summary>
-      <div>{availableChapters.map(chapter => <label key={chapter.id}>
-        <input type="checkbox" checked={selectedChapters.includes(chapter.id)} onChange={() => toggleChapter(chapter)} />
-        <span><b>{chapter.id}</b>{chapter.title}</span>
-      </label>)}</div>
-    </details>
+    <p className="exam-builder__bank-note">
+      Este generador utiliza exclusivamente el banco independiente de ensayos. Las preguntas de las guías de clases no participan en la selección.
+    </p>
 
     {error && <p className="exam-builder__message exam-builder__message--error" role="alert">{error}</p>}
     <button className="exam-builder__primary" type="button" disabled={submitting} onClick={() => void generate()}>

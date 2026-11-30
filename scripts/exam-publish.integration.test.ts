@@ -36,13 +36,13 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       imageStoragePaths: [{ path: 'protected-question-images/M1-01/original.png' }],
       optionImageStoragePaths: {}, publicationStatus: 'approved',
     }]);
-    await db!.collection('questions').doc('Q1').set({
+    await db!.collection('examQuestions').doc('Q1').set({
       ...questionSnapshot[0],
       imageStoragePaths: [{ path: 'protected-question-images/M1-01/original.png' }],
       optionImageStoragePaths: {},
       publicationStatus: 'approved',
     });
-    await db!.collection('questionAnswers').doc('Q1').set({ correctKey: 'B', resolution: 'Dos.' });
+    await db!.collection('examQuestionAnswers').doc('Q1').set({ correctKey: 'B', resolution: 'Dos.' });
     for (const draftId of ['draftAlpha001', 'draftBeta0002']) {
       await db!.collection('examDrafts').doc(draftId).set({
         title: `Ensayo ${draftId}`, level: 'M1', examType: 'custom', durationMinutes: 5,
@@ -74,7 +74,7 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
     const exam = (await db!.collection('exams').limit(1).get()).docs[0];
     expect((await db!.collection('examMediaSnapshots').doc(exam.id).get()).data()?.questions.Q1.imageStoragePaths[0].path)
       .toContain('original.png');
-    await db!.collection('questions').doc('Q1').update({
+    await db!.collection('examQuestions').doc('Q1').update({
       imageStoragePaths: [{ path: 'protected-question-images/M1-01/replaced.png' }],
     });
     expect((await db!.collection('examMediaSnapshots').doc(exam.id).get()).data()?.questions.Q1.imageStoragePaths[0].path)
@@ -86,8 +86,8 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       id: 'Q2', chapterId: 'M1-01', text: '¿Cuánto es 2 + 2?',
       options: { A: '2', B: '3', C: '4', D: '5' }, images: [], axis: 'numeros', difficultyBand: 'easy',
     }];
-    await db!.collection('questions').doc('Q2').set({ ...questionSnapshot[0], publicationStatus: 'approved' });
-    await db!.collection('questionAnswers').doc('Q2').set({ correctKey: 'C' });
+    await db!.collection('examQuestions').doc('Q2').set({ ...questionSnapshot[0], publicationStatus: 'approved' });
+    await db!.collection('examQuestionAnswers').doc('Q2').set({ correctKey: 'C' });
     await db!.collection('examDrafts').doc('draftBlocked1').set({
       title: 'Bloqueado', level: 'M1', examType: 'custom', durationMinutes: 5,
       rules: { level: 'M1', totalQuestions: 1, reuseMode: 'allow_repeat', seed: 'blocked' },
@@ -99,7 +99,7 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       }]),
       composition: { repeatedQuestionIds: [], newQuestionIds: ['Q2'] }, status: 'draft',
     });
-    await db!.collection('questions').doc('Q2').update({ publicationStatus: 'blocked' });
+    await db!.collection('examQuestions').doc('Q2').update({ publicationStatus: 'blocked' });
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -114,10 +114,10 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       options: { A: '5', B: '6', C: '7', D: '8' }, images: [], axis: 'numeros', difficultyBand: 'easy',
     }];
     const originalMedia = [{ path: 'protected-question-images/M1-01/q3-original.png' }];
-    await db!.collection('questions').doc('Q3').set({
+    await db!.collection('examQuestions').doc('Q3').set({
       ...questionSnapshot[0], imageStoragePaths: originalMedia, optionImageStoragePaths: {}, publicationStatus: 'approved',
     });
-    await db!.collection('questionAnswers').doc('Q3').set({ correctKey: 'B', resolution: 'Seis.' });
+    await db!.collection('examQuestionAnswers').doc('Q3').set({ correctKey: 'B', resolution: 'Seis.' });
     await db!.collection('examDrafts').doc('draftChanged1').set({
       title: 'Cambiado', level: 'M1', examType: 'custom', durationMinutes: 5,
       rules: { level: 'M1', totalQuestions: 1, reuseMode: 'allow_repeat', seed: 'changed' },
@@ -130,8 +130,8 @@ describe.skipIf(!configured)('concurrent exam publication', () => {
       composition: { repeatedQuestionIds: [], newQuestionIds: ['Q3'] }, status: 'draft',
     });
     await Promise.all([
-      db!.collection('questionAnswers').doc('Q3').update({ correctKey: 'A' }),
-      db!.collection('questions').doc('Q3').update({
+      db!.collection('examQuestionAnswers').doc('Q3').update({ correctKey: 'A' }),
+      db!.collection('examQuestions').doc('Q3').update({
         imageStoragePaths: [{ path: 'protected-question-images/M1-01/q3-replaced.png' }],
       }),
     ]);

@@ -719,20 +719,19 @@ export const createExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, m
         const authenticated = await authenticatedProfile(request.headers.authorization);
         if (!authenticated || !teacherProfile(authenticated))
             return sendJson(response, 403, { error: 'Acceso reservado al profesor.' });
-        const [questionsSnapshot, chaptersSnapshot, statsSnapshot] = await Promise.all([
-            db.collection('questions').get(), db.collection('chapters').get(), db.collection('questionStats').get(),
+        const [questionsSnapshot, statsSnapshot] = await Promise.all([
+            db.collection('examQuestions').get(), db.collection('questionStats').get(),
         ]);
-        const chapters = new Map(chaptersSnapshot.docs.map(document => [document.id, document.data()]));
         const stats = new Map(statsSnapshot.docs.map(document => [document.id, document.data()]));
         const candidates = questionsSnapshot.docs.filter(document => !['blocked', 'needs_review'].includes(String(document.data().publicationStatus ?? ''))).map(document => {
             const question = document.data();
-            const chapter = chapters.get(String(question.chapterId)) ?? {};
             const usage = stats.get(document.id) ?? {};
             return {
                 id: document.id,
-                chapterId: String(question.chapterId ?? ''),
-                level: String(question.level ?? chapter.level) === 'M2' ? 'M2' : 'M1',
-                axis: normalizeAxis(question.axis ?? chapter.axis),
+                bankScope: 'exam',
+                chapterId: String(question.chapterId ?? question.topic ?? ''),
+                level: String(question.level ?? question.exam) === 'M2' ? 'M2' : 'M1',
+                axis: normalizeAxis(question.axis),
                 topic: String(question.topic ?? ''),
                 skill: String(question.skill ?? ''),
                 difficultyBand: normalizeDifficultyBand(question.difficultyBand ?? question.difficulty),
@@ -748,7 +747,7 @@ export const createExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, m
             axis: candidatesById.get(id)?.axis ?? '',
             difficultyBand: candidatesById.get(id)?.difficultyBand ?? 'intermediate',
         }));
-        const selectedAnswerSnapshots = await Promise.all(composition.questionIds.map(id => db.collection('questionAnswers').doc(id).get()));
+        const selectedAnswerSnapshots = await Promise.all(composition.questionIds.map(id => db.collection('examQuestionAnswers').doc(id).get()));
         if (selectedAnswerSnapshots.some(snapshot => !snapshot.exists ||
             !/^[A-E]$/.test(String(snapshot.data()?.correctKey ?? '')))) {
             return sendJson(response, 409, { error: 'La selección contiene preguntas sin respuesta privada verificada.' });
@@ -841,8 +840,8 @@ export const publishExamDraft = onRequest({ region: REGION, timeoutSeconds: 60, 
                 throw new Error('draft-stale');
             }
             const statisticSnapshots = await Promise.all(questionIds.map(questionId => transaction.get(db.collection('questionStats').doc(questionId))));
-            const liveQuestionSnapshots = await Promise.all(questionIds.map(questionId => transaction.get(db.collection('questions').doc(questionId))));
-            const liveAnswerSnapshots = await Promise.all(questionIds.map(questionId => transaction.get(db.collection('questionAnswers').doc(questionId))));
+            const liveQuestionSnapshots = await Promise.all(questionIds.map(questionId => transaction.get(db.collection('examQuestions').doc(questionId))));
+            const liveAnswerSnapshots = await Promise.all(questionIds.map(questionId => transaction.get(db.collection('examQuestionAnswers').doc(questionId))));
             if (liveQuestionSnapshots.some(snapshot => !snapshot.exists) || liveAnswerSnapshots.some(snapshot => !snapshot.exists)) {
                 throw new Error('draft-stale');
             }
@@ -997,7 +996,7 @@ export const startExamAttempt = onRequest({ region: REGION, timeoutSeconds: 30, 
             const now = Timestamp.now();
             const value = {
                 examId, examVersion: Number(examData.version ?? 1), studentId: authenticated.uid,
-                questionIds: examData.questionIds, answers: {}, markedForReview: [], status: 'active',
+                questionIds: examData.questionIds, answers: {}, answerRevisions: {}, markedForReview: [], status: 'active',
                 startedAt: now,
                 expiresAt: Timestamp.fromMillis(now.toMillis() + durationMinutes * 60_000),
                 purgeAt: Timestamp.fromMillis(now.toMillis() + durationMinutes * 60_000 + 90 * 86_400_000),
@@ -1017,6 +1016,7 @@ export const startExamAttempt = onRequest({ region: REGION, timeoutSeconds: 30, 
                     : [],
             },
             answers: attempt.answers ?? {},
+            answerRevisions: attempt.answerRevisions ?? {},
             markedForReview: attempt.markedForReview ?? [],
             startedAt: attempt.startedAt?.toDate?.().toISOString?.() ?? null,
             expiresAt: attempt.expiresAt?.toDate?.().toISOString?.() ?? null,

@@ -2,7 +2,8 @@ function validStorageEntry(value) {
     if (!value || typeof value !== 'object')
         return null;
     const path = value.path;
-    if (typeof path !== 'string' || !/^protected-question-images\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(path))
+    if (typeof path !== 'string' ||
+        !/^(?:protected-question-images|protected-exam-images)\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(path))
         return null;
     return { path };
 }

@@ -580,7 +580,7 @@ export default function Admin() {
 
       {/* ── Exams ── */}
       {tab === 'exams' && (
-        <ExamBuilder chapters={chapters} />
+        <ExamBuilder />
       )}
 
       {/* ── Results ── */}

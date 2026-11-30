@@ -17,6 +17,14 @@ describe('protected question media resolver', () => {
     expect(resolveQuestionMedia({ imageStoragePaths: [{ path: '../secret' }] }, { kind: 'question', index: '0' })).toBeNull();
     expect(resolveQuestionMedia(question, { kind: 'question', index: '99' })).toBeNull();
   });
+
+  it('resolves media copied into the isolated exam bank', () => {
+    const examQuestion = {
+      imageStoragePaths: [{ path: 'protected-exam-images/M1-E22-P01/figure.png' }],
+    };
+    expect(resolveQuestionMedia(examQuestion, { kind: 'question', index: '0' })?.path)
+      .toBe('protected-exam-images/M1-E22-P01/figure.png');
+  });
 });
 
 describe('addExamAttemptToMediaUrls', () => {

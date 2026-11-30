@@ -4,7 +4,8 @@
 
 ## 1. Objetivo
 
-Convertir el banco actual de 3.280 ejercicios en un sistema capaz de:
+Construir un banco editorial exclusivo para ensayos, separado del banco de 3.280
+ejercicios de las guías, capaz de:
 
 1. proteger claves y resoluciones;
 2. catalogar cada pregunta por contenido, habilidad y dificultad;
@@ -14,7 +15,8 @@ Convertir el banco actual de 3.280 ejercicios en un sistema capaz de:
 6. generar versiones reproducibles, revisables y publicables;
 7. entregar métricas útiles para alumnos y profesor.
 
-El primer objetivo comercial es que el profesor pueda crear y publicar un ensayo
+Las preguntas de las guías pertenecen al trabajo secuencial de clases y quedan fuera
+del motor de ensayos. El primer objetivo comercial es que el profesor pueda crear y publicar un ensayo
 sin editar código, sabiendo exactamente su cobertura, dificultad y porcentaje de
 preguntas nuevas.
 
@@ -35,7 +37,7 @@ preguntas nuevas.
 ### Al finalizar la primera versión
 
 - 100% de las claves fuera de los documentos legibles por alumnos.
-- 100% de las 3.280 preguntas auditadas estructuralmente.
+- 100% del banco exclusivo de ensayos auditado estructuralmente.
 - 100% con eje, tema, habilidad y banda de dificultad válidos, o marcadas explícitamente
   como `needs_review`.
 - 0 ensayos publicados con una cantidad distinta de la configurada.
@@ -175,20 +177,28 @@ colección de relaciones y campos agregados para consultas rápidas.
 
 ### 8.1 Contenido público y privado
 
-`questions/{questionId}` contendrá solamente:
+`questions/{questionId}` conserva exclusivamente los ejercicios de las guías y nunca
+es consultada por el generador de ensayos.
+
+`examQuestions/{questionId}` contendrá solamente:
 
 ```text
 chapterId, level, axisId, topicId, skillId, text, options, images,
 difficultyLevel, difficultyBand, estimatedSeconds, editorialStatus
 ```
 
-`questionAnswers/{questionId}` será privada y contendrá:
+`examQuestionAnswers/{questionId}` será privada y contendrá:
 
 ```text
 correctKey, resolution, distractors, verificationStatus, verifiedAt, verifiedBy
 ```
 
-Solo Cloud Functions y el profesor podrán leer `questionAnswers`.
+Solo Cloud Functions y el profesor podrán leer `examQuestionAnswers`.
+
+El banco inicial de ensayos se forma únicamente con contenido original aprobado.
+Las preguntas oficiales DEMRE con estado `blocked-pending-permission` permanecen
+excluidas hasta contar con autorización expresa. Nunca se completará inventario tomando
+preguntas desde las guías.
 
 ### 8.2 Estadísticas agregadas
 
@@ -377,8 +387,10 @@ de preparación** y tendrá su metodología documentada.
 
 Duración estimada: 3 a 5 días.
 
-- corregir las cifras públicas: el catálogo suma 3.280 ejercicios;
-- auditar metadatos, resoluciones, imágenes y duplicados;
+- conservar las 3.280 preguntas de las guías sin incorporarlas al generador;
+- migrar y auditar el inventario original elegible a `examQuestions`;
+- mantener fuera del banco toda pregunta DEMRE pendiente de permiso;
+- auditar metadatos, resoluciones, imágenes y duplicados del banco de ensayos;
 - medir inventario por eje, tema y dificultad;
 - decidir cuándo se muestran las resoluciones;
 - definir roles y política de acceso;
@@ -390,7 +402,8 @@ Duración estimada: 3 a 5 días.
 
 Duración estimada: 1 a 2 semanas.
 
-- crear `questionAnswers` privada;
+- conservar `questionAnswers` como clave privada de las guías y crear
+  `examQuestionAnswers` para el banco independiente de ensayos;
 - migrar claves, resoluciones y distractores;
 - eliminar `correctKey` de lecturas del alumno;
 - implementar `checkGuideAnswer` server-side;
@@ -491,7 +504,7 @@ M2, calibración automática y práctica adaptativa pueden incorporarse después
 6. Reemplazar una pregunta conserva eje, tema y dificultad requeridos.
 7. Publicar crea registros de uso para todas las preguntas.
 8. Despublicar no borra el historial de uso.
-9. Un alumno no puede leer `questionAnswers`.
+9. Un alumno no puede leer `questionAnswers`, `examQuestions` ni `examQuestionAnswers`.
 10. La respuesta HTTP anterior a la entrega no contiene claves ni resoluciones privadas.
 11. Los resultados se pueden recalcular desde la versión del ensayo y las respuestas.
 12. Un intento iniciado antes de una nueva versión sigue asociado a su versión original.
