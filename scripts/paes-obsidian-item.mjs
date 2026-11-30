@@ -127,6 +127,8 @@ function parseRecord(markdown) {
 }
 
 const markdownParser = new MarkdownIt({ html: true });
+// Keep CommonMark's source spans for stripping definition labels, destinations and titles from student text.
+markdownParser.core.ruler.disable('strip_references');
 // Keep every link visible to the portable-path check, including non-Web URI schemes.
 markdownParser.validateLink = () => true;
 
@@ -449,34 +451,45 @@ function locateNote(input) {
   return { root, filename };
 }
 
+function renderInlineLabel(label, environment, replace) {
+  const changes = inlineMediaEdits(label, environment, replace);
+  for (const edit of changes.reverse()) label = label.slice(0, edit.start) + edit.text + label.slice(edit.end);
+  return label;
+}
+
 // Token boundaries distinguish real figures from the same spelling inside code, math or escapes.
 // Preserve the exact intervening source (including currency escapes) for the exam renderer.
-function replaceMedia(source, environment, replace) {
+function inlineMediaEdits(source, environment, replace) {
   const state = new markdownParser.inline.State(source, markdownParser, environment, []);
-  let text = '';
+  const edits = [];
   while (state.pos < state.posMax) {
     const start = state.pos;
     markdownParser.inline.skipToken(state);
     const literal = source.slice(start, state.pos);
-    if (!/^[![<]/u.test(literal)) {
-      text += literal;
-      continue;
-    }
+    if (!/^[![<]/u.test(literal)) continue;
     const tokens = [];
     markdownParser.inline.parse(literal, markdownParser, environment, tokens);
     const first = tokens[0];
-    if (first?.type === 'image') text += replace(first.attrGet('src'), first.content);
-    else if (first?.type === 'obsidian_target') {
+    let label;
+    let target;
+    if (first?.type === 'image') {
+      // Links inside an image description contribute label text only.
+      label = renderInlineLabel(first.content, environment, (_target, text) => text || '');
+      target = first.attrGet('src');
+    } else if (first?.type === 'obsidian_target') {
+      target = first.content;
       const alias = literal.slice(literal.indexOf('[[') + 2, -2).split('|')[1];
-      text += replace(first.content, alias && !/^\d+(?:x\d+)?$/u.test(alias) ? alias : undefined);
+      const dimensions = literal.startsWith('![[') && !target.startsWith('#') && /^\d+(?:x\d+)?$/u.test(alias);
+      label = dimensions ? undefined : alias ?? (target.startsWith('#') ? target.slice(1) : undefined);
     } else if (first?.type === 'link_open') {
       const cursor = new markdownParser.inline.State(literal, markdownParser, environment, []);
       const end = markdownParser.helpers.parseLinkLabel(cursor, 0);
-      const label = end >= 0 ? replaceMedia(literal.slice(1, end), environment, replace) : '';
-      text += replace(first.attrGet('href'), label);
-    } else text += literal;
+      label = end >= 0 ? renderInlineLabel(literal.slice(1, end), environment, replace) : '';
+      target = first.attrGet('href');
+    } else continue;
+    edits.push({ start, end: state.pos, text: replace(target, label) });
   }
-  return text;
+  return edits;
 }
 
 function readPortableRecord(markdown, loadAsset) {
@@ -491,7 +504,7 @@ function readPortableRecord(markdown, loadAsset) {
   const assets = [...assetsByPath.keys()].sort().map(path => loadAsset(assetsByPath.get(path)));
   return { item, assets,
     parseField: value => markdownParser.parse(value, environment),
-    replaceInlineMedia: (value, replace) => replaceMedia(value, environment, replace),
+    inlineMediaEdits: (value, replace) => inlineMediaEdits(value, environment, replace),
   };
 }
 

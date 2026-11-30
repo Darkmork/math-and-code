@@ -181,3 +181,71 @@ it('aborts the whole import before persistence when an approved canonical note c
   await expect(runImport(['--commit', good, bad], async () => { written = true; })).rejects.toThrow(/pass|review/i);
   expect(written).toBe(false);
 });
+
+function projected(overrides: Record<string, unknown>) {
+  return projectExamRecords([exportPortableItem(folder(approve(overrides)))]).publicRecords[0];
+}
+
+it('removes reference definitions, destinations and multiline titles from public fields while preserving code samples', () => {
+  const literal = '`[demo]: #publico`';
+  const stem = 'Lea [el gráfico][referencia].\n\n> [referencia]: #interno\n>   "pista privada del revisor"\n\n' + literal;
+  const options = [{ key: 'A', text: '$8+3t$\n\n[sol]: #clave "metadato privado"' }, ...template.options.slice(1)];
+  const record = projected({ stem, options });
+  expect(record.text).toContain('Lea el gráfico.');
+  expect(record.text).toContain(literal);
+  for (const secret of ['#interno', '[referencia]:', 'pista privada', '#clave', 'metadato privado']) {
+    expect(JSON.stringify(record)).not.toContain(secret);
+  }
+});
+
+it('keeps heading names and numeric aliases in internal links used as student options', () => {
+  const labels = ['[[#Inferior]]', '[[#Superior|2]]', '[punto medio](#mediana)', '[[#Extremo|punto final]]'];
+  const options = labels.map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(projected({ options }).options).toEqual({ A: 'Inferior', B: '2', C: 'punto medio', D: 'punto final' });
+});
+
+it.each([
+  ['[vacío]: #destino "secreto"', 'Otra opción', /nonblank|empty/i],
+  ['[la mitad](#primero)', '[[#segundo|la mitad]]', /A.*B/],
+  ['[50%](#primero)', '[0,5](#segundo)', /A.*B/],
+])('rejects empty or equivalent projected choices from %s and %s', (first, second, error) => {
+  const options = [{ key: 'A', text: first }, { key: 'B', text: second }, ...template.options.slice(2)];
+  expect(() => projected({ options })).toThrow(error as RegExp);
+});
+
+it('keeps visible list prefixes and indentation before continuation-line media', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>Recta</title></svg>';
+  const path = 'assets/recta.svg';
+  const stem = '> 12. Compare el valor de $x$\n>     con ![la recta](assets/recta.svg).\n> 13. Continúe.';
+  const bundle = exportPortableItem(folder(approve({ stem, assets: [{ path, alt: 'Recta', width: 20, height: 20,
+    provenance: 'Original', sha256: createHash('sha256').update(svg).digest('hex') }] }), { [path]: svg }));
+  expect(projectExamRecords([bundle]).publicRecords[0].text).toContain(stem.replace('![la recta](assets/recta.svg)', 'la recta'));
+});
+
+it('preserves the authored continuation tab when CommonMark consumes part of its indentation', () => {
+  const stem = '1. Compare los valores\n\tcon [la mediana](#apoyo).';
+  expect(projected({ stem }).text).toContain('1. Compare los valores\n\tcon la mediana.');
+});
+
+it.each([true, false])('uses the displayed figure identity when comparing equally labeled options (same = %s)', same => {
+  const paths = ['assets/primera.svg', 'assets/segunda.svg'];
+  const files = Object.fromEntries(paths.map((path, i) => [path,
+    '<svg xmlns="http://www.w3.org/2000/svg"><title>Opción ' + (same ? 0 : i) + '</title></svg>']));
+  const assets = paths.map(path => ({ path, alt: 'Figura', width: 20, height: 20, provenance: 'Original',
+    sha256: createHash('sha256').update(files[path]).digest('hex') }));
+  const options = [...paths.map((path, i) => ({ key: 'AB'[i], text: '![Figura](' + path + ')' })), ...template.options.slice(2)];
+  const bundle = exportPortableItem(folder(approve({ assets, options }), files));
+  if (same) expect(() => projectExamRecords([bundle])).toThrow(/A.*B/);
+  else expect(projectExamRecords([bundle]).publicRecords[0].options).toMatchObject({ A: 'Figura', B: 'Figura' });
+});
+
+it('publishes the displayed image description without the title of a link nested in its alt text', () => {
+  const path = 'assets/plano.svg';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><title>Plano</title></svg>';
+  const item = approve({ stem: 'Observe ![el [plano](#apoyo "pista interna")](' + path + ').',
+    assets: [{ path, alt: 'Figura', width: 10, height: 10, provenance: 'Original',
+      sha256: createHash('sha256').update(svg).digest('hex') }] });
+  const { publicRecords: [record] } = projectExamRecords([exportPortableItem(folder(item, { [path]: svg }))]);
+  expect(record.text).toContain('Observe el plano.');
+  expect(record.text).not.toContain('pista interna');
+});

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { extname } from 'node:path';
 import schema from '../paes-agents/schemas/item.schema.json' with { type: 'json' };
 import { verifyPortableExport } from './paes-obsidian-item.mjs';
-import { runItemValidation } from './paes-item-validation.mjs';
+import { runItemValidation, validateAnswerUniqueness } from './paes-item-validation.mjs';
 
 const approvedStatuses = new Set(schema.$defs.approvedStatus.enum);
 
@@ -11,9 +11,29 @@ export function protectedAssetPath(id, asset) {
   return 'protected-exam-images/' + id + '/' + asset.sha256 + extname(asset.path).toLowerCase();
 }
 
-function studentField(value, { parseField, replaceInlineMedia }, assets, id) {
+// CommonMark removes container prefixes before parsing an inline span and unescapes pipes in
+// table cells. Map its character offsets back to the authored lines before applying media edits.
+function sourceLine(line, table) {
+  if (!table || !line.includes('\\|')) return { text: line, column: index => index };
+  let text = '';
+  const columns = [];
+  for (let index = 0; index < line.length; index++) {
+    if (line.startsWith('\\|', index)) {
+      columns.push(index);
+      index++;
+    } else columns.push(index);
+    text += line[index];
+  }
+  columns.push(line.length);
+  return { text, column: index => columns[index] };
+}
+
+function studentField(value, { parseField, inlineMediaEdits }, assets, id) {
   const paths = [];
-  const lines = value.split('\n');
+  const source = value.replace(/\r\n?/gu, '\n');
+  const lines = source.split('\n');
+  const starts = [0];
+  for (const line of lines) starts.push(starts.at(-1) + line.length + 1);
   const edits = [];
   let row;
   function figureLabel(target, label) {
@@ -27,33 +47,40 @@ function studentField(value, { parseField, replaceInlineMedia }, assets, id) {
     return label || asset.alt;
   }
 
-  for (const token of parseField(value)) {
-    if (token.type === 'reference_definition') edits.push({ range: token.map, lines: [] });
-    if (token.type === 'tr_open') row = { range: token.map, cells: [], changed: false };
-    if (token.type === 'inline') {
-      const changed = token.children.some(child => ['image', 'link_open', 'obsidian_target'].includes(child.type));
-      const text = changed ? replaceInlineMedia(token.content, figureLabel) : token.content;
-      if (row) {
-        row.cells.push(text);
-        row.changed ||= changed;
-      } else if (changed) {
-        const [start, end] = token.map;
-        const original = lines.slice(start, end).join('\n');
-        // Keep the list marker or quote prefix outside the inline Markdown span.
-        const offset = original.indexOf(token.content);
-        const replacement = offset < 0 ? text : original.slice(0, offset) + text + original.slice(offset + token.content.length);
-        edits.push({ range: token.map, lines: replacement.split('\n') });
+  for (const token of parseField(source)) {
+    if (token.type === 'reference_definition') {
+      edits.push({ start: starts[token.map[0]], end: Math.min(source.length, starts[token.map[1]]), text: '' });
+    }
+    if (token.type === 'tr_open') row = { line: token.map[0], nextColumn: 0 };
+    if (token.type === 'tr_close') row = undefined;
+    if (token.type !== 'inline') continue;
+    const changes = inlineMediaEdits(token.content, figureLabel);
+    if (!row && !changes.length) continue;
+    const offsets = [];
+    const firstLine = row?.line ?? token.map[0];
+    for (const [index, content] of token.content.split('\n').entries()) {
+      const lineNumber = firstLine + index;
+      const line = sourceLine(lines[lineNumber], !!row);
+      // getLines can replace a partly consumed indentation tab with spaces. All editable
+      // inline syntax starts after that padding; keep the authored tab and container prefix.
+      const body = row ? content : content.trimStart();
+      const padding = content.length - body.length;
+      const column = row ? line.text.indexOf(body, row.nextColumn) : line.text.lastIndexOf(body);
+      if (column < 0) throw new Error('Cannot locate the original Markdown span for the exam field.');
+      if (row) row.nextColumn = column + content.length;
+      for (let i = 0; i <= content.length; i++) {
+        offsets.push(starts[lineNumber] + line.column(column + Math.max(0, i - padding)));
       }
     }
-    if (token.type === 'tr_close') {
-      if (row.changed) edits.push({ range: row.range, lines: ['| ' + row.cells.join(' | ') + ' |'] });
-      row = undefined;
+    for (const change of changes) {
+      edits.push({ start: offsets[change.start], end: offsets[change.end], text: change.text });
     }
   }
-  for (const { range: [start, end], lines: replacement } of edits.reverse()) {
-    lines.splice(start, end - start, ...replacement);
+  let text = source;
+  for (const edit of edits.sort((left, right) => right.start - left.start)) {
+    text = text.slice(0, edit.start) + edit.text + text.slice(edit.end);
   }
-  return { text: lines.join('\n'), images: paths.map(path => ({ path })) };
+  return { text, images: paths.map(path => ({ path })) };
 }
 
 function studentContent(record, id) {
@@ -72,6 +99,10 @@ function studentContent(record, id) {
     options[option.key] = text;
     if (images.length) optionImageStoragePaths[option.key] = images[0];
   }
+  const displayed = item.options.map(({ key }) => ({ key, text: options[key] }));
+  const figurePaths = Object.fromEntries(Object.entries(optionImageStoragePaths).map(([key, entry]) => [key, entry.path]));
+  const validation = validateAnswerUniqueness({ ...item, options: displayed }, figurePaths);
+  if (!validation.valid) throw new Error(item.itemId + ': ' + validation.errors.join(' '));
   return { text: question.map(field => field.text).filter(Boolean).join('\n\n'), options, imageStoragePaths, optionImageStoragePaths };
 }
 

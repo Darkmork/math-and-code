@@ -87,7 +87,7 @@ export function validateOptionFields(item, optionCount = item?.format?.optionCou
   return errors;
 }
 
-export function validateAnswerUniqueness(item) {
+export function validateAnswerUniqueness(item, figurePaths = {}) {
   const errors = validateOptionFields(item);
   const uncheckedOptionKeys = [];
   if (!errors.length) {
@@ -97,6 +97,7 @@ export function validateAnswerUniqueness(item) {
       const value = arithmeticValue(text);
       if (!value) uncheckedOptionKeys.push(key);
       for (const previous of seen) {
+        if (figurePaths[previous.key] !== figurePaths[key]) continue;
         if (normalized === previous.normalized || (value && previous.value && value[0] * previous.value[1] === previous.value[0] * value[1])) {
           errors.push(`Options ${previous.key} and ${key} are identical or mathematically equivalent.`);
         }
