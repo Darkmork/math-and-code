@@ -82,16 +82,14 @@ function validateCurriculum(item, errors) {
   const hasAxis = curriculum.axes.includes(item.eje);
   if (!hasAxis) errors.push('Use an eje ID from the verified curriculum.');
   if (!curriculum.skills.includes(item.habilidad)) errors.push('Use a habilidad ID from the verified curriculum.');
-  if (item.content !== undefined && (!hasAxis || !curriculum.contents[item.eje].includes(item.content))) {
-    errors.push('Use content registered under eje in the verified curriculum.');
-  }
   return curriculum;
 }
 
 function validateFormat(format, curriculum, test, errors) {
+  if (format === undefined) return 4;
   if (!isRecord(format) || !itemSchema.properties.format.properties.type.enum.includes(format.type)) {
     errors.push('Declare format.type as standard or data_sufficiency.');
-    return;
+    return 4;
   }
   if (format.type === 'standard') {
     if (format.optionCount !== 4) errors.push('Declare format.optionCount as 4 for a standard item.');
@@ -102,18 +100,18 @@ function validateFormat(format, curriculum, test, errors) {
   }
   if (!(curriculum?.optionCounts ?? [4, 5]).includes(format.optionCount)) {
     errors.push('Declare format.optionCount as 4 or 5 for M2 Data Sufficiency.');
-    return;
+    return 4;
   }
   return format.optionCount;
 }
 
 function validateAnswers(item, optionCount, errors) {
   const { options, correctKey, distractors } = item;
-  if (!Array.isArray(options) || (optionCount !== undefined && options.length !== optionCount)) {
-    errors.push(`Provide exactly ${optionCount ?? '4 or 5'} options for the declared format.`);
+  if (!Array.isArray(options) || options.length !== optionCount) {
+    errors.push(`Provide exactly ${optionCount} options for the declared format.`);
   }
   const keys = Array.isArray(options) ? Array.from(options, (option) => option?.key) : [];
-  if (new Set(keys).size !== keys.length || keys.some((key) => !optionKeys.slice(0, optionCount ?? 5).includes(key))) {
+  if (new Set(keys).size !== keys.length || keys.some((key) => !optionKeys.slice(0, optionCount).includes(key))) {
     errors.push('Use distinct option keys A through D, or A through E for a five-option item.');
   }
   if (Array.isArray(options) && !Array.from(options).every((option) => isRecord(option) && hasText(option.text))) {
@@ -194,22 +192,58 @@ function isTimestamp(value) {
     && new Date(`${value.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) === value.slice(0, 10);
 }
 
-function validateHistory({ history, author, status }, errors) {
+function validateHistory({ history, author, status, version }, errors) {
   if (!Array.isArray(history)) {
     errors.push('Provide history as an array of editorial transitions.');
     return;
   }
+  let previousStatus = 'NEED';
+  let previousVersion = 0;
+  let previousTime = -Infinity;
+  let approvedVersion;
   Array.from(history).forEach((entry, index) => {
+    const location = `history[${index}]`;
     if (!editorialStatuses.includes(entry?.from) || !editorialStatuses.includes(entry?.to)
-      || !hasText(entry.actor) || !hasText(entry.reason) || !isTimestamp(entry.at)) {
-      errors.push(`Record from, to, actor, reason and a timestamp on history[${index}].`);
-    } else if (entry.to === 'APPROVED' && isAuthor(entry.actor, author)) {
-      errors.push(`The author cannot approve their own item in history[${index}].`);
+      || !Number.isInteger(entry.version) || entry.version < 1 || entry.version > version) {
+      errors.push(`Record valid from and to statuses and an item version on ${location}.`);
+      return;
     }
+    if (entry.from !== previousStatus || entry.version < previousVersion) {
+      errors.push(`${location} must be continuous from NEED and follow item version order.`);
+    }
+
+    if (entry.kind === 'review_invalidation') {
+      if (!reviewedStatuses.includes(entry.from) || entry.to !== 'REVALIDATION') {
+        errors.push(`${location} must return a reviewed item to REVALIDATION after an edit.`);
+      }
+    } else if (entry.kind === 'metadata_edit') {
+      if (entry.from === entry.to && approvedStatuses.includes(entry.from)
+        && approvedVersion === previousVersion && entry.version > previousVersion) {
+        approvedVersion = entry.version;
+      } else {
+        errors.push(`${location} must carry the current approval forward to a newer metadata version in the same status.`);
+      }
+    } else if (entry.kind !== undefined || !allowedTransitions[entry.from].includes(entry.to)) {
+      errors.push(`${location} records an illegal transition from ${entry.from} to ${entry.to}.`);
+    } else if (!hasText(entry.actor) || !hasText(entry.reason) || !isTimestamp(entry.at)
+      || Date.parse(entry.at) < previousTime) {
+      errors.push(`Record an actor, reason and timestamp in chronological order on ${location}.`);
+    } else {
+      previousTime = Date.parse(entry.at);
+      if (entry.to === 'APPROVED') {
+        if (isAuthor(entry.actor, author)) errors.push(`The author cannot approve their own item in ${location}.`);
+        else approvedVersion = entry.version;
+      }
+    }
+
+    if (!approvedStatuses.includes(entry.to)) approvedVersion = undefined;
+    else if (approvedVersion !== entry.version) errors.push(`${location} requires approval for item version ${entry.version}.`);
+    previousStatus = entry.to;
+    previousVersion = entry.version;
   });
-  const approved = history.some((entry) => entry?.from === 'PROVISIONALLY_CALIBRATED' && entry.to === 'APPROVED');
-  if (approvedStatuses.includes(status) && !approved) {
-    errors.push('Record the editorial approval from PROVISIONALLY_CALIBRATED to APPROVED in item history.');
+  if (previousStatus !== status) errors.push('The current status in item history must match the recorded status.');
+  if (approvedStatuses.includes(status) && approvedVersion !== version) {
+    errors.push('Record approval for the current version and review cycle in item history.');
   }
 }
 
@@ -224,10 +258,12 @@ function validateContent(item, curriculum, required, errors) {
   for (const field of ['author', 'stem', 'unit', 'content', 'cognitiveDemand', 'resolution', 'transformationNote']) {
     if ((required || item[field] !== undefined) && !hasText(item[field])) errors.push(`Provide ${field} for the item.`);
   }
+  if (item.content !== undefined && curriculum
+    && (!curriculum.axes.includes(item.eje) || !curriculum.contents[item.eje].includes(item.content))) {
+    errors.push('Use content registered under eje in the verified curriculum.');
+  }
   if (item.data !== undefined && !hasText(item.data)) errors.push('Use nonblank text for data.');
-  const optionCount = required || item.format !== undefined
-    ? validateFormat(item.format, curriculum, item.prueba, errors)
-    : undefined;
+  const optionCount = validateFormat(item.format, curriculum, item.prueba, errors);
   if (required || item.options !== undefined || item.correctKey !== undefined || item.distractors !== undefined) {
     validateAnswers(item, optionCount, errors);
   }
@@ -247,8 +283,7 @@ function validateContent(item, curriculum, required, errors) {
   if (required || item.reviews !== undefined) validateReviews(item, errors);
 }
 
-/** @param {unknown} item */
-export function validateItem(item) {
+function validateItemRecord(item, allowDefectiveContent) {
   const errors = [];
   if (!isRecord(item)) return { valid: false, errors: ['Provide an item record.'] };
 
@@ -257,10 +292,17 @@ export function validateItem(item) {
   if (!editorialStatuses.includes(item.status)) errors.push('Use a declared editorial status.');
   const curriculum = validateCurriculum(item, errors);
   validateDifficulty(item.dificultad, errors);
-  validateContent(item, curriculum, completeItemStatuses.includes(item.status), errors);
   validateHistory(item, errors);
-  if (item.status === 'EMPIRICALLY_CALIBRATED' || item.empirical !== undefined) validateEmpirical(item.empirical, errors);
+  if (!allowDefectiveContent) {
+    validateContent(item, curriculum, completeItemStatuses.includes(item.status), errors);
+    if (item.status === 'EMPIRICALLY_CALIBRATED' || item.empirical !== undefined) validateEmpirical(item.empirical, errors);
+  }
   return { valid: errors.length === 0, errors };
+}
+
+/** @param {unknown} item */
+export function validateItem(item) {
+  return validateItemRecord(item, false);
 }
 
 /**
@@ -281,20 +323,18 @@ export function transitionItem(item, request) {
   const next = {
     ...item,
     status: to,
-    history: [...item.history, { from, to, actor, reason, at }],
+    history: [...item.history, { from, to, actor, reason, at, version: item.version }],
   };
   if (from === 'BLOCKED' && to === 'BRIEF') {
     next.reviews = {};
     delete next.empirical;
   }
-  // An invalid item can still be quarantined or retired with a recorded reason.
-  if (to !== 'BLOCKED' && to !== 'RETIRED') {
-    if (next.reviews?.rights?.verdict === 'blocked') {
-      throw new Error('A blocked rights review requires moving the item to BLOCKED and restarting from BRIEF.');
-    }
-    const result = validateItem(next);
-    if (!result.valid) throw new Error(`Cannot transition PAES item to ${to}: ${result.errors.join(' ')}`);
+  const allowDefectiveContent = to === 'BLOCKED' || to === 'RETIRED';
+  if (!allowDefectiveContent && next.reviews?.rights?.verdict === 'blocked') {
+    throw new Error('A blocked rights review requires moving the item to BLOCKED and restarting from BRIEF.');
   }
+  const result = validateItemRecord(next, allowDefectiveContent);
+  if (!result.valid) throw new Error(`Cannot transition PAES item to ${to}: ${result.errors.join(' ')}`);
   return next;
 }
 
@@ -307,20 +347,31 @@ export function invalidateReviews(previous, next) {
   const contentChanged = changed(itemContentFields);
   const solutionChanged = changed(solutionFields);
   const rightsChanged = changed(rightsFields);
-  if (!contentChanged && !solutionChanged && !rightsChanged) return next;
+  const reviewInvalidated = contentChanged || solutionChanged || rightsChanged;
+  const blockedRights = previous.reviews?.rights?.verdict === 'blocked' ? previous.reviews.rights : undefined;
+  const result = { ...next, status: previous.status, history: previous.history };
 
-  const remainingReviews = { ...next.reviews };
-  if (contentChanged || solutionChanged) delete remainingReviews.math;
-  if (contentChanged) delete remainingReviews.language;
-  if (contentChanged || rightsChanged) {
-    delete remainingReviews.rights;
-    delete remainingReviews.duplicates;
+  if (reviewInvalidated || blockedRights) {
+    const remainingReviews = { ...next.reviews };
+    if (contentChanged || solutionChanged) delete remainingReviews.math;
+    if (contentChanged) delete remainingReviews.language;
+    if (contentChanged || rightsChanged) {
+      delete remainingReviews.rights;
+      delete remainingReviews.duplicates;
+    }
+    if (blockedRights) remainingReviews.rights = blockedRights;
+    result.reviews = remainingReviews;
   }
 
-  const result = { ...next, reviews: remainingReviews };
-  if ((reviewedStatuses.includes(previous.status) || reviewedStatuses.includes(next.status))
-    && result.status !== 'BLOCKED' && result.status !== 'RETIRED') {
+  if (reviewInvalidated && reviewedStatuses.includes(previous.status)) {
     result.status = 'REVALIDATION';
+    result.history = [...previous.history, {
+      kind: 'review_invalidation', from: previous.status, to: result.status, version: next.version,
+    }];
+  } else if (!reviewInvalidated && next.version > previous.version && approvedStatuses.includes(previous.status)) {
+    result.history = [...previous.history, {
+      kind: 'metadata_edit', from: previous.status, to: previous.status, version: next.version,
+    }];
   }
   if (contentChanged) delete result.empirical;
   return result;

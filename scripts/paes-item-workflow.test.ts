@@ -2,6 +2,21 @@ import { describe, expect, it } from 'vitest';
 import sourceRegistry from '../paes-agents/sources/registry.json';
 import { invalidateReviews, transitionItem, validateItem } from './paes-item-workflow.mjs';
 
+const transition = {
+  actor: 'coordinator-1',
+  reason: 'Cierre de la etapa editorial.',
+  at: '2026-11-30T17:20:00.000Z',
+};
+
+function entry(from: string, to: string) {
+  return { ...transition, from, to, version: 1 };
+}
+
+const briefHistory = [entry('NEED', 'BRIEF')];
+const draftHistory = [...briefHistory, entry('BRIEF', 'DRAFT')];
+const parallelHistory = [...draftHistory, entry('DRAFT', 'PARALLEL_REVIEW')];
+const provisionalHistory = [...parallelHistory, entry('PARALLEL_REVIEW', 'PROVISIONALLY_CALIBRATED')];
+
 const draft = {
   itemId: 'M1-ALG-000001',
   version: 1,
@@ -43,7 +58,7 @@ const draft = {
   sources: [sourceRegistry.sources[0]],
   transformationNote: 'Ítem original creado a partir del objetivo curricular documentado.',
   reviews: {},
-  history: [],
+  history: draftHistory,
 };
 
 const reviews = {
@@ -53,13 +68,15 @@ const reviews = {
   duplicates: { reviewer: 'rights-1', verdict: 'pass', evidence: 'No se detectó coincidencia estructural.' },
 };
 
-const transition = {
-  actor: 'coordinator-1',
-  reason: 'Cierre de la etapa editorial.',
-  at: '2026-11-30T17:20:00.000Z',
+const approval = entry('PROVISIONALLY_CALIBRATED', 'APPROVED');
+const parallel = { ...draft, status: 'PARALLEL_REVIEW', reviews, history: parallelHistory };
+const calibrated = { ...draft, status: 'PROVISIONALLY_CALIBRATED', reviews, history: provisionalHistory };
+const approved = { ...calibrated, status: 'APPROVED', history: [...provisionalHistory, approval] };
+const piloted = {
+  ...approved,
+  status: 'PILOTED',
+  history: [...approved.history, entry('APPROVED', 'AVAILABLE_FOR_EXAM'), entry('AVAILABLE_FOR_EXAM', 'PILOTED')],
 };
-const approval = { ...transition, from: 'PROVISIONALLY_CALIBRATED', to: 'APPROVED' };
-const approved = { ...draft, status: 'APPROVED', reviews, history: [approval] };
 const pilotMetrics = { sampleSize: 120, difficulty: 0.63, discrimination: 0.32 };
 
 function expectInvalid(item: unknown, error: RegExp) {
@@ -107,6 +124,16 @@ describe('validateItem', () => {
     expectInvalid({ ...draft, prueba: 'M2', options }, /exactly 4 options/);
   });
 
+  it.each([3, 5])('rejects %s alternatives supplied without an explicit format', (length) => {
+    const options = [...draft.options, { key: 'E', text: '$10x-2$' }].slice(0, length);
+    const distractors = [...draft.distractors, { key: 'E', rationale: 'Intercambia el costo y la cantidad.' }].slice(0, length - 1);
+    expectInvalid({ ...draft, prueba: 'M2', status: 'BRIEF', history: briefHistory, format: undefined, options, distractors }, /exactly 4 options/);
+  });
+
+  it('defaults to four options when an authored item omits format', () => {
+    expect(validateItem({ ...draft, format: undefined }).valid).toBe(true);
+  });
+
   it.each([4, 5])('accepts explicitly declared M2 Data Sufficiency with %s alternatives', (count) => {
     const extraOptions = count === 5 ? [{ key: 'E', text: 'Se requiere información adicional.' }] : [];
     const extraDistractors = count === 5 ? [{ key: 'E', rationale: 'Ignora una condición suficiente.' }] : [];
@@ -149,8 +176,25 @@ describe('validateItem', () => {
 
   it('requires an approval history entry when approving an item directly', () => {
     expectInvalid({ ...approved, history: [] }, /approval.*history/i);
-    expectInvalid({ ...approved, history: [{ ...approval, from: 'DRAFT' }] }, /approval.*history/i);
-    expectInvalid({ ...approved, history: [{ ...approval, actor: draft.author }] }, /author.*approve/i);
+    expectInvalid({ ...approved, history: [...provisionalHistory, { ...approval, from: 'DRAFT' }] }, /approval.*history/i);
+    expectInvalid({ ...approved, history: [...provisionalHistory, { ...approval, actor: draft.author }] }, /author.*approve/i);
+  });
+
+  it('rejects disconnected approval history and an incoherent current status', () => {
+    const history = [{ ...transition, from: 'NEED', to: 'BRIEF', version: 1 }, approval];
+    expectInvalid({ ...approved, history }, /history.*continuous/i);
+    const retired = { ...transition, from: 'APPROVED', to: 'RETIRED', version: 1 };
+    expectInvalid({ ...approved, history: [...approved.history, retired] }, /history.*status/i);
+  });
+
+  it('requires approval for the current record version', () => {
+    expectInvalid({ ...approved, version: 2 }, /approval.*version/i);
+  });
+
+  it('rejects an attempted return to approval after retirement', () => {
+    const retired = { ...transition, from: 'APPROVED', to: 'RETIRED', version: 1 };
+    const fabricated = { ...transition, from: 'RETIRED', to: 'APPROVED', version: 1 };
+    expectInvalid({ ...approved, history: [...approved.history, retired, fabricated] }, /history.*transition/i);
   });
 
   it.each(['math', 'language', 'rights', 'duplicates'])('blocks approval without a passing %s review', (role) => {
@@ -179,7 +223,7 @@ describe('transitionItem', () => {
 
     expect(retired.status).toBe('RETIRED');
     expect(retired.history).toHaveLength(11);
-    expect(retired.history[0]).toEqual({ ...transition, from: 'NEED', to: 'BRIEF' });
+    expect(retired.history[0]).toEqual({ ...transition, from: 'NEED', to: 'BRIEF', version: 1 });
     expect(need.history).toEqual([]);
     expect(() => transitionItem(retired, { ...transition, to: 'BRIEF' })).toThrow(/RETIRED/);
   });
@@ -189,17 +233,15 @@ describe('transitionItem', () => {
   });
 
   it('allows a passing parallel review to proceed without a revision', () => {
-    const item = { ...draft, status: 'PARALLEL_REVIEW', reviews };
-    expect(transitionItem(item, { ...transition, to: 'PROVISIONALLY_CALIBRATED' }).status).toBe('PROVISIONALLY_CALIBRATED');
+    expect(transitionItem(parallel, { ...transition, to: 'PROVISIONALLY_CALIBRATED' }).status).toBe('PROVISIONALLY_CALIBRATED');
   });
 
   it('rejects author self-approval even when every review is independent', () => {
-    const item = { ...approved, status: 'PROVISIONALLY_CALIBRATED' };
-    expect(() => transitionItem(item, { ...transition, to: 'APPROVED', actor: draft.author })).toThrow(/author.*approve/i);
+    expect(() => transitionItem(calibrated, { ...transition, to: 'APPROVED', actor: draft.author })).toThrow(/author.*approve/i);
   });
 
   it('rejects a stale M2 record even when every editorial review passes', () => {
-    const item = { ...approved, status: 'PROVISIONALLY_CALIBRATED', prueba: 'M2', curriculumVersion: 'admision-2026' };
+    const item = { ...calibrated, prueba: 'M2', curriculumVersion: 'admision-2026' };
     expect(() => transitionItem(item, { ...transition, to: 'APPROVED' })).toThrow(/verified curriculum/);
   });
 
@@ -214,10 +256,23 @@ describe('transitionItem', () => {
     expect(brief.reviews).toEqual({});
   });
 
+  it('requires identity and verified curriculum when quarantining defective content', () => {
+    const item = { ...draft, stem: '', content: 'fuera del temario', sources: [{ ...draft.sources[0], license: 'unknown' }] };
+    expect(transitionItem(item, { ...transition, to: 'BLOCKED' }).status).toBe('BLOCKED');
+    expect(() => transitionItem({ ...item, itemId: '' }, { ...transition, to: 'BLOCKED' })).toThrow(/itemId/);
+    const staleM2 = { ...item, prueba: 'M2', curriculumVersion: 'admision-2026' };
+    expect(() => transitionItem(staleM2, { ...transition, to: 'BLOCKED' })).toThrow(/verified curriculum/);
+  });
+
+  it('requires curricular metadata when retiring an item with defective content', () => {
+    const item = { ...approved, stem: '' };
+    expect(transitionItem(item, { ...transition, to: 'RETIRED' }).status).toBe('RETIRED');
+    expect(() => transitionItem({ ...item, habilidad: '' }, { ...transition, to: 'RETIRED' })).toThrow(/habilidad/);
+  });
+
   it('routes a blocked rights review through the brief instead of routine revision', () => {
     const item = {
-      ...draft,
-      status: 'PARALLEL_REVIEW',
+      ...parallel,
       reviews: { ...reviews, rights: { ...reviews.rights, verdict: 'blocked' } },
     };
     expect(() => transitionItem(item, { ...transition, to: 'REVISION' })).toThrow(/rights.*BLOCKED/i);
@@ -225,12 +280,31 @@ describe('transitionItem', () => {
   });
 
   it('rejects empirical calibration without separate pilot measurements', () => {
-    const item = { ...approved, status: 'PILOTED' };
-    expect(() => transitionItem(item, { ...transition, to: 'EMPIRICALLY_CALIBRATED' })).toThrow(/empirical/);
+    expect(() => transitionItem(piloted, { ...transition, to: 'EMPIRICALLY_CALIBRATED' })).toThrow(/empirical/);
   });
 });
 
 describe('invalidateReviews', () => {
+  it('preserves a blocked rights verdict until an explicit brief restart', () => {
+    const rights = { ...reviews.rights, verdict: 'blocked' };
+    const item = { ...parallel, reviews: { ...reviews, rights } };
+    const revised = invalidateReviews(item, { ...item, stem: 'Enunciado nuevo.', reviews });
+    expect(revised.reviews.rights).toEqual(rights);
+    expect(() => transitionItem(revised, { ...transition, to: 'REVISION' })).toThrow(/rights.*BLOCKED/i);
+    const blocked = transitionItem(revised, { ...transition, to: 'BLOCKED' });
+    const tampered = invalidateReviews(blocked, { ...blocked, status: 'BRIEF', reviews: {} });
+    expect(tampered.status).toBe('BLOCKED');
+    expect(tampered.reviews.rights).toEqual(rights);
+    expect(transitionItem(tampered, { ...transition, to: 'BRIEF' }).reviews).toEqual({});
+  });
+
+  it('requires a fresh approval after a substantive edit and revalidation', () => {
+    const edited = invalidateReviews(approved, { ...approved, stem: '¿Cuál expresión da el precio de la compra?' });
+    const calibrated = transitionItem({ ...edited, reviews }, { ...transition, to: 'PROVISIONALLY_CALIBRATED' });
+    expectInvalid({ ...calibrated, status: 'APPROVED' }, /approval|current status/i);
+    expect(validateItem(transitionItem(calibrated, { ...transition, to: 'APPROVED' })).valid).toBe(true);
+  });
+
   it.each([
     ['stem', '¿Cuál es la expresión para el costo medio?'],
     ['data', 'El precio fijo es 12 y cada unidad cuesta 2.'],
@@ -249,7 +323,10 @@ describe('invalidateReviews', () => {
 
   it('keeps mathematical review after a spelling-only metadata correction', () => {
     const next = { ...structuredClone(approved), version: 2, unit: 'Álgebra y funciones' };
-    expect(invalidateReviews(approved, next)).toEqual(next);
+    const edited = invalidateReviews(approved, next);
+    expect(edited).toMatchObject({ status: 'APPROVED', unit: next.unit, reviews });
+    expect(edited.history.at(-1)).toEqual({ kind: 'metadata_edit', from: 'APPROVED', to: 'APPROVED', version: 2 });
+    expect(validateItem(edited).valid).toBe(true);
   });
 
   it('invalidates mathematical review when a figure digest changes at the same path', () => {
@@ -268,7 +345,12 @@ describe('invalidateReviews', () => {
   });
 
   it('removes pilot measurements when the assessed item changes', () => {
-    const empirical = { ...approved, status: 'EMPIRICALLY_CALIBRATED', empirical: pilotMetrics };
+    const empirical = {
+      ...piloted,
+      status: 'EMPIRICALLY_CALIBRATED',
+      empirical: pilotMetrics,
+      history: [...piloted.history, entry('PILOTED', 'EMPIRICALLY_CALIBRATED')],
+    };
     const edited = invalidateReviews(empirical, { ...empirical, stem: '¿Cuál es el costo por unidad?' });
     expect(edited.status).toBe('REVALIDATION');
     expect(edited.empirical).toBeUndefined();

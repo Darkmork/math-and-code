@@ -34,6 +34,7 @@
     "cognitiveDemand": { "$ref": "#/$defs/text" },
     "format": {
       "type": "object",
+      "default": { "type": "standard", "optionCount": 4 },
       "required": ["type", "optionCount"],
       "properties": {
         "type": { "enum": ["standard", "data_sufficiency"] },
@@ -110,14 +111,18 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["from", "to", "actor", "reason", "at"],
+        "required": ["from", "to", "version"],
         "properties": {
           "from": { "$ref": "#/properties/status" },
           "to": { "$ref": "#/properties/status" },
+          "version": { "$ref": "#/properties/version" },
+          "kind": { "enum": ["review_invalidation", "metadata_edit"] },
           "actor": { "$ref": "#/$defs/text" },
           "reason": { "$ref": "#/$defs/text" },
           "at": { "type": "string", "format": "date-time" }
-        }
+        },
+        "if": { "required": ["kind"] },
+        "else": { "required": ["actor", "reason", "at"] }
       }
     },
     "empirical": {
@@ -137,7 +142,7 @@
       },
       "then": {
         "required": [
-          "author", "unit", "content", "cognitiveDemand", "format", "stem", "options", "correctKey",
+          "author", "unit", "content", "cognitiveDemand", "stem", "options", "correctKey",
           "resolution", "distractors", "representations", "assets", "estimatedTimeSeconds", "sources",
           "transformationNote", "reviews"
         ],
