@@ -135,6 +135,10 @@ describe('validateSource', () => {
   it.each([
     ['https://example.org/%zz', false],
     ['https://%z5xample.org/terms', false],
+    ['https://%2Fexample.org/terms', false],
+    ['https://%FFexample.org/terms', false],
+    ['https://ex%C3ample.org/terms', false],
+    ['https://ex%E0%80%AFample.org/terms', false],
     ['https://%65xample.org:99999/terms', false],
     ['https://example.org:99999/terms', false],
     ['https://example.org:65536/terms', false],
@@ -144,11 +148,14 @@ describe('validateSource', () => {
     ['https://192.0.2.1/t%C3%A9rminos', true],
     ['https://%65xample.org/terms', true],
     ['https://%C3%A9xample.org/terms', true],
+    ['https://%E4%BE%8B.org/%FF%2F', true],
+    ['https://%F0%9F%98%80.org/terms', true],
     ['https://example.org:65535/terms%20of%20use', true],
-  ])('validates evidence URL %j consistently in the source schema and runtime', (licenseEvidence, valid) => {
+  ])('validates web URL %j consistently for both source fields', (url, valid) => {
     const pattern = new RegExp(sourceSchema.$defs.webUrl.pattern, 'u');
-    expect.soft(pattern.test(licenseEvidence)).toBe(valid);
-    expect(validateSource({ ...source, licenseEvidence }).valid).toBe(valid);
+    expect.soft(pattern.test(url)).toBe(valid);
+    expect.soft(validateSource({ ...source, url }).valid).toBe(valid);
+    expect(validateSource({ ...source, licenseEvidence: url }).valid).toBe(valid);
   });
 
   it('accepts a third-party source URL with an escaped hostname and a valid port', () => {
