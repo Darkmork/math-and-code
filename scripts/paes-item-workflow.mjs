@@ -1,13 +1,13 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import itemSchema from '../paes-agents/schemas/item.schema.json' with { type: 'json' };
+import { validateAnswerUniqueness, validateDistractors, validateOptionFields } from './paes-item-validation.mjs';
 import { loadCurriculum, validateSource } from './paes-curriculum.mjs';
 
 const editorialStatuses = itemSchema.properties.status.enum;
 const difficultyLabels = itemSchema.properties.dificultad.properties.etiqueta.enum;
 const reviewRoles = Object.keys(itemSchema.properties.reviews.properties);
 const verdicts = itemSchema.$defs.review.properties.verdict.enum;
-const optionKeys = itemSchema.$defs.key.enum;
 const completeItemStatuses = itemSchema.$defs.completeItemStatus.enum;
 const approvedStatuses = itemSchema.$defs.approvedStatus.enum;
 const reviewedStatuses = ['PROVISIONALLY_CALIBRATED', ...approvedStatuses];
@@ -107,28 +107,10 @@ function validateFormat(format, curriculum, test, errors) {
 }
 
 function validateAnswers(item, optionCount, errors) {
-  const { options, correctKey, distractors } = item;
-  if (!Array.isArray(options) || options.length !== optionCount) {
-    errors.push(`Provide exactly ${optionCount} options for the declared format.`);
-  }
-  const keys = Array.isArray(options) ? Array.from(options, (option) => option?.key) : [];
-  if (new Set(keys).size !== keys.length || keys.some((key) => !optionKeys.slice(0, optionCount).includes(key))) {
-    errors.push('Use distinct option keys A through D, or A through E for a five-option item.');
-  }
-  if (Array.isArray(options) && !Array.from(options).every((option) => isRecord(option) && hasText(option.text))) {
-    errors.push('Provide nonblank text for each option.');
-  }
-  if (!optionKeys.includes(correctKey) || !keys.includes(correctKey)) {
-    errors.push('Set correctKey to one of the option keys.');
-  }
-
-  const incorrectKeys = new Set(keys.filter((key) => key !== correctKey));
-  const distractorKeys = Array.isArray(distractors) ? Array.from(distractors, (entry) => entry?.key) : [];
-  if (!Array.isArray(distractors) || !Array.from(distractors).every((entry) => isRecord(entry) && hasText(entry.rationale))
-    || new Set(distractorKeys).size !== distractorKeys.length || distractorKeys.length !== incorrectKeys.size
-    || !distractorKeys.every((key) => incorrectKeys.has(key))) {
-    errors.push('Provide distractors with one rationale per incorrect option and no rationale for correctKey.');
-  }
+  const answerErrors = reviewedStatuses.includes(item.status)
+    ? validateAnswerUniqueness(item).errors
+    : validateOptionFields(item, optionCount);
+  errors.push(...answerErrors, ...validateDistractors(item).errors);
 }
 
 function validateAssets(assets, errors) {
