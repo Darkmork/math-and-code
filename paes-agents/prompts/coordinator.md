@@ -47,7 +47,7 @@ Devuelve una decisión sobre un solo ítem. Usa `base: null` para asignar un ide
         "additionalProperties": false,
         "required": ["role", "actor"],
         "properties": {
-          "role": { "$ref": "#/properties/role" },
+          "role": { "$ref": "#/$defs/role" },
           "actor": { "$ref": "#/$defs/text" }
         }
       }

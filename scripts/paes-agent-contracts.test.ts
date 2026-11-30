@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import Ajv2020 from 'ajv/dist/2020.js';
 import MarkdownIt from 'markdown-it';
 import { describe, expect, it } from 'vitest';
 
@@ -46,11 +47,49 @@ describe('PAES editorial contracts', () => {
     const schema = readSchema(readContract('README.md').tokens);
     expect(schema.required).toEqual(['role', 'verdict', 'findings', 'result']);
     expect(schema.additionalProperties).toBe(false);
-    expect(schema.properties.role.enum).toEqual(roles);
+    expect(schema.$defs.role.enum).toEqual(roles);
 
     const itemSchema = JSON.parse(readFileSync(new URL('schemas/item.schema.json', agentRoot), 'utf8'));
     expect(schema.properties.verdict.enum).toEqual(itemSchema.$defs.review.properties.verdict.enum);
     verifyReferences(schema, schema);
+  });
+
+  it('accepts coordinator handoffs to other registered roles', () => {
+    const schema = readSchema(readContract('README.md').tokens);
+    const coordinator = readSchema(readContract('prompts/coordinator.md').tokens);
+    const schemaBase = 'https://paes.invalid/';
+    schema.$id = new URL('agent-envelope.schema.json', schemaBase).href;
+    schema.properties.role.const = 'coordinator';
+    schema.properties.result.anyOf = [coordinator, { type: 'null' }];
+
+    const ajv = new Ajv2020({ strictTypes: false, validateFormats: false });
+    for (const path of ['schemas/item.schema.json', 'schemas/source.schema.json']) {
+      const registered = JSON.parse(readFileSync(new URL(path, agentRoot), 'utf8'));
+      ajv.addSchema(registered, new URL(path, schemaBase).href);
+    }
+    const validate = ajv.compile(schema);
+    const response = {
+      role: 'coordinator',
+      verdict: 'pass',
+      findings: [],
+      result: {
+        batchId: 'pilot-20',
+        itemId: 'M1-NUM-000001',
+        base: null,
+        transition: null,
+        assignments: [
+          { role: 'curriculum-planner', actor: 'planner-1' },
+          { role: 'source-researcher', actor: 'researcher-1' },
+        ],
+      },
+    };
+
+    expect(validate(response), JSON.stringify(validate.errors)).toBe(true);
+    expect(validate({ ...response, role: 'source-researcher' })).toBe(false);
+    expect(validate({
+      ...response,
+      result: { ...response.result, assignments: [{ role: 'unknown-role', actor: 'unknown-1' }] },
+    })).toBe(false);
   });
 
   it.each(roles)('%s defines a focused role with a resolvable JSON result schema', role => {

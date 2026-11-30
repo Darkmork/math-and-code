@@ -33,13 +33,7 @@ Devuelve `result: null` cuando el rol carezca de insumos para entregar su result
   "additionalProperties": false,
   "required": ["role", "verdict", "findings", "result"],
   "properties": {
-    "role": {
-      "enum": [
-        "coordinator", "vault-curator", "source-researcher", "curriculum-planner",
-        "m1-author", "m2-author", "math-validator", "language-reviewer",
-        "originality-auditor", "difficulty-calibrator", "exam-assembler"
-      ]
-    },
+    "role": { "$ref": "#/$defs/role" },
     "verdict": { "enum": ["pass", "revise", "blocked"] },
     "findings": {
       "type": "array",
@@ -59,6 +53,13 @@ Devuelve `result: null` cuando el rol carezca de insumos para entregar su result
   "then": { "properties": { "result": { "type": "object" } } },
   "else": { "properties": { "findings": { "minItems": 1 } } },
   "$defs": {
+    "role": {
+      "enum": [
+        "coordinator", "vault-curator", "source-researcher", "curriculum-planner",
+        "m1-author", "m2-author", "math-validator", "language-reviewer",
+        "originality-auditor", "difficulty-calibrator", "exam-assembler"
+      ]
+    },
     "text": { "type": "string", "pattern": "\\S" },
     "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "itemRef": {
