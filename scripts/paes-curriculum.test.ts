@@ -134,17 +134,28 @@ describe('validateSource', () => {
 
   it.each([
     ['https://example.org/%zz', false],
+    ['https://%z5xample.org/terms', false],
+    ['https://%65xample.org:99999/terms', false],
     ['https://example.org:99999/terms', false],
     ['https://example.org:65536/terms', false],
     ['https://example.org/términos', false],
     ['https://example.org/#terms#license', false],
     ['https://256.256.256.256/terms', false],
     ['https://192.0.2.1/t%C3%A9rminos', true],
+    ['https://%65xample.org/terms', true],
+    ['https://%C3%A9xample.org/terms', true],
     ['https://example.org:65535/terms%20of%20use', true],
   ])('validates evidence URL %j consistently in the source schema and runtime', (licenseEvidence, valid) => {
     const pattern = new RegExp(sourceSchema.$defs.webUrl.pattern, 'u');
     expect.soft(pattern.test(licenseEvidence)).toBe(valid);
     expect(validateSource({ ...source, licenseEvidence }).valid).toBe(valid);
+  });
+
+  it('accepts a third-party source URL with an escaped hostname and a valid port', () => {
+    expect(validateSource({ ...source, url: 'https://%65xample.org:8443/math/concepts' })).toEqual({
+      valid: true,
+      errors: [],
+    });
   });
 
   it.each(['unknown', 'free to read', 'CC-BY-NC-4.0'])('blocks unverified or incompatible license %j', (license) => {
@@ -171,6 +182,7 @@ describe('validateSource', () => {
   it.each([
     { id: 'demre-m1-admision-2027', url: 'https://example.org/another-publication' },
     { id: 'other-source-id', url: 'https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf' },
+    { id: 'other-source-id', url: 'https://%64emre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf' },
     { id: 'other-source-id', url: 'http://www.DEMRE.cl/publicaciones/%70df/2027-26-03-19-temario-paes-regular-m1.pdf?ref=1#page=3' },
   ])('preserves DEMRE rights when a registered ID or official URL matches %#', (identity) => {
     const result = validateSource({ ...source, ...identity });
@@ -190,7 +202,7 @@ describe('validateSource', () => {
     expect(result.errors).toEqual(expect.arrayContaining([expect.stringMatching(/url.*registered DEMRE/)]));
   });
 
-  it.each(['https://demre.cl:8443', 'https://demre.cl:443', 'http://demre.cl:80'])(
+  it.each(['https://demre.cl:8443', 'https://demre.cl:443', 'http://demre.cl:80', 'https://%64emre.cl:443'])(
     'blocks an explicit port in the official DEMRE source URL %j', (origin) => {
       const [record] = registry.sources;
       const url = `${origin}${new URL(record.url).pathname}`;
