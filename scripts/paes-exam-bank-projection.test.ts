@@ -249,3 +249,59 @@ it('publishes the displayed image description without the title of a link nested
   expect(record.text).toContain('Observe el plano.');
   expect(record.text).not.toContain('pista interna');
 });
+
+it.each([
+  '| 1 | 2 | [etiqueta](#privado "pista privada") |',
+  '| 1 |',
+])('rejects a table before projection when its authored row cannot be represented: %s', row => {
+  const stem = 'Tabla de valores\n\n| Tiempo | Precio |\n| --- | --- |\n' + row;
+  expect(() => projected({ stem })).toThrow(/table|column|cell/i);
+});
+
+it.each([
+  ['\u200b\u2060', 'opción', /empty|nonblank/i],
+  ['costo\u200b final', 'costo final', /A.*B/i],
+  ['costo\u0007 final', 'costo final', /A.*B/i],
+  ['\\$100', '$\\text{\\$100}$', /A.*B/i],
+  ['$x+1$', '$$ {x} + 1 $$', /A.*B/i],
+  ['$\\phantom{x}$', 'opción', /empty|nonblank/i],
+])('uses student rendering to reject blank or duplicate alternatives %s and %s', (a, b, error) => {
+  const options = [{ key: 'A', text: a }, { key: 'B', text: b }, ...template.options.slice(2)];
+  expect(() => projected({ options })).toThrow(error as RegExp);
+});
+
+it('keeps mathematical structure in the comparison of rendered alternatives', () => {
+  const texts = ['$x^2$', '$x_2$', '$x2$', '$\\sqrt{x2}$'];
+  const options = texts.map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(Object.values(projected({ options }).options)).toEqual(texts);
+});
+
+it('keeps quote and list continuation prefixes inside a multiline visible link label', () => {
+  const stem = '> 4. Lea [primera línea\n>    segunda línea](#apoyo).';
+  expect(projected({ stem }).text).toContain('> 4. Lea primera línea\n>    segunda línea.');
+});
+
+it('preserves list markers when a reference definition opens the numbered item', () => {
+  const stem = '> 4. [r]: #destino "revisión interna"\n>    Lea [el resultado][r].\n> 5. Continúe.';
+  const { text } = projected({ stem });
+  expect(text).toContain('> 4.');
+  expect(text).toContain('>    Lea el resultado.\n> 5. Continúe.');
+  expect(text).not.toContain('revisión interna');
+});
+
+it('preserves the continuation line after removing a multiline link title', () => {
+  const stem = '> 4. Lea [la recta](#apoyo\n>    "pista interna") y responda.';
+  const { text } = projected({ stem });
+  expect(text).toContain('> 4. Lea la recta\n>     y responda.');
+  expect(text).not.toContain('pista interna');
+});
+
+it('retains differences between displayed rules and fraction structures', () => {
+  const texts = ['$\\rule{1em}{2em}$', '$\\rule{2em}{1em}$', '$\\frac{x}{y}$', '$\\genfrac{}{}{0pt}{}{x}{y}$'];
+  expect(Object.values(projected({ options: texts.map((text, i) => ({ key: 'ABCD'[i], text })) }).options)).toEqual(texts);
+});
+
+it('checks a display-math fraction for numeric equivalence after extracting the option labels', () => {
+  const options = [{ key: 'A', text: '[$$\\frac{1}{2}$$](#primera)' }, { key: 'B', text: '[50%](#segunda)' }, ...template.options.slice(2)];
+  expect(() => projected({ options })).toThrow(/A.*B/);
+});

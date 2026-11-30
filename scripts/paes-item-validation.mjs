@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 function arithmeticValue(text) {
   let source = text.trim();
   if (!source || source.length > 256) return;
-  if (source.startsWith('$') && source.endsWith('$')) source = source.slice(1, -1).trim();
+  const delimiter = source.startsWith('$$') ? '$$' : '$';
+  if (source.startsWith(delimiter) && source.endsWith(delimiter)) source = source.slice(delimiter.length, -delimiter.length).trim();
   // A comma directly inside parentheses may separate coordinates. Braces in
   // a TeX decimal or fraction argument give the comma a different scope.
   const groups = [];

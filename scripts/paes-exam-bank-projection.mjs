@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { extname } from 'node:path';
 import schema from '../paes-agents/schemas/item.schema.json' with { type: 'json' };
+import { optionDisplay } from './paes-exam-option-display.mjs';
 import { verifyPortableExport } from './paes-obsidian-item.mjs';
 import { runItemValidation, validateAnswerUniqueness } from './paes-item-validation.mjs';
 
@@ -49,11 +50,17 @@ function studentField(value, { parseField, inlineMediaEdits }, assets, id) {
 
   for (const token of parseField(source)) {
     if (token.type === 'reference_definition') {
-      edits.push({ start: starts[token.map[0]], end: Math.min(source.length, starts[token.map[1]]), text: '' });
+      for (const [start, end] of token.meta.sourceRanges) edits.push({ start, end, text: '' });
     }
-    if (token.type === 'tr_open') row = { line: token.map[0], nextColumn: 0 };
-    if (token.type === 'tr_close') row = undefined;
+    if (token.type === 'tr_open') {
+      row = { line: token.map[0], nextColumn: token.meta.offset - starts[token.map[0]], remaining: token.meta.columns };
+    }
+    if (token.type === 'tr_close') {
+      if (row.remaining !== 0) throw new Error('Each authored table row must have the declared number of columns.');
+      row = undefined;
+    }
     if (token.type !== 'inline') continue;
+    if (row) row.remaining--;
     const changes = inlineMediaEdits(token.content, figureLabel);
     if (!row && !changes.length) continue;
     const offsets = [];
@@ -73,7 +80,13 @@ function studentField(value, { parseField, inlineMediaEdits }, assets, id) {
       }
     }
     for (const change of changes) {
-      edits.push({ start: offsets[change.start], end: offsets[change.end], text: change.text });
+      // A logical newline can span a physical quote/list prefix. Edit each line's
+      // content separately; the removed syntax never owns the container or newline.
+      let begin = change.start;
+      for (const part of token.content.slice(begin, change.end).split('\n')) {
+        edits.push({ start: offsets[begin], end: offsets[begin + part.length], text: begin === change.start ? change.text : '' });
+        begin += part.length + 1;
+      }
     }
   }
   let text = source;
@@ -99,7 +112,16 @@ function studentContent(record, id) {
     options[option.key] = text;
     if (images.length) optionImageStoragePaths[option.key] = images[0];
   }
-  const displayed = item.options.map(({ key }) => ({ key, text: options[key] }));
+  const seen = new Map();
+  const displayed = item.options.map(({ key }) => {
+    const view = optionDisplay(options[key]);
+    const path = optionImageStoragePaths[key]?.path;
+    if (view.text === '' && !path) throw new Error(item.itemId + ': empty displayed option ' + key);
+    const signature = JSON.stringify([view, path]);
+    if (seen.has(signature)) throw new Error(item.itemId + ': displayed options ' + seen.get(signature) + ' and ' + key + ' are identical.');
+    seen.set(signature, key);
+    return { key, text: view.text || options[key] };
+  });
   const figurePaths = Object.fromEntries(Object.entries(optionImageStoragePaths).map(([key, entry]) => [key, entry.path]));
   const validation = validateAnswerUniqueness({ ...item, options: displayed }, figurePaths);
   if (!validation.valid) throw new Error(item.itemId + ': ' + validation.errors.join(' '));

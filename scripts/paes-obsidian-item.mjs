@@ -165,6 +165,28 @@ markdownParser.inline.ruler.before('link', 'obsidian_target', obsidianTarget);
 
 // Parse each definition with CommonMark's reference rule, including nested
 // and multiline definitions. A fresh table exposes even the later duplicates.
+// Capture physical table bounds while the block parser still knows the offsets of nested
+// containers. Its public row tokens otherwise drop surplus cells and pad short rows.
+literalParser.block.ruler.enableOnly('table');
+const [readTable] = literalParser.block.ruler.getRules('');
+markdownParser.block.ruler.at('table', (state, start, end, silent) => {
+  const before = state.tokens.length;
+  const matched = readTable(state, start, end, silent);
+  if (matched && !silent) {
+    for (const token of state.tokens.slice(before)) {
+      if (token.type !== 'tr_open') continue;
+      const line = token.map[0];
+      const offset = state.bMarks[line] + state.tShift[line];
+      const content = state.src.slice(offset, state.eMarks[line]).trim();
+      const cells = content.split(/(?<!\\)\|/u);
+      if (cells[0] === '') cells.shift();
+      if (cells.at(-1) === '') cells.pop();
+      token.meta = { offset, columns: cells.length };
+    }
+  }
+  return matched;
+}, { alt: ['paragraph', 'reference'] });
+
 literalParser.block.ruler.enableOnly('reference');
 const [readReference] = literalParser.block.ruler.getRules('');
 function normalizedDestination(href) {
@@ -181,7 +203,12 @@ markdownParser.block.ruler.at('reference', (state, start, end, silent) => {
   const matched = readReference(state, start, end, false);
   state.env.references = references;
   if (matched) {
-    const label = state.tokens.at(-1).meta.label;
+    const token = state.tokens.at(-1);
+    token.meta.sourceRanges = [];
+    for (let line = start; line < token.map[1]; line++) {
+      token.meta.sourceRanges.push([state.bMarks[line] + state.tShift[line], state.eMarks[line]]);
+    }
+    const label = token.meta.label;
     const previous = references[label];
     if (previous && normalizedDestination(previous.href) !== normalizedDestination(definition[label].href)) {
       throw new Error('Conflicting destinations for reference: ' + label);
@@ -451,14 +478,8 @@ function locateNote(input) {
   return { root, filename };
 }
 
-function renderInlineLabel(label, environment, replace) {
-  const changes = inlineMediaEdits(label, environment, replace);
-  for (const edit of changes.reverse()) label = label.slice(0, edit.start) + edit.text + label.slice(edit.end);
-  return label;
-}
-
-// Token boundaries distinguish real figures from the same spelling inside code, math or escapes.
-// Preserve the exact intervening source (including currency escapes) for the exam renderer.
+// Token boundaries distinguish real figures from code, math and escaped syntax. Keep authored
+// link labels in place so Markdown container prefixes survive even when a label spans lines.
 function inlineMediaEdits(source, environment, replace) {
   const state = new markdownParser.inline.State(source, markdownParser, environment, []);
   const edits = [];
@@ -470,24 +491,37 @@ function inlineMediaEdits(source, environment, replace) {
     const tokens = [];
     markdownParser.inline.parse(literal, markdownParser, environment, tokens);
     const first = tokens[0];
-    let label;
-    let target;
-    if (first?.type === 'image') {
-      // Links inside an image description contribute label text only.
-      label = renderInlineLabel(first.content, environment, (_target, text) => text || '');
-      target = first.attrGet('src');
-    } else if (first?.type === 'obsidian_target') {
-      target = first.content;
+    if (first?.type === 'obsidian_target') {
+      const target = first.content;
       const alias = literal.slice(literal.indexOf('[[') + 2, -2).split('|')[1];
       const dimensions = literal.startsWith('![[') && !target.startsWith('#') && /^\d+(?:x\d+)?$/u.test(alias);
-      label = dimensions ? undefined : alias ?? (target.startsWith('#') ? target.slice(1) : undefined);
-    } else if (first?.type === 'link_open') {
-      const cursor = new markdownParser.inline.State(literal, markdownParser, environment, []);
-      const end = markdownParser.helpers.parseLinkLabel(cursor, 0);
-      label = end >= 0 ? renderInlineLabel(literal.slice(1, end), environment, replace) : '';
-      target = first.attrGet('href');
-    } else continue;
-    edits.push({ start, end: state.pos, text: replace(target, label) });
+      const label = dimensions ? undefined : alias ?? (target.startsWith('#') ? target.slice(1) : undefined);
+      edits.push({ start, end: state.pos, text: replace(target, label) });
+      continue;
+    }
+    if (first?.type !== 'image' && first?.type !== 'link_open') continue;
+    const image = first.type === 'image';
+    const target = first.attrGet(image ? 'src' : 'href');
+    const opening = image ? 1 : 0;
+    const cursor = new markdownParser.inline.State(literal, markdownParser, environment, []);
+    const closing = markdownParser.helpers.parseLinkLabel(cursor, opening);
+    if (closing < 0) {
+      edits.push({ start, end: state.pos, text: replace(target, '') });
+      continue;
+    }
+    const label = literal.slice(opening + 1, closing);
+    const nested = inlineMediaEdits(label, environment, image ? (_target, text) => text || '' : replace);
+    let displayed = label;
+    for (const edit of nested.toReversed()) displayed = displayed.slice(0, edit.start) + edit.text + displayed.slice(edit.end);
+    const replacement = replace(target, displayed);
+    if (replacement !== displayed) {
+      edits.push({ start, end: state.pos, text: replacement });
+      continue;
+    }
+    const labelStart = start + opening + 1;
+    edits.push({ start, end: labelStart, text: '' });
+    for (const edit of nested) edits.push({ start: labelStart + edit.start, end: labelStart + edit.end, text: edit.text });
+    edits.push({ start: start + closing, end: state.pos, text: '' });
   }
   return edits;
 }
