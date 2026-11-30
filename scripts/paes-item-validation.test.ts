@@ -29,6 +29,7 @@ it('blocks two equal distractors even when neither is keyed correct', () => {
 it.each([
   ['1/2', '50%'], ['$\\frac{1}{2}$', '$0{,}5$'], ['0,1 + 0,2', '0.3'],
   ['(8 − 2) ÷ 12', '0,5'], ['2+3×4', '14'], ['1/3', '2/6'],
+  ['$(1{,}2+3)$', '4.2'], ['$(\\frac{1,2}{0,4}+1)$', '4'],
 ])('rejects two representations of the same value: %s and %s', (first, second) => {
   const result = validateAnswerUniqueness({ ...sample, options: options(first, '9', second, '8') });
   expect(result.valid).toBe(false);

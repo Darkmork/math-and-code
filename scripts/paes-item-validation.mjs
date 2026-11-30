@@ -6,13 +6,13 @@ function arithmeticValue(text) {
   let source = text.trim();
   if (!source || source.length > 256) return;
   if (source.startsWith('$') && source.endsWith('$')) source = source.slice(1, -1).trim();
-  // A comma inside authored parentheses can separate interval endpoints or coordinates.
-  // Inspect the original groups before introducing parentheses for LaTeX fractions.
-  let depth = 0;
+  // A comma directly inside parentheses may separate coordinates. Braces in
+  // a TeX decimal or fraction argument give the comma a different scope.
+  const groups = [];
   for (const char of source) {
-    if (char === '(') depth++;
-    if (char === ')') depth--;
-    if (char === ',' && depth > 0) return;
+    if (char === '(' || char === '{') groups.push(char);
+    if (char === ')' || char === '}') groups.pop();
+    if (char === ',' && groups.at(-1) === '(') return;
   }
   source = source.replaceAll('{,}', ',').replaceAll('−', '-').replace(/\\times|\\cdot|×/gu, '*')
     .replace(/\\div|÷/gu, '/').replaceAll('\\%', '%')
