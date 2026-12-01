@@ -1,0 +1,1408 @@
+{
+  "version": 1,
+  "prueba": "M1",
+  "curriculumVersion": "admision-2027",
+  "specs": [
+    {
+      "id": "m1-visual-01",
+      "slotId": "M1-02",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "representar",
+      "dificultad": 2,
+      "visualType": "numberLine",
+      "parameters": {
+        "a": {
+          "meaning": "Magnitud de la coordenada de A.",
+          "domain": [
+            4,
+            5
+          ]
+        },
+        "b": {
+          "meaning": "Coordenada de B.",
+          "domain": [
+            6,
+            7
+          ]
+        }
+      },
+      "constraints": [
+        "Marcar A en −a y B en b con paso unitario. El recorrido empieza en B y termina en A."
+      ],
+      "task": "Expresar como número con signo el desplazamiento desde B hasta A.",
+      "solver": "Restar la coordenada de partida a la de llegada. El desplazamiento es (−a) − b.",
+      "distractors": [
+        "a + b mide la distancia recorrida.",
+        "b − a suma las dos coordenadas con sus signos.",
+        "−a solo indica la posición de llegada."
+      ],
+      "svgChecks": [
+        "A debe caer a la izquierda del cero y B a la derecha. Las dos marcas tienen la misma graduación.",
+        "La recta debe mostrar ambas letras y el cero sin ocultar las marcas."
+      ],
+      "example": {
+        "values": {
+          "a": 4,
+          "b": 7
+        },
+        "assetData": {
+          "domain": [
+            -5,
+            8
+          ],
+          "step": 1,
+          "points": [
+            {
+              "value": -4,
+              "label": "A"
+            },
+            {
+              "value": 7,
+              "label": "B"
+            }
+          ],
+          "title": "Dos posiciones en una recta",
+          "desc": "La graduación es de una unidad. A está en −4 y B en 7."
+        },
+        "stem": "Un cursor parte en B y termina en A. Si avanzar hacia la derecha cuenta como positivo, ¿cuál fue su desplazamiento?",
+        "answer": "-11",
+        "distractorValues": [
+          "11",
+          "3",
+          "-4"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-02",
+      "slotId": "M1-06",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "argumentar",
+      "dificultad": 3,
+      "visualType": "numberLine",
+      "parameters": {
+        "a": {
+          "meaning": "Magnitud de la coordenada de A.",
+          "domain": [
+            4,
+            5
+          ]
+        },
+        "b": {
+          "meaning": "Coordenada de B.",
+          "domain": [
+            6,
+            7
+          ]
+        }
+      },
+      "constraints": [
+        "Usar A = −a y B = b, con 0 < a < b < 2a. Comparar distancias al mismo origen."
+      ],
+      "task": "Refutar la afirmación de que el desplazamiento de A a B mide el aumento de su distancia al origen.",
+      "solver": "La distancia inicial es a y la final es b. El aumento vale b − a. La marca A negativa hace que el desplazamiento b + a sea mayor.",
+      "distractors": [
+        "b + a aplica la regla que se debe evaluar.",
+        "a − b invierte el orden de las distancias.",
+        "b usa solo la distancia final."
+      ],
+      "svgChecks": [
+        "El cero y las letras deben quedar visibles en una escala orientada de izquierda a derecha.",
+        "Las marcas deben ocupar lados opuestos y la distancia de B al origen debe ser mayor."
+      ],
+      "example": {
+        "values": {
+          "a": 5,
+          "b": 6
+        },
+        "assetData": {
+          "domain": [
+            -6,
+            7
+          ],
+          "step": 1,
+          "points": [
+            {
+              "value": -5,
+              "label": "A"
+            },
+            {
+              "value": 6,
+              "label": "B"
+            }
+          ],
+          "title": "Marcas a ambos lados del origen",
+          "desc": "A está cinco unidades a la izquierda del origen y B está seis a la derecha."
+        },
+        "stem": "Inés dice que al pasar de A a B la distancia al cero aumenta tantas unidades como el desplazamiento. ¿Qué aumento real de la distancia al cero permite refutar su afirmación?",
+        "answer": "1",
+        "distractorValues": [
+          "11",
+          "-1",
+          "6"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-03",
+      "slotId": "M1-35",
+      "eje": "algebra_y_funciones",
+      "contenido": "Función lineal y afín",
+      "habilidad": "representar",
+      "dificultad": 2,
+      "visualType": "functionPlot",
+      "parameters": {
+        "m": {
+          "meaning": "Aumento por minuto.",
+          "domain": [
+            2,
+            3
+          ]
+        },
+        "c": {
+          "meaning": "Lectura al comenzar.",
+          "domain": [
+            4,
+            5
+          ]
+        }
+      },
+      "constraints": [
+        "Mostrar la recta y = mx + c desde x = 0 hasta x = 3. Marcar (0,c) y (2,2m+c)."
+      ],
+      "task": "Identificar en la recta la cantidad que había al iniciar la observación.",
+      "solver": "En el instante x = 0, y = m·0 + c = c.",
+      "distractors": [
+        "m confunde la tasa con el valor inicial.",
+        "c + m corresponde al minuto uno.",
+        "c + 2m corresponde a la segunda marca."
+      ],
+      "svgChecks": [
+        "El cruce con el eje vertical y ambas marcas deben quedar en el dominio visible.",
+        "Las escalas deben permitir distinguir la ordenada inicial de la correspondiente al minuto dos."
+      ],
+      "example": {
+        "values": {
+          "m": 2,
+          "c": 5
+        },
+        "assetData": {
+          "xDomain": [
+            0,
+            3
+          ],
+          "yDomain": [
+            0,
+            12
+          ],
+          "xStep": 1,
+          "yStep": 1,
+          "points": [
+            [
+              0,
+              5
+            ],
+            [
+              2,
+              9
+            ]
+          ],
+          "coefficients": [
+            0,
+            2,
+            5
+          ],
+          "title": "Lectura de un contador en el tiempo",
+          "desc": "El eje horizontal indica minutos y el vertical, vueltas. La recta pasa por (0, 5) y (2, 9)."
+        },
+        "stem": "La gráfica muestra las vueltas acumuladas que indica un contador durante tres minutos. ¿Cuántas vueltas indicaba al comenzar el registro?",
+        "answer": "5",
+        "distractorValues": [
+          "2",
+          "7",
+          "9"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-04",
+      "slotId": "M1-37",
+      "eje": "algebra_y_funciones",
+      "contenido": "Función lineal y afín",
+      "habilidad": "resolver_problemas",
+      "dificultad": 4,
+      "visualType": "functionPlot",
+      "parameters": {
+        "m": {
+          "meaning": "Aumento en litros por minuto.",
+          "domain": [
+            2,
+            3
+          ]
+        },
+        "c": {
+          "meaning": "Volumen inicial en litros.",
+          "domain": [
+            4,
+            5
+          ]
+        },
+        "t": {
+          "meaning": "Minuto que se proyectará.",
+          "domain": [
+            6,
+            7
+          ]
+        }
+      },
+      "constraints": [
+        "Representar y = mx + c solo entre los minutos 0 y 4. Marcar (1,c+m) y (3,c+3m). La tasa se mantiene hasta t."
+      ],
+      "task": "Proyectar un volumen fuera del intervalo visible usando dos lecturas y una tasa constante.",
+      "solver": "La tasa es ((c + 3m) − (c + m))/(3 − 1) = m. Desde el minuto 1 se agregan (t − 1)m litros. El volumen es c + mt.",
+      "distractors": [
+        "mt supone que el volumen parte de cero.",
+        "c + m(t − 1) descuenta un minuto al usar el volumen inicial.",
+        "c + 3m conserva la última lectura marcada."
+      ],
+      "svgChecks": [
+        "Las dos marcas deben coincidir con la recta y poder leerse en unidades de tiempo y volumen.",
+        "El extremo derecho del gráfico debe ser menor que t."
+      ],
+      "example": {
+        "values": {
+          "m": 3,
+          "c": 4,
+          "t": 7
+        },
+        "assetData": {
+          "xDomain": [
+            0,
+            4
+          ],
+          "yDomain": [
+            0,
+            16
+          ],
+          "xStep": 1,
+          "yStep": 1,
+          "points": [
+            [
+              1,
+              7
+            ],
+            [
+              3,
+              13
+            ]
+          ],
+          "coefficients": [
+            0,
+            3,
+            4
+          ],
+          "title": "Volumen durante el llenado",
+          "desc": "El eje horizontal indica minutos y el vertical, litros. En la recta se marcan (1, 7) y (3, 13)."
+        },
+        "stem": "La recta muestra el volumen de agua durante los primeros cuatro minutos de llenado. Si el caudal se mantiene, ¿cuántos litros habrá en el minuto 7?",
+        "answer": "25",
+        "distractorValues": [
+          "21",
+          "22",
+          "13"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-05",
+      "slotId": "M1-39",
+      "eje": "algebra_y_funciones",
+      "contenido": "Función cuadrática",
+      "habilidad": "representar",
+      "dificultad": 3,
+      "visualType": "functionPlot",
+      "parameters": {
+        "h": {
+          "meaning": "Instante del mínimo.",
+          "domain": [
+            1,
+            3
+          ]
+        },
+        "k": {
+          "meaning": "Lectura mínima.",
+          "domain": [
+            4,
+            5
+          ]
+        }
+      },
+      "constraints": [
+        "Graficar y = (x − h)² + k en [0,2h] y marcar su vértice. Incluye ambos extremos temporales y el mínimo."
+      ],
+      "task": "Leer el instante en que una magnitud representada por una parábola alcanza su mínimo.",
+      "solver": "El cuadrado (x − h)² tiene mínimo cero en x = h. La abscisa del vértice es h.",
+      "distractors": [
+        "k es la ordenada del vértice.",
+        "h² + k es la lectura inicial.",
+        "2h es el tiempo que abarca el gráfico."
+      ],
+      "svgChecks": [
+        "Las dos ramas deben ser visibles con el vértice en (h,k).",
+        "La graduación temporal debe identificar el instante del vértice."
+      ],
+      "example": {
+        "values": {
+          "h": 3,
+          "k": 4
+        },
+        "assetData": {
+          "xDomain": [
+            0,
+            6
+          ],
+          "yDomain": [
+            0,
+            14
+          ],
+          "xStep": 1,
+          "yStep": 1,
+          "points": [
+            [
+              3,
+              4
+            ]
+          ],
+          "coefficients": [
+            1,
+            -6,
+            13
+          ],
+          "title": "Temperatura durante una prueba",
+          "desc": "Los ejes indican horas y grados Celsius. La parábola abre hacia arriba, pasa por (0, 13) y (6, 13) y tiene su vértice en (3, 4)."
+        },
+        "stem": "Durante una prueba se registró la temperatura de una muestra. ¿Cuántas horas habían transcurrido cuando alcanzó su temperatura mínima?",
+        "answer": "3",
+        "distractorValues": [
+          "4",
+          "13",
+          "6"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-06",
+      "slotId": "M1-42",
+      "eje": "geometria",
+      "contenido": "Figuras geométricas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "visualType": "triangle",
+      "parameters": {
+        "s": {
+          "meaning": "Escala de una terna de lados 3, 4 y 5.",
+          "domain": [
+            2,
+            3,
+            4
+          ]
+        }
+      },
+      "constraints": [
+        "Situar A(0,0), B(3s,0) y C(0,4s). Rotular todas las longitudes."
+      ],
+      "task": "Comparar el recorrido desde B hasta C vía A con el recorrido por el lado BC.",
+      "solver": "La ruta por A mide 3s + 4s y la directa mide 5s. La diferencia es 2s.",
+      "distractors": [
+        "5s devuelve la ruta directa.",
+        "7s devuelve la ruta por A.",
+        "s es la diferencia entre los catetos."
+      ],
+      "svgChecks": [
+        "Los lados AB, AC y BC deben medir 3s, 4s y 5s en la misma unidad.",
+        "Los tres vértices y las tres longitudes deben ser distinguibles."
+      ],
+      "example": {
+        "values": {
+          "s": 3
+        },
+        "assetData": {
+          "vertices": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              12
+            ]
+          ],
+          "labels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "unit": "cm",
+          "showMeasures": true,
+          "title": "Dos recorridos entre B y C",
+          "desc": "Triángulo de lados AB de 9 cm, AC de 12 cm y BC de 15 cm."
+        },
+        "stem": "Una hormiga recorre el borde desde B hasta C pasando por A. ¿Cuántos centímetros habría ahorrado recorriendo el lado BC?",
+        "answer": "6",
+        "distractorValues": [
+          "15",
+          "21",
+          "3"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-07",
+      "slotId": "M1-43",
+      "eje": "geometria",
+      "contenido": "Figuras geométricas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "visualType": "polygon",
+      "parameters": {
+        "w": {
+          "meaning": "Ancho del rectángulo envolvente.",
+          "domain": [
+            10,
+            12
+          ]
+        },
+        "h": {
+          "meaning": "Alto del rectángulo envolvente.",
+          "domain": [
+            8,
+            9
+          ]
+        },
+        "u": {
+          "meaning": "Alto del recorte.",
+          "domain": [
+            3
+          ]
+        },
+        "v": {
+          "meaning": "Ancho del recorte.",
+          "domain": [
+            2
+          ]
+        }
+      },
+      "constraints": [
+        "Retirar de la esquina superior derecha un rectángulo v por u. Usar vértices (0,0),(w,0),(w,h−u),(w−v,h−u),(w−v,h),(0,h)."
+      ],
+      "task": "Determinar qué fracción del rectángulo que rodea una pieza en L está cubierta por la pieza.",
+      "solver": "El área envolvente es wh y el recorte mide uv. La fracción ocupada es (wh − uv)/(wh). Reducir la fracción.",
+      "distractors": [
+        "uv/(wh) representa el recorte.",
+        "(w − v)/w usa solo la razón horizontal.",
+        "(h − u)/h usa solo la razón vertical."
+      ],
+      "svgChecks": [
+        "El contorno debe tener seis lados ortogonales y el entrante en la esquina superior derecha.",
+        "Deben leerse el ancho y el alto totales y ambos lados del recorte."
+      ],
+      "example": {
+        "values": {
+          "w": 10,
+          "h": 8,
+          "u": 3,
+          "v": 2
+        },
+        "assetData": {
+          "vertices": [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              5
+            ],
+            [
+              8,
+              5
+            ],
+            [
+              8,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "labels": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "F"
+          ],
+          "unit": "cm",
+          "showMeasures": true,
+          "title": "Pieza ortogonal con un recorte",
+          "desc": "La pieza tiene 10 cm de ancho y 8 cm de alto. Falta un rectángulo de 2 cm de ancho y 3 cm de alto en la esquina superior derecha."
+        },
+        "stem": "Se obtuvo esta pieza al recortar una esquina de una lámina rectangular. ¿Qué fracción de la lámina original quedó en la pieza?",
+        "answer": "37/40",
+        "distractorValues": [
+          "3/40",
+          "4/5",
+          "5/8"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-08",
+      "slotId": "M1-44",
+      "eje": "geometria",
+      "contenido": "Figuras geométricas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "visualType": "circle",
+      "parameters": {
+        "r": {
+          "meaning": "Radio original en centímetros.",
+          "domain": [
+            3,
+            4,
+            5
+          ]
+        },
+        "d": {
+          "meaning": "Aumento del radio en centímetros.",
+          "domain": [
+            1,
+            3
+          ]
+        }
+      },
+      "constraints": [
+        "El radio se mide desde el centro al borde y el aumento se expresa en la misma unidad. Todas las alternativas son coeficientes de π cm²."
+      ],
+      "task": "Calcular el aumento de área de un disco cuando su radio crece una longitud fija.",
+      "solver": "El área nueva menos la original es π((r + d)² − r²). El coeficiente solicitado vale 2rd + d².",
+      "distractors": [
+        "d² toma como radio solo la extensión.",
+        "2d usa la diferencia de perímetros como si fuera de áreas.",
+        "(r + d)² devuelve el área nueva completa dividida por π."
+      ],
+      "svgChecks": [
+        "La línea rotulada r debe partir del centro y llegar al borde.",
+        "El valor del radio original debe poder leerse sin medir el dibujo."
+      ],
+      "example": {
+        "values": {
+          "r": 4,
+          "d": 3
+        },
+        "assetData": {
+          "radius": 4,
+          "unit": "cm",
+          "title": "Disco antes de la ampliación",
+          "desc": "El segmento desde el centro hasta el borde mide 4 cm."
+        },
+        "stem": "El radio del disco de la figura se aumentará en 3 cm. Si el área adicional se escribe como un número multiplicado por π cm², ¿cuál es ese número?",
+        "answer": "33",
+        "distractorValues": [
+          "9",
+          "6",
+          "49"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-09",
+      "slotId": "M1-46",
+      "eje": "geometria",
+      "contenido": "Cuerpos geométricos",
+      "habilidad": "resolver_problemas",
+      "dificultad": 4,
+      "visualType": "rectangularPrism",
+      "parameters": {
+        "l": {
+          "meaning": "Largo de la base.",
+          "domain": [
+            6,
+            8
+          ]
+        },
+        "w": {
+          "meaning": "Ancho de la base.",
+          "domain": [
+            3,
+            4
+          ]
+        },
+        "h": {
+          "meaning": "Altura perpendicular a la base.",
+          "domain": [
+            5,
+            7
+          ]
+        }
+      },
+      "constraints": [
+        "Usar la cara l por w como base horizontal. Todas las medidas son centímetros interiores. Cubrir las cuatro paredes verticales."
+      ],
+      "task": "Calcular la superficie de material necesaria para revestir las cuatro paredes laterales.",
+      "solver": "Hay dos caras lh y dos wh. El área lateral es 2h(l + w).",
+      "distractors": [
+        "2h(l + w) + 2lw incluye las dos bases.",
+        "h(l + w) cuenta una sola cara de cada tamaño.",
+        "2h(l + w) + lw suma el piso."
+      ],
+      "svgChecks": [
+        "Largo, ancho y altura deben rotular aristas correspondientes a tres direcciones distintas.",
+        "La altura debe acompañar una arista vertical para identificar las cuatro paredes."
+      ],
+      "example": {
+        "values": {
+          "l": 8,
+          "w": 3,
+          "h": 5
+        },
+        "assetData": {
+          "length": 8,
+          "width": 3,
+          "height": 5,
+          "unit": "cm",
+          "title": "Dimensiones interiores de una caja",
+          "desc": "Base horizontal de 8 cm por 3 cm y altura de 5 cm."
+        },
+        "stem": "Se revestirán las cuatro paredes verticales del interior de la caja dibujada. ¿Cuántos centímetros cuadrados de material se necesitan?",
+        "answer": "110",
+        "distractorValues": [
+          "158",
+          "55",
+          "134"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-10",
+      "slotId": "M1-48",
+      "eje": "geometria",
+      "contenido": "Transformaciones isométricas",
+      "habilidad": "representar",
+      "dificultad": 1,
+      "visualType": "scatterPlot",
+      "parameters": {
+        "a": {
+          "meaning": "Magnitud de la abscisa de la marca superior.",
+          "domain": [
+            3,
+            4
+          ]
+        },
+        "b": {
+          "meaning": "Ordenada de la marca superior.",
+          "domain": [
+            1,
+            2
+          ]
+        }
+      },
+      "constraints": [
+        "Representar únicamente (−a,b) y (2,−2), con ambos ejes visibles y sin líneas entre marcas. a > b > 0."
+      ],
+      "task": "Identificar la abscisa de la imagen de la marca superior al reflejarla respecto del eje vertical.",
+      "solver": "La reflexión en el eje vertical transforma (−a,b) en (a,b). La abscisa pedida es a.",
+      "distractors": [
+        "−a conserva la abscisa original.",
+        "b entrega la ordenada.",
+        "−b intercambia las coordenadas y cambia el signo de b."
+      ],
+      "svgChecks": [
+        "La marca de mayor ordenada debe estar a la izquierda del eje vertical.",
+        "Los dos ejes deben estar graduados y conservar su orientación cartesiana."
+      ],
+      "example": {
+        "values": {
+          "a": 3,
+          "b": 2
+        },
+        "assetData": {
+          "xDomain": [
+            -4,
+            4
+          ],
+          "yDomain": [
+            -4,
+            4
+          ],
+          "xStep": 1,
+          "yStep": 1,
+          "points": [
+            [
+              -3,
+              2
+            ],
+            [
+              2,
+              -2
+            ]
+          ],
+          "title": "Dos marcas en el plano",
+          "desc": "Las marcas están en (−3, 2) y (2, −2)."
+        },
+        "stem": "La marca superior se refleja respecto del eje vertical. ¿Cuál es la abscisa de su imagen?",
+        "answer": "3",
+        "distractorValues": [
+          "-3",
+          "2",
+          "-2"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-11",
+      "slotId": "M1-49",
+      "eje": "geometria",
+      "contenido": "Transformaciones isométricas",
+      "habilidad": "representar",
+      "dificultad": 2,
+      "visualType": "scatterPlot",
+      "parameters": {
+        "dx": {
+          "meaning": "Avance horizontal de una aplicación.",
+          "domain": [
+            2,
+            3
+          ]
+        },
+        "dy": {
+          "meaning": "Avance vertical de una aplicación.",
+          "domain": [
+            4,
+            5
+          ]
+        },
+        "k": {
+          "meaning": "Abscisa del nuevo punto de partida.",
+          "domain": [
+            1,
+            2
+          ]
+        }
+      },
+      "constraints": [
+        "Marcar (−1,−2) y (−1+dx,−2+dy). Usar la marca inferior como inicio del desplazamiento."
+      ],
+      "task": "Obtener la abscisa final al repetir dos veces una traslación definida por dos marcas.",
+      "solver": "El vector de la marca inferior a la superior es (dx,dy). Desde una abscisa k, dos aplicaciones terminan en k + 2dx.",
+      "distractors": [
+        "k + dx aplica una sola traslación.",
+        "k + 2dy usa la componente vertical.",
+        "k − 2dx invierte el sentido."
+      ],
+      "svgChecks": [
+        "Cada marca debe tener coordenadas enteras legibles y deben verse ambos ejes.",
+        "La diferencia horizontal debe medir dx y la vertical dy."
+      ],
+      "example": {
+        "values": {
+          "dx": 3,
+          "dy": 4,
+          "k": 2
+        },
+        "assetData": {
+          "xDomain": [
+            -4,
+            4
+          ],
+          "yDomain": [
+            -4,
+            4
+          ],
+          "xStep": 1,
+          "yStep": 1,
+          "points": [
+            [
+              -1,
+              -2
+            ],
+            [
+              2,
+              2
+            ]
+          ],
+          "title": "Marcas de origen y destino",
+          "desc": "La marca inferior está en (−1, −2) y la superior, en (2, 2)."
+        },
+        "stem": "El movimiento que lleva la marca inferior a la superior se repite dos veces desde otro punto de abscisa 2. ¿Qué abscisa alcanza ese punto?",
+        "answer": "8",
+        "distractorValues": [
+          "5",
+          "10",
+          "-4"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-12",
+      "slotId": "M1-50",
+      "eje": "geometria",
+      "contenido": "Cuerpos geométricos",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "visualType": "rectangularPrism",
+      "parameters": {
+        "l": {
+          "meaning": "Largo interior de la base.",
+          "domain": [
+            5,
+            7
+          ]
+        },
+        "w": {
+          "meaning": "Ancho interior de la base.",
+          "domain": [
+            4,
+            8
+          ]
+        },
+        "h": {
+          "meaning": "Altura interior.",
+          "domain": [
+            3,
+            6
+          ]
+        }
+      },
+      "constraints": [
+        "El recipiente tiene paredes verticales, base horizontal y sección constante. El nivel pasa de un cuarto de la altura a tres cuartos."
+      ],
+      "task": "Determinar el volumen adicional entre dos niveles de llenado de un prisma rectangular.",
+      "solver": "El volumen completo es V = lwh. El aumento vale (3/4 − 1/4)V = V/2.",
+      "distractors": [
+        "3V/4 devuelve el volumen final.",
+        "V/4 devuelve el volumen inicial.",
+        "V devuelve la capacidad completa."
+      ],
+      "svgChecks": [
+        "Las tres aristas rotuladas deben especificar dimensiones interiores en centímetros.",
+        "La base dibujada debe ser horizontal y la altura debe corresponder a la dimensión vertical."
+      ],
+      "example": {
+        "values": {
+          "l": 7,
+          "w": 4,
+          "h": 3
+        },
+        "assetData": {
+          "length": 7,
+          "width": 4,
+          "height": 3,
+          "unit": "cm",
+          "title": "Recipiente de base rectangular",
+          "desc": "Las medidas interiores son 7 cm de largo, 4 cm de ancho y 3 cm de alto."
+        },
+        "stem": "Este recipiente contiene agua hasta un cuarto de su altura. ¿Cuántos centímetros cúbicos deben agregarse para alcanzar tres cuartos de la altura?",
+        "answer": "42",
+        "distractorValues": [
+          "63",
+          "21",
+          "84"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-13",
+      "slotId": "M1-51",
+      "eje": "geometria",
+      "contenido": "Figuras geométricas",
+      "habilidad": "argumentar",
+      "dificultad": 4,
+      "visualType": "polygon",
+      "parameters": {
+        "s": {
+          "meaning": "Escala del perfil de corte.",
+          "domain": [
+            2,
+            3,
+            4
+          ]
+        },
+        "b": {
+          "meaning": "Longitud de la base corta en múltiplos de s.",
+          "domain": [
+            5,
+            6
+          ]
+        }
+      },
+      "constraints": [
+        "Construir A(0,0), B((b+4)s,0), C(bs,3s), D(0,3s). Dos copias exactas se unen por BC sin superposición."
+      ],
+      "task": "Refutar la suma de perímetros como medida de borde exterior de dos trapecios unidos.",
+      "solver": "Al sumar los perímetros, el lado BC de longitud 5s se cuenta en ambas copias. Al unirlas, ninguno de esos dos bordes queda en el exterior. El exceso vale 10s.",
+      "distractors": [
+        "5s descuenta una sola copia del lado compartido.",
+        "6s descuenta dos alturas.",
+        "8s descuenta dos diferencias entre las bases."
+      ],
+      "svgChecks": [
+        "BC debe ser el único lado oblicuo y rotularse con la longitud 5s.",
+        "Las bases paralelas deben medir (b+4)s y bs, con separación 3s."
+      ],
+      "example": {
+        "values": {
+          "s": 2,
+          "b": 6
+        },
+        "assetData": {
+          "vertices": [
+            [
+              0,
+              0
+            ],
+            [
+              20,
+              0
+            ],
+            [
+              12,
+              6
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "labels": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "unit": "cm",
+          "showMeasures": true,
+          "title": "Perfil de una pieza trapezoidal",
+          "desc": "Trapecio ABCD. Los lados AB, BC, CD y DA miden 20, 10, 12 y 6 cm, respectivamente."
+        },
+        "stem": "Dos copias de esta pieza se unen por los lados BC y quedan a lados opuestos de la unión. Un técnico suma ambos perímetros para calcular el borde exterior. ¿Cuántos centímetros cuenta de más?",
+        "answer": "20",
+        "distractorValues": [
+          "10",
+          "12",
+          "16"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-14",
+      "slotId": "M1-52",
+      "eje": "geometria",
+      "contenido": "Semejanza y proporcionalidad de figuras",
+      "habilidad": "resolver_problemas",
+      "dificultad": 4,
+      "visualType": "triangle",
+      "parameters": {
+        "s": {
+          "meaning": "Unidad de escala del triángulo inicial.",
+          "domain": [
+            1,
+            2
+          ]
+        },
+        "t": {
+          "meaning": "Unidad de escala del triángulo ampliado.",
+          "domain": [
+            3,
+            4
+          ]
+        }
+      },
+      "constraints": [
+        "Dibujar A(0,0), B(3s,0) y C(0,4s). Comunicar el perímetro de la copia semejante, 12t cm. Conservar la correspondencia de vértices."
+      ],
+      "task": "Obtener el lado homólogo a AC en una ampliación a partir de la razón de perímetros.",
+      "solver": "El perímetro original es 12s. La razón de semejanza es (12t)/(12s) = t/s. El lado homólogo a AC mide (4s)(t/s) = 4t.",
+      "distractors": [
+        "3t amplía AB.",
+        "5t amplía BC.",
+        "4s conserva el lado AC original."
+      ],
+      "svgChecks": [
+        "La figura debe identificar las tres medidas y distinguir AC de AB y BC.",
+        "La forma debe conservar la proporción 3:4:5 en los tres lados."
+      ],
+      "example": {
+        "values": {
+          "s": 2,
+          "t": 3
+        },
+        "assetData": {
+          "vertices": [
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "labels": [
+            "A",
+            "B",
+            "C"
+          ],
+          "unit": "cm",
+          "showMeasures": true,
+          "title": "Plantilla triangular identificada por vértices",
+          "desc": "AB mide 6 cm, AC mide 8 cm y BC mide 10 cm."
+        },
+        "stem": "Una copia ampliada y semejante de esta plantilla tendrá 36 cm de perímetro. ¿Cuántos centímetros medirá en la copia el lado que corresponde a AC?",
+        "answer": "12",
+        "distractorValues": [
+          "9",
+          "15",
+          "8"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-15",
+      "slotId": "M1-53",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Representación de datos a través de tablas y gráficos",
+      "habilidad": "representar",
+      "dificultad": 1,
+      "visualType": "barChart",
+      "parameters": {
+        "a": {
+          "meaning": "Recuento de hojas.",
+          "domain": [
+            3,
+            4
+          ]
+        },
+        "b": {
+          "meaning": "Recuento de ondas.",
+          "domain": [
+            9,
+            10
+          ]
+        },
+        "c": {
+          "meaning": "Recuento de lunas.",
+          "domain": [
+            6,
+            7
+          ]
+        },
+        "d": {
+          "meaning": "Recuento de nubes.",
+          "domain": [
+            1,
+            2
+          ]
+        }
+      },
+      "constraints": [
+        "Dibujar una barra por sello en el orden Hoja, Onda, Luna, Nube. Usar una escala con origen en cero."
+      ],
+      "task": "Leer el recuento de la categoría de mayor frecuencia.",
+      "solver": "Comparar las alturas para identificar la barra más alta. Como b > c > a > d, su recuento es b.",
+      "distractors": [
+        "a es la lectura de la primera barra.",
+        "c corresponde a la segunda barra en orden de altura.",
+        "d corresponde a la barra menor."
+      ],
+      "svgChecks": [
+        "Cada sello debe quedar debajo de su barra y cada altura debe coincidir con el recuento.",
+        "La escala debe permitir leer el valor de la barra más alta."
+      ],
+      "example": {
+        "values": {
+          "a": 4,
+          "b": 9,
+          "c": 7,
+          "d": 2
+        },
+        "assetData": {
+          "bars": [
+            {
+              "label": "Hoja",
+              "value": 4
+            },
+            {
+              "label": "Onda",
+              "value": 9
+            },
+            {
+              "label": "Luna",
+              "value": 7
+            },
+            {
+              "label": "Nube",
+              "value": 2
+            }
+          ],
+          "title": "Sellos elegidos por un grupo",
+          "desc": "Hoja registra 4 elecciones, Onda 9, Luna 7 y Nube 2."
+        },
+        "stem": "Cada participante eligió un sello. ¿Cuántas personas eligieron el sello con más votos?",
+        "answer": "9",
+        "distractorValues": [
+          "4",
+          "7",
+          "2"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-16",
+      "slotId": "M1-55",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Representación de datos a través de tablas y gráficos",
+      "habilidad": "modelar",
+      "dificultad": 3,
+      "visualType": "barChart",
+      "parameters": {
+        "a": {
+          "meaning": "Cantidad de cajas que contienen una ficha.",
+          "domain": [
+            6,
+            7
+          ]
+        },
+        "b": {
+          "meaning": "Cantidad de cajas que contienen dos fichas.",
+          "domain": [
+            3,
+            4
+          ]
+        },
+        "c": {
+          "meaning": "Cantidad de cajas que contienen tres fichas.",
+          "domain": [
+            5,
+            8
+          ]
+        }
+      },
+      "constraints": [
+        "Las categorías son cajas de 1, 2 y 3 fichas. La altura cuenta cajas. El muestreo final considera fichas individuales."
+      ],
+      "task": "Modelar el total de fichas a partir del contenido de cada caja y de las frecuencias observadas.",
+      "solver": "Hay a + 2b + 3c fichas. Las cajas de dos fichas aportan 2b. La fracción buscada es 2b/(a + 2b + 3c).",
+      "distractors": [
+        "b/(a + b + c) compara cantidades de cajas.",
+        "b/(a + 2b + 3c) cuenta una ficha por cada caja de dos.",
+        "2b/(a + b + c) usa el total de cajas como denominador."
+      ],
+      "svgChecks": [
+        "Las categorías deben indicar fichas por caja y la altura debe dar el número de cajas.",
+        "Los tres recuentos deben ser legibles sin estimar alturas entre marcas."
+      ],
+      "example": {
+        "values": {
+          "a": 6,
+          "b": 4,
+          "c": 5
+        },
+        "assetData": {
+          "bars": [
+            {
+              "label": "1 ficha",
+              "value": 6
+            },
+            {
+              "label": "2 fichas",
+              "value": 4
+            },
+            {
+              "label": "3 fichas",
+              "value": 5
+            }
+          ],
+          "title": "Cajas agrupadas por contenido",
+          "desc": "El eje vertical cuenta cajas. Hay 6 cajas de una ficha, 4 cajas de dos fichas y 5 cajas de tres fichas."
+        },
+        "stem": "El gráfico cuenta cajas según su contenido. Se juntan todas las fichas. ¿Qué fracción de ellas salió de las cajas que contenían exactamente dos fichas?",
+        "answer": "8/29",
+        "distractorValues": [
+          "4/15",
+          "4/29",
+          "8/15"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-17",
+      "slotId": "M1-59",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Medidas de posición",
+      "habilidad": "representar",
+      "dificultad": 3,
+      "visualType": "boxPlot",
+      "parameters": {
+        "u": {
+          "meaning": "Menor duración.",
+          "domain": [
+            4,
+            6
+          ]
+        },
+        "s": {
+          "meaning": "Unidad de separación en minutos.",
+          "domain": [
+            1,
+            2
+          ]
+        }
+      },
+      "constraints": [
+        "Usar el resumen [u,u+2s,u+5s,u+9s,u+11s]. Los bigotes indican el mínimo y el máximo."
+      ],
+      "task": "Leer la distancia entre la mediana y el borde superior de la caja.",
+      "solver": "La mediana es u + 5s y el tercer cuartil es u + 9s. La distancia solicitada vale 4s.",
+      "distractors": [
+        "3s resta el primer cuartil a la mediana.",
+        "6s resta la mediana al máximo.",
+        "7s es la amplitud de la caja completa."
+      ],
+      "svgChecks": [
+        "El trazo central debe quedar en la mediana y el borde derecho en el tercer cuartil.",
+        "La escala debe permitir leer ambos valores y distinguir el borde del extremo del bigote."
+      ],
+      "example": {
+        "values": {
+          "u": 6,
+          "s": 2
+        },
+        "assetData": {
+          "summary": [
+            6,
+            10,
+            16,
+            24,
+            28
+          ],
+          "step": 2,
+          "title": "Duración de los recorridos en minutos",
+          "desc": "Mínimo 6, primer cuartil 10, mediana 16, tercer cuartil 24 y máximo 28 minutos."
+        },
+        "stem": "El diagrama resume cuánto duraron varios recorridos. ¿Cuántos minutos separan la mediana del tercer cuartil?",
+        "answer": "8",
+        "distractorValues": [
+          "6",
+          "12",
+          "14"
+        ]
+      }
+    },
+    {
+      "id": "m1-visual-18",
+      "slotId": "M1-63",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Reglas de las probabilidades",
+      "habilidad": "resolver_problemas",
+      "dificultad": 4,
+      "visualType": "probabilityTree",
+      "parameters": {
+        "a": {
+          "meaning": "Octavos de probabilidad de acierto en el primer intento.",
+          "domain": [
+            2,
+            3
+          ]
+        },
+        "b": {
+          "meaning": "Octavos de probabilidad de acierto en el segundo intento.",
+          "domain": [
+            5,
+            6
+          ]
+        }
+      },
+      "constraints": [
+        "Tomar p = a/8 y q = b/8. Las ramas hermanas suman uno en cada nodo. El segundo intento conserva q en cualquiera de los dos recorridos."
+      ],
+      "task": "Sumar las rutas que producen exactamente un acierto en dos intentos.",
+      "solver": "Los caminos acierto–fallo y fallo–acierto son disjuntos. Su suma es p(1 − q) + (1 − p)q = (a(8 − b) + (8 − a)b)/64. Simplificar.",
+      "distractors": [
+        "p(1 − q) cuenta solo un orden.",
+        "pq exige dos aciertos.",
+        "1 − (p(1 − q) + (1 − p)q) incluye cero o dos aciertos."
+      ],
+      "svgChecks": [
+        "Cada bifurcación debe mostrar sus dos resultados y sus probabilidades en las ramas correspondientes.",
+        "Deben verse cuatro hojas y poder seguirse ambos caminos con un único acierto."
+      ],
+      "example": {
+        "values": {
+          "a": 2,
+          "b": 6
+        },
+        "assetData": {
+          "root": {
+            "label": "Inicio",
+            "children": [
+              {
+                "label": "Acierto",
+                "probability": 0.25,
+                "children": [
+                  {
+                    "label": "Acierto",
+                    "probability": 0.75
+                  },
+                  {
+                    "label": "Fallo",
+                    "probability": 0.25
+                  }
+                ]
+              },
+              {
+                "label": "Fallo",
+                "probability": 0.75,
+                "children": [
+                  {
+                    "label": "Acierto",
+                    "probability": 0.75
+                  },
+                  {
+                    "label": "Fallo",
+                    "probability": 0.25
+                  }
+                ]
+              }
+            ]
+          },
+          "title": "Resultados de dos intentos",
+          "desc": "En el primer intento, acierto 0,25 y fallo 0,75. Desde cualquiera de esos resultados, el segundo intento tiene acierto 0,75 y fallo 0,25."
+        },
+        "stem": "Una sesión consta de los dos intentos del árbol. ¿Cuál es la probabilidad de que termine con exactamente un acierto?",
+        "answer": "5/8",
+        "distractorValues": [
+          "1/16",
+          "3/16",
+          "3/8"
+        ]
+      }
+    }
+  ]
+}

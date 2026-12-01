@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Especificaciones de ítems visuales M1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "prueba", "curriculumVersion", "specs"],
+  "properties": {
+    "version": { "const": 1 },
+    "prueba": { "const": "M1" },
+    "curriculumVersion": { "const": "admision-2027" },
+    "specs": { "type": "array", "minItems": 18, "maxItems": 18, "items": { "$ref": "#/$defs/spec" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "pattern": "\\S" },
+    "texts": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+    "exact": { "type": "string", "pattern": "^(?:0|-?[1-9][0-9]*(?:/[1-9][0-9]*)?)$" },
+    "parameter": {
+      "type": "object", "additionalProperties": false, "required": ["meaning", "domain"],
+      "properties": {
+        "meaning": { "$ref": "#/$defs/text" },
+        "domain": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "integer" } }
+      }
+    },
+    "numberPair": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+    "pairs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/numberPair" } },
+    "valueLabel": {
+      "type": "object", "additionalProperties": false, "required": ["value", "label"],
+      "properties": { "value": { "type": "number" }, "label": { "$ref": "#/$defs/text" } }
+    },
+    "treeNode": {
+      "type": "object", "additionalProperties": false, "required": ["label", "probability"],
+      "properties": {
+        "label": { "$ref": "#/$defs/text" }, "probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "children": { "$ref": "#/$defs/branches" }
+      }
+    },
+    "branches": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/treeNode" } },
+    "assetData": {
+      "type": "object", "required": ["title", "desc"], "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/text" }, "desc": { "$ref": "#/$defs/text" },
+        "domain": { "$ref": "#/$defs/numberPair" }, "step": { "type": "number", "exclusiveMinimum": 0 },
+        "xDomain": { "$ref": "#/$defs/numberPair" }, "yDomain": { "$ref": "#/$defs/numberPair" },
+        "xStep": { "type": "number", "exclusiveMinimum": 0 }, "yStep": { "type": "number", "exclusiveMinimum": 0 },
+        "points": {
+          "oneOf": [
+            { "$ref": "#/$defs/pairs" },
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/valueLabel" } }
+          ]
+        },
+        "coefficients": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+        "bars": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/valueLabel" } },
+        "summary": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number" } },
+        "vertices": { "allOf": [{ "$ref": "#/$defs/pairs" }, { "type": "array", "minItems": 3 }] },
+        "labels": { "$ref": "#/$defs/texts" }, "unit": { "$ref": "#/$defs/text" }, "showMeasures": { "type": "boolean" },
+        "radius": { "type": "number", "exclusiveMinimum": 0 }, "length": { "type": "number", "exclusiveMinimum": 0 },
+        "width": { "type": "number", "exclusiveMinimum": 0 }, "height": { "type": "number", "exclusiveMinimum": 0 },
+        "root": {
+          "type": "object", "required": ["label", "children"], "additionalProperties": false,
+          "properties": { "label": { "$ref": "#/$defs/text" }, "children": { "$ref": "#/$defs/branches" } }
+        }
+      }
+    },
+    "example": {
+      "type": "object", "additionalProperties": false,
+      "required": ["values", "assetData", "stem", "answer", "distractorValues"],
+      "properties": {
+        "values": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer" } },
+        "assetData": { "$ref": "#/$defs/assetData" }, "stem": { "$ref": "#/$defs/text" },
+        "answer": { "$ref": "#/$defs/exact" },
+        "distractorValues": { "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/exact" } }
+      }
+    },
+    "spec": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "slotId", "eje", "contenido", "habilidad", "dificultad", "visualType", "parameters", "constraints", "task", "solver", "distractors", "svgChecks", "example"],
+      "allOf": [
+        {
+          "if": {"properties": {"visualType": {"const": "numberLine"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["domain", "step", "points"],
+                    "properties": {
+                      "title": true,
+                      "desc": true,
+                      "domain": true,
+                      "step": true,
+                      "points": {"type": "array", "items": {"$ref": "#/$defs/valueLabel"}}
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "functionPlot"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["xDomain", "yDomain", "xStep", "yStep", "coefficients", "points"],
+                    "properties": {
+                      "title": true,
+                      "desc": true,
+                      "xDomain": true,
+                      "yDomain": true,
+                      "xStep": true,
+                      "yStep": true,
+                      "coefficients": true,
+                      "points": {"$ref": "#/$defs/pairs"}
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "scatterPlot"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["xDomain", "yDomain", "xStep", "yStep", "points"],
+                    "properties": {
+                      "title": true,
+                      "desc": true,
+                      "xDomain": true,
+                      "yDomain": true,
+                      "xStep": true,
+                      "yStep": true,
+                      "points": {"$ref": "#/$defs/pairs"}
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "triangle"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["vertices", "labels", "unit", "showMeasures"],
+                    "properties": {
+                      "title": true,
+                      "desc": true,
+                      "vertices": {"type": "array", "maxItems": 3},
+                      "labels": true,
+                      "unit": true,
+                      "showMeasures": true
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "polygon"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["vertices", "labels", "unit", "showMeasures"],
+                    "properties": {
+                      "title": true,
+                      "desc": true,
+                      "vertices": true,
+                      "labels": true,
+                      "unit": true,
+                      "showMeasures": true
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "circle"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["radius", "unit"],
+                    "properties": {"title": true, "desc": true, "radius": true, "unit": true},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "rectangularPrism"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["length", "width", "height", "unit"],
+                    "properties": {"title": true, "desc": true, "length": true, "width": true, "height": true, "unit": true},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "barChart"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["bars"],
+                    "properties": {"title": true, "desc": true, "bars": true},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "boxPlot"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["summary", "step"],
+                    "properties": {"title": true, "desc": true, "summary": true, "step": true},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"visualType": {"const": "probabilityTree"}}},
+          "then": {
+            "properties": {
+              "example": {
+                "type": "object",
+                "properties": {
+                  "assetData": {
+                    "type": "object",
+                    "required": ["root"],
+                    "properties": {"title": true, "desc": true, "root": true},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^m1-visual-(0[1-9]|1[0-8])$" },
+        "slotId": { "type": "string", "pattern": "^M1-(0[1-9]|[1-5][0-9]|6[0-5])$" },
+        "eje": { "enum": ["numeros", "algebra_y_funciones", "geometria", "probabilidad_y_estadistica"] },
+        "contenido": { "$ref": "#/$defs/text" },
+        "habilidad": { "enum": ["resolver_problemas", "representar", "argumentar", "modelar"] },
+        "dificultad": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "visualType": { "enum": ["numberLine", "functionPlot", "barChart", "boxPlot", "scatterPlot", "triangle", "polygon", "circle", "rectangularPrism", "probabilityTree"] },
+        "parameters": {
+          "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z][a-z0-9]*$" },
+          "additionalProperties": { "$ref": "#/$defs/parameter" }
+        },
+        "constraints": { "$ref": "#/$defs/texts" }, "task": { "$ref": "#/$defs/text" }, "solver": { "$ref": "#/$defs/text" },
+        "distractors": { "allOf": [{ "$ref": "#/$defs/texts" }, { "type": "array", "minItems": 3, "maxItems": 3 }] },
+        "svgChecks": { "allOf": [{ "$ref": "#/$defs/texts" }, { "type": "array", "minItems": 2 }] },
+        "example": { "$ref": "#/$defs/example" }
+      }
+    }
+  }
+}
