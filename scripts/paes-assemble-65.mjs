@@ -163,7 +163,7 @@ function select(pool, matrix) {
   return pool.filter(p => chosen.has(p));
 }
 
-function checkDestination(out) {
+export function checkDestination(out) {
   let current = resolve(out);
   while (!existsSync(current)) current = dirname(current);
   current = realpathSync(current);
