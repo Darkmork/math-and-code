@@ -1,0 +1,123 @@
+{
+  "item": {
+    "assets": [],
+    "author": "autor-m1-02",
+    "cognitiveDemand": "Traducir un reparto descrito en palabras a una expresión numérica, distinguiendo el porcentaje del total y la cantidad fija.",
+    "content": "Porcentaje",
+    "curriculumVersion": "admision-2027",
+    "dificultad": {
+      "confianza": 0.75,
+      "etiqueta": "baja",
+      "justificacion": "La meta del cupo exige reconocer el porcentaje que queda y traducir un reparto fijo a una resta.",
+      "nivel": 2,
+      "tipo": "editorial_provisional"
+    },
+    "eje": "numeros",
+    "estimatedTimeSeconds": 105,
+    "familyId": "pilot-m1-02",
+    "format": {
+      "optionCount": 4,
+      "type": "standard"
+    },
+    "habilidad": "modelar",
+    "history": [
+      {
+        "actor": "autor-m1-02",
+        "at": "2026-12-01T01:08:58.886Z",
+        "from": "NEED",
+        "reason": "Se toma el cupo M1-02 del piloto para modelar un reparto con porcentajes.",
+        "to": "BRIEF",
+        "version": 1
+      },
+      {
+        "actor": "autor-m1-02",
+        "at": "2026-12-01T01:08:58.887Z",
+        "from": "BRIEF",
+        "reason": "El autor completa enunciado, datos, opciones, solución y análisis de distractores.",
+        "to": "DRAFT",
+        "version": 1
+      },
+      {
+        "actor": "autor-m1-02",
+        "at": "2026-12-01T01:08:58.887Z",
+        "from": "DRAFT",
+        "reason": "El autor entrega la versión 1 para revisión independiente.",
+        "to": "PARALLEL_REVIEW",
+        "version": 1
+      }
+    ],
+    "itemId": "M1-02",
+    "prueba": "M1",
+    "representations": [
+      "verbal",
+      "simbólica"
+    ],
+    "reviews": {},
+    "slotId": "M1-02",
+    "sources": [
+      {
+        "accessedOn": "2026-11-30",
+        "allowedUses": [
+          "curriculum_reference"
+        ],
+        "attribution": "DEMRE, Universidad de Chile. Temario PAES Regular Competencia Matemática 1, Admisión 2027 (19 de marzo de 2026).",
+        "holder": "DEMRE, Universidad de Chile",
+        "id": "demre-m1-admision-2027",
+        "license": "DEMRE-REFERENCE-ONLY",
+        "licenseEvidence": "https://demre.cl/politica-privacidad-informacion/general",
+        "restrictions": [
+          "Consultar como referencia del marco curricular, estilo y nivel.",
+          "Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA."
+        ],
+        "title": "Temario PAES Regular Competencia Matemática 1, Admisión 2027",
+        "url": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf"
+      }
+    ],
+    "status": "PARALLEL_REVIEW",
+    "transformationNote": "El contexto de la donación, las cantidades y las cuatro expresiones se crearon para este cupo. El registro curricular DEMRE se usó para identificar el contenido Porcentaje y la habilidad Modelar.",
+    "unit": "Porcentajes en repartos",
+    "version": 1,
+    "stem": "Una biblioteca distribuye una donación de $120$ libros entre sus sedes Norte, Centro y Sur. ¿Qué expresión permite calcular cuántos libros recibe la sede Sur?",
+    "data": "La sede Norte recibe el $20\\%$ de la donación y la sede Centro recibe $10$ libros. La sede Sur recibe todos los libros restantes.",
+    "options": [
+      {
+        "key": "A",
+        "text": "$120\\cdot 0{,}2-10$"
+      },
+      {
+        "key": "B",
+        "text": "$120\\cdot 0{,}8-10$"
+      },
+      {
+        "key": "C",
+        "text": "$(120-10)\\cdot 0{,}8$"
+      },
+      {
+        "key": "D",
+        "text": "$120\\cdot 0{,}8+10$"
+      }
+    ],
+    "correctKey": "B",
+    "resolution": "Después de asignar la parte de la sede Norte, queda el $100\\%-20\\%=80\\%$ de la donación para las otras dos sedes. Como $80\\%=0{,}8$, quedan $120\\cdot 0{,}8=96$ libros. De ellos, $10$ van a la sede Centro. La sede Sur recibe\n\n$$\n120\\cdot 0{,}8-10=86\\text{ libros}.\n$$",
+    "distractors": [
+      {
+        "key": "A",
+        "rationale": "Usa como punto de partida los libros destinados a la sede Norte y les resta los de la sede Centro."
+      },
+      {
+        "key": "C",
+        "rationale": "Retira primero los $10$ libros de la sede Centro. Así aplica el porcentaje a una base de $110$ libros, aunque el reparto porcentual se define sobre los $120$."
+      },
+      {
+        "key": "D",
+        "rationale": "Identifica los libros que quedan tras asignar la parte de la sede Norte, pero suma los $10$ de la sede Centro al calcular la parte de la sede Sur."
+      }
+    ]
+  },
+  "note": {
+    "path": "M1-02.md",
+    "markdown": "---\nassets: []\nauthor: autor-m1-02\ncognitiveDemand: Traducir un reparto descrito en palabras a una expresión numérica, distinguiendo el porcentaje del total y la cantidad fija.\ncontent: Porcentaje\ncurriculumVersion: admision-2027\ndificultad:\n  confianza: 0.75\n  etiqueta: baja\n  justificacion: La meta del cupo exige reconocer el porcentaje que queda y traducir un reparto fijo a una resta.\n  nivel: 2\n  tipo: editorial_provisional\ndificultad_etiqueta: Baja\ndificultad_nivel: 2\ndificultad_tipo: editorial_provisional\neje: numeros\neje_etiqueta: Números\nestimatedTimeSeconds: 105\nfamilyId: pilot-m1-02\nformat:\n  optionCount: 4\n  type: standard\nhabilidad: modelar\nhabilidad_etiqueta: Modelar\nhistory:\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.886Z\n    from: NEED\n    reason: Se toma el cupo M1-02 del piloto para modelar un reparto con porcentajes.\n    to: BRIEF\n    version: 1\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.887Z\n    from: BRIEF\n    reason: El autor completa enunciado, datos, opciones, solución y análisis de distractores.\n    to: DRAFT\n    version: 1\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.887Z\n    from: DRAFT\n    reason: El autor entrega la versión 1 para revisión independiente.\n    to: PARALLEL_REVIEW\n    version: 1\nitemId: M1-02\nprueba: M1\nprueba_etiqueta: Competencia Matemática 1\nrepresentations:\n  - verbal\n  - simbólica\nreviews: {}\nslotId: M1-02\nsources:\n  - accessedOn: 2026-11-30\n    allowedUses:\n      - curriculum_reference\n    attribution: DEMRE, Universidad de Chile. Temario PAES Regular Competencia Matemática 1, Admisión 2027 (19 de marzo de 2026).\n    holder: DEMRE, Universidad de Chile\n    id: demre-m1-admision-2027\n    license: DEMRE-REFERENCE-ONLY\n    licenseEvidence: https://demre.cl/politica-privacidad-informacion/general\n    restrictions:\n      - Consultar como referencia del marco curricular, estilo y nivel.\n      - Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA.\n    title: Temario PAES Regular Competencia Matemática 1, Admisión 2027\n    url: https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf\nstatus: PARALLEL_REVIEW\ntransformationNote: El contexto de la donación, las cantidades y las cuatro expresiones se crearon para este cupo. El registro curricular DEMRE se usó para identificar el contenido Porcentaje y la habilidad Modelar.\nunit: Porcentajes en repartos\nversion: 1\n---\n\n## Enunciado\n\nUna biblioteca distribuye una donación de $120$ libros entre sus sedes Norte, Centro y Sur. ¿Qué expresión permite calcular cuántos libros recibe la sede Sur?\n\n## Datos\n\nLa sede Norte recibe el $20\\%$ de la donación y la sede Centro recibe $10$ libros. La sede Sur recibe todos los libros restantes.\n\n## Alternativas\n\n### A\n\n$120\\cdot 0{,}2-10$\n\n### B\n\n$120\\cdot 0{,}8-10$\n\n### C\n\n$(120-10)\\cdot 0{,}8$\n\n### D\n\n$120\\cdot 0{,}8+10$\n\n## Clave\n\nB\n\n## Solución\n\nDespués de asignar la parte de la sede Norte, queda el $100\\%-20\\%=80\\%$ de la donación para las otras dos sedes. Como $80\\%=0{,}8$, quedan $120\\cdot 0{,}8=96$ libros. De ellos, $10$ van a la sede Centro. La sede Sur recibe\n\n$$\n120\\cdot 0{,}8-10=86\\text{ libros}.\n$$\n\n## Distractores\n\n### A\n\nUsa como punto de partida los libros destinados a la sede Norte y les resta los de la sede Centro.\n\n### C\n\nRetira primero los $10$ libros de la sede Centro. Así aplica el porcentaje a una base de $110$ libros, aunque el reparto porcentual se define sobre los $120$.\n\n### D\n\nIdentifica los libros que quedan tras asignar la parte de la sede Norte, pero suma los $10$ de la sede Centro al calcular la parte de la sede Sur.\n"
+  },
+  "assets": [],
+  "sha256": "a70a68cafedfb27a20acf5592ce80dffe919d931930b520c65ea30278fc9ba3c"
+}
