@@ -83,3 +83,31 @@ it('reconstructs the midline from a full-cycle minimum and the visible peak-to-p
   expect(f.verifyVisible({ stem: item.stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['C'] });
   expect(f.verifyVisible({ stem: item.stem.replace('6 unidades', '12 unidades'), options }).derivedKeys).toEqual(['D']);
 });
+
+it('determines the preimage from the stated side of the axis for each point', () => {
+  const f = families.find(f => f.familyId === 'm2-homotecia-en-coordenadas')!;
+  const draws = [2, 3, 1];
+  const { stem } = f.generate('preimagen', { int: () => draws.shift()! });
+  // A centre at +10 cm and an image at +13 cm give +19 cm. An image at −13 cm would give −59 cm.
+  const options = ['-59', '19', '22', '39'].map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(stem).toContain('positivo hacia arriba');
+  expect(stem).toContain('100 mm por encima del eje horizontal');
+  expect(stem).toContain('130 mm por encima del eje horizontal');
+  expect(f.verifyVisible({ stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
+  expect(f.verifyVisible({ stem: stem.replace('130 mm', '140 mm'), options }).derivedKeys).toEqual(['C']);
+  expect(f.verifyVisible({ stem: stem.replace('130 mm por encima', 'a 130 mm'), options }).decision).toBe('undetermined');
+});
+
+it('determines the per-day fee from a deposit covering exactly one day of sales', () => {
+  const f = families.find(f => f.familyId === 'm2-movimientos-de-saldo')!;
+  const draws = [2, 3, 1];
+  const { stem } = f.generate('cargo-fijo', { int: () => draws.shift()! });
+  // After commission 18,000 pesos remain. A 17,700 deposit leaves 300 for one day or 150 each for two.
+  const options = ['150', '300', '400', '2000'].map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(stem).toContain('20000 pesos en una única jornada');
+  expect(stem).toContain('depósito por las ventas de esa jornada fue de 17700 pesos');
+  expect(f.verifyVisible({ stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
+  expect(f.verifyVisible({ stem: stem.replace('17700', '17600'), options }).derivedKeys).toEqual(['C']);
+  const ambiguous = stem.replace(' en una única jornada', '').replace(' de esa jornada', '');
+  expect(f.verifyVisible({ stem: ambiguous, options }).decision).toBe('undetermined');
+});

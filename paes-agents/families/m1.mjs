@@ -304,7 +304,7 @@ const powers = family(
       ({ a, b }) => [
         { a, b },
         a + b,
-        `La primera potencia aporta ${a} factores y la segunda ${b}. En la fila hay ${a + b}, lo que contradice el exponente ${a * b} que predice la afirmación.`,
+        `Al multiplicar las dos potencias se reúnen ${a} factores iguales a 2 de la primera y ${b} de la segunda. El producto tiene ${a + b} factores iguales a 2, por lo que su exponente es ${a + b}.`,
         [
           [a * b, 'Multiplica los exponentes.'],
           [a - b, 'Usa la regla del cociente.'],
@@ -1044,7 +1044,7 @@ const lotteries = family(
     union: task(
       'sumar casos disjuntos y normalizar por el total',
       'Un dispensador elige al azar una de 50 tarjetas. Hay {a} con una ola, {b} con una nube y el resto con un sol. Cada tarjeta lleva un solo símbolo. ¿Cuál es, en porcentaje, la probabilidad de que salga una ola o una nube?',
-      'Para premiar a visitantes se mezclan cinco mazos de diez tarjetas cada uno. Del conjunto, {a} tarjetas muestran una ola y {b} una nube. Las demás muestran un sol. Si cada tarjeta es equiprobable, ¿qué porcentaje de probabilidad tiene sacar una premiada cuando se premian olas y nubes?',
+      'Para premiar a visitantes se mezclan cinco mazos de diez tarjetas cada uno. Cada tarjeta muestra un único símbolo. Del conjunto, {a} tarjetas muestran una ola y {b} una nube. Las demás muestran un sol. Si cada tarjeta es equiprobable, ¿qué porcentaje de probabilidad tiene sacar una premiada cuando se premian olas y nubes?',
       ({ a, b }) => (a + b <= 50 ? 2 * (a + b) : NaN),
       ({ a, b, k }) => [
         { a, b: b + k },

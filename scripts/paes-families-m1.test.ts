@@ -130,3 +130,25 @@ it('recovers signed levels in mixed units from the alternate published readings'
   expect(f.verifyVisible({ stem: stem.replace('-90 mm', '-160 mm'), options }).derivedKeys).toEqual(['C']);
   expect(f.verifyVisible({ stem: stem.replace('-90 mm', '-91 mm'), options }).decision).toBe('undetermined');
 });
+
+it('derives the probability of a prize from disjoint symbol counts in the five decks', () => {
+  const f = families.find(f => f.familyId === 'm1-sorteos')!;
+  const draws = [4, 3, 2, 1];
+  const { stem } = f.generate('union', { int: () => draws.shift()! });
+  // Four waves and five clouds among fifty cards give 18%. One overlap would give 16%.
+  const options = ['16', '18', '20', '9'].map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(stem).toContain('Cada tarjeta muestra un único símbolo.');
+  expect(f.verifyVisible({ stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
+  expect(f.verifyVisible({ stem: stem.replace('5 una nube', '6 una nube'), options }).derivedKeys).toEqual(['C']);
+  expect(f.verifyVisible({ stem: stem.replace(' Cada tarjeta muestra un único símbolo.', ''), options }).decision).toBe('undetermined');
+});
+
+it('explains the grid exponent by counting factors in the product of its dimensions', () => {
+  const f = families.find(f => f.familyId === 'm1-exponentes')!;
+  const draws = [4, 2, 2, 1];
+  const { stem, resolution } = f.generate('factores', { int: () => draws.shift()! });
+  const options = ['4', '6', '8', '64'].map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(stem).toContain('$2^{4}$ filas y $2^{2}$ columnas');
+  expect(f.verifyVisible({ stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
+  expect(resolution).toContain('El producto tiene 6 factores iguales a 2, por lo que su exponente es 6.');
+});

@@ -94,7 +94,7 @@ const finance = defineFamily({
     }, net => fraction(net * 100, 80)),
   variant('cargo-fijo', 'Aislar el cargo fijo después de una comisión proporcional',
     'Una feria procesó ventas por # pesos. El servicio de pago restó el 10 % de las ventas y luego un cargo fijo. La feria recibió # pesos. ¿De cuántos pesos fue el cargo fijo?',
-    'Por vender {0} pesos, una artesana recibe un depósito de {1} pesos. De cada cien pesos vendidos, diez corresponden al procesador. Además se deduce una cuota por jornada. ¿Qué monto en pesos se dedujo por jornada?',
+    'Una artesana vendió {0} pesos en una única jornada. El depósito por las ventas de esa jornada fue de {1} pesos. El procesador retuvo diez de cada cien pesos vendidos y cobró una cuota fija por jornada. ¿De cuántos pesos fue esa cuota?',
     (k, j) => {
       const sales = 10000 * k, fee = 100 * j, net = 9 * sales / 10 - fee;
       return candidate([sales, net], fee, 'Después de la comisión quedan ' + (sales * 9 / 10) + ' pesos. La diferencia con el depósito es el cargo fijo.',
@@ -365,7 +365,7 @@ const homothety = defineFamily({
     }, (c, p) => 3 * c - 2 * p),
   variant('preimagen', 'Invertir una reducción respecto de un centro conocido',
     'Una homotecia con centro de ordenada # y razón 1/3 lleva un punto Q a una imagen de ordenada #. ¿Cuál era la ordenada de Q?',
-    'En un plano, el centro de una reducción tiene altura {0*10} mm respecto del eje horizontal. Una marca queda a {1*10} mm de ese eje después de dividir por tres su desplazamiento vertical respecto del centro. ¿Cuál era su ordenada original en centímetros?',
+    'En un plano cartesiano con sentido vertical positivo hacia arriba, el centro de una reducción está {0*10} mm por encima del eje horizontal. Al dividir por tres el desplazamiento vertical de una marca respecto del centro, su imagen queda {1*10} mm por encima del eje horizontal. ¿Cuál era la ordenada original de la marca en centímetros?',
     (k, j) => {
       const c = 5 * k, image = c + j;
       return candidate([c, image], c + 3 * j, 'La diferencia con la ordenada del centro se triplica al invertir la reducción. Se suma el resultado al centro.',
