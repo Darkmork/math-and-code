@@ -1,0 +1,1339 @@
+{
+  "version": 1,
+  "prueba": "M1",
+  "curriculumVersion": "admision-2027",
+  "specs": [
+    {
+      "slotId": "M1-01",
+      "id": "m1-text-01",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "resolver_problemas",
+      "dificultad": 1,
+      "familyId": "m1-niveles",
+      "mode": "saldo",
+      "stem": "¿Qué saldo registra ahora?",
+      "data": "Una cuenta del taller registra un saldo de −17 créditos. Después recibe un abono de 29 créditos.",
+      "answer": "12 créditos",
+      "distractors": [
+        {
+          "text": "−12 créditos",
+          "errorId": "signo-inicial",
+          "rationale": "Conserva el signo de la deuda al restar las magnitudes."
+        },
+        {
+          "text": "46 créditos",
+          "errorId": "suma-magnitudes",
+          "rationale": "Suma 17 y 29 como si ambos movimientos fueran positivos."
+        },
+        {
+          "text": "29 créditos",
+          "errorId": "solo-abono",
+          "rationale": "Informa únicamente el abono recibido."
+        }
+      ],
+      "resolution": "De los 29 créditos, 17 cubren la deuda. Quedan 12 créditos a favor.",
+      "solverCertificate": {
+        "method": "suma con signo",
+        "evidence": "−17 + 29 = 12. La operación inversa da 12 − 29 = −17.",
+        "computedAnswer": "12 créditos"
+      },
+      "structure": "Saldo inicial negativo seguido de un abono mayor que la deuda."
+    },
+    {
+      "slotId": "M1-03",
+      "id": "m1-text-03",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "familyId": "m1-operaciones-enteras",
+      "mode": "prioridad",
+      "stem": "¿Qué valor se obtiene al evaluar la expresión indicada?",
+      "data": "$8-3\\cdot(-5)+2$",
+      "answer": "25",
+      "distractors": [
+        {
+          "text": "−23",
+          "errorId": "orden-lineal",
+          "rationale": "Opera (8 − 3) · (−5) + 2 de izquierda a derecha."
+        },
+        {
+          "text": "−5",
+          "errorId": "pierde-signo",
+          "rationale": "Reemplaza 3 · (−5) por 15 antes de restar."
+        },
+        {
+          "text": "17",
+          "errorId": "agrupa-final",
+          "rationale": "Agrupa −5 + 2 como segundo factor y calcula 8 − 3 · (−3)."
+        }
+      ],
+      "resolution": "El producto vale −15. Al restarlo se obtiene 8 + 15 + 2 = 25.",
+      "solverCertificate": {
+        "method": "jerarquía de operaciones",
+        "evidence": "3 · (−5) = −15 y 8 − (−15) + 2 = 25.",
+        "computedAnswer": "25"
+      },
+      "structure": "Sustracción de un producto con un factor negativo."
+    },
+    {
+      "slotId": "M1-04",
+      "id": "m1-text-04",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "representar",
+      "dificultad": 1,
+      "familyId": "m1-formas-racionales",
+      "mode": "decimal",
+      "stem": "¿Cómo se escribe en forma decimal la medida de calibración?",
+      "data": "La ficha especifica $7/16$ de vuelta.",
+      "answer": "0,4375",
+      "distractors": [
+        {
+          "text": "0,716",
+          "errorId": "concatena-digitos",
+          "rationale": "Coloca numerador y denominador después de la coma."
+        },
+        {
+          "text": "0,04375",
+          "errorId": "escala-decimal",
+          "rationale": "Desplaza la coma una posición adicional a la izquierda."
+        },
+        {
+          "text": "0,5625",
+          "errorId": "parte-complementaria",
+          "rationale": "Convierte las 9/16 de vuelta restantes."
+        }
+      ],
+      "resolution": "Al dividir 7 por 16 se obtiene 0,4375.",
+      "solverCertificate": {
+        "method": "comprobación por producto",
+        "evidence": "0,4375 · 16 = 7.",
+        "computedAnswer": "0,4375"
+      },
+      "structure": "Conversión de una fracción propia a un decimal finito de cuatro cifras."
+    },
+    {
+      "slotId": "M1-05",
+      "id": "m1-text-05",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "familyId": "m1-remanentes",
+      "mode": "remanente",
+      "stem": "¿Cuántos metros conserva?",
+      "data": "Una encuadernadora tiene 96 metros de hilo. Usa un cuarto para los lomos y luego cinco octavos del hilo restante para los refuerzos.",
+      "answer": "27 m",
+      "distractors": [
+        {
+          "text": "12 m",
+          "errorId": "base-inicial",
+          "rationale": "Resta del total un cuarto y cinco octavos de los 96 metros."
+        },
+        {
+          "text": "45 m",
+          "errorId": "segundo-uso",
+          "rationale": "Entrega los metros gastados en los refuerzos."
+        },
+        {
+          "text": "69 m",
+          "errorId": "uso-total",
+          "rationale": "Suma los dos consumos y los informa como saldo."
+        }
+      ],
+      "resolution": "Los lomos consumen 24 m y quedan 72 m. Después de los refuerzos conserva tres octavos de 72 m, es decir, 27 m.",
+      "solverCertificate": {
+        "method": "balance de cantidades",
+        "evidence": "24 + 45 + 27 = 96 y 45/72 = 5/8.",
+        "computedAnswer": "27 m"
+      },
+      "structure": "Dos usos sucesivos aplicados a bases distintas."
+    },
+    {
+      "slotId": "M1-07",
+      "id": "m1-text-07",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "familyId": "m1-costos-unitarios",
+      "mode": "comparacion",
+      "stem": "Una cafetería cotiza dos bolsas del mismo cacao. ¿Cuál tiene menor precio por kilogramo y cuánto se ahorra por kilogramo al elegirla?",
+      "data": "La bolsa C contiene 750 g y cuesta 3 600 pesos. La bolsa D contiene 1,2 kg y cuesta 5 400 pesos.",
+      "answer": "D, con un ahorro de 300 pesos",
+      "distractors": [
+        {
+          "text": "C, con un ahorro de 300 pesos",
+          "errorId": "invierte-comparacion",
+          "rationale": "Obtiene bien la diferencia de los precios unitarios y elige el mayor."
+        },
+        {
+          "text": "C, con un ahorro de 1 800 pesos",
+          "errorId": "diferencia-etiquetas",
+          "rationale": "Resta los precios de las bolsas sin igualar sus masas."
+        },
+        {
+          "text": "D, con un ahorro de 225 pesos",
+          "errorId": "misma-masa-parcial",
+          "rationale": "Compara el precio de 750 g de cada opción e informa ese ahorro como si correspondiera a 1 kg."
+        }
+      ],
+      "resolution": "C cuesta 3 600 ÷ 0,75 = 4 800 pesos por kg. D cuesta 5 400 ÷ 1,2 = 4 500 pesos por kg. La diferencia favorece a D en 300 pesos por kg.",
+      "solverCertificate": {
+        "method": "costo por unidad",
+        "evidence": "En 6 kg, ocho bolsas C cuestan 28 800 pesos y cinco bolsas D cuestan 27 000 pesos. Los 1 800 pesos de diferencia cubren 6 kg.",
+        "computedAnswer": "D, con un ahorro de 300 pesos"
+      },
+      "structure": "Conversión de gramos y comparación de dos precios por kilogramo."
+    },
+    {
+      "slotId": "M1-08",
+      "id": "m1-text-08",
+      "eje": "numeros",
+      "contenido": "Números enteros y racionales",
+      "habilidad": "resolver_problemas",
+      "dificultad": 5,
+      "familyId": "m1-remanentes",
+      "mode": "reconstruccion",
+      "stem": "¿Cuántas hojas tenía el lote al inicio?",
+      "data": "Para imprimir un libro, un taller destinó dos quintos de un lote de hojas a las pruebas de color. Después ocupó un sexto de las hojas que quedaban en pruebas de corte. Otras 14 hojas se dañaron. Al final quedaron 76 hojas utilizables.",
+      "answer": "180 hojas",
+      "distractors": [
+        {
+          "text": "152 hojas",
+          "errorId": "omite-perdida",
+          "rationale": "Invierte los retiros usando 76 como saldo anterior al daño."
+        },
+        {
+          "text": "166 hojas",
+          "errorId": "suma-perdida-al-final",
+          "rationale": "Duplica el saldo final y agrega las 14 hojas después de invertir los retiros."
+        },
+        {
+          "text": "108 hojas",
+          "errorId": "omite-primer-retiro",
+          "rationale": "Reconstruye las hojas que había antes de las pruebas de corte y se detiene."
+        }
+      ],
+      "resolution": "Antes del daño quedaban 90 hojas. Como 90 son cinco sextos del saldo previo, antes del corte había 108. Esa cantidad equivale a tres quintos del lote, de modo que el lote tenía 180 hojas.",
+      "solverCertificate": {
+        "method": "reconstrucción hacia atrás",
+        "evidence": "Desde 180 se retiran 72, después 18 y por último 14. El saldo es 76.",
+        "computedAnswer": "180 hojas"
+      },
+      "structure": "Inversión de dos retiros proporcionales y una pérdida absoluta final."
+    },
+    {
+      "slotId": "M1-09",
+      "id": "m1-text-09",
+      "eje": "numeros",
+      "contenido": "Porcentaje",
+      "habilidad": "resolver_problemas",
+      "dificultad": 1,
+      "familyId": "m1-porciones-porcentuales",
+      "mode": "parte",
+      "stem": "¿Cuántas etiquetas usa como muestras?",
+      "data": "Una imprenta destina el 15 % de sus 260 etiquetas a muestras de color.",
+      "answer": "39 etiquetas",
+      "distractors": [
+        {
+          "text": "26 etiquetas",
+          "errorId": "solo-diez",
+          "rationale": "Calcula únicamente el 10 % del lote."
+        },
+        {
+          "text": "221 etiquetas",
+          "errorId": "complemento",
+          "rationale": "Cuenta las etiquetas disponibles después de separar las muestras."
+        },
+        {
+          "text": "15 etiquetas",
+          "errorId": "tasa-como-cantidad",
+          "rationale": "Usa el número del porcentaje como cantidad de etiquetas."
+        }
+      ],
+      "resolution": "El 10 % de 260 son 26 etiquetas y el 5 % son 13. Las dos partes suman 39.",
+      "solverCertificate": {
+        "method": "proporción",
+        "evidence": "39/260 = 3/20 = 15/100.",
+        "computedAnswer": "39 etiquetas"
+      },
+      "structure": "Cálculo directo de un porcentaje de un recuento."
+    },
+    {
+      "slotId": "M1-10",
+      "id": "m1-text-10",
+      "eje": "numeros",
+      "contenido": "Porcentaje",
+      "habilidad": "representar",
+      "dificultad": 2,
+      "familyId": "m1-rebajas",
+      "mode": "factor",
+      "stem": "¿Por qué factor hay que multiplicar $q$ para escribir directamente su nuevo valor?",
+      "data": "Una cantidad positiva $q$ disminuye un 18 %.",
+      "answer": "0,82",
+      "distractors": [
+        {
+          "text": "0,18",
+          "errorId": "parte-retirada",
+          "rationale": "Usa la proporción que se descuenta."
+        },
+        {
+          "text": "1,18",
+          "errorId": "aumento",
+          "rationale": "Suma la tasa al factor inicial."
+        },
+        {
+          "text": "0,982",
+          "errorId": "decimal-de-tasa",
+          "rationale": "Interpreta 18 % como 0,018 al calcular el complemento."
+        }
+      ],
+      "resolution": "Queda el 82 % de la cantidad. El nuevo valor es 0,82 veces q.",
+      "solverCertificate": {
+        "method": "factor complementario",
+        "evidence": "Para q = 100 se obtienen 82 unidades y 82/100 = 0,82.",
+        "computedAnswer": "0,82"
+      },
+      "structure": "Factor multiplicativo que representa una baja relativa."
+    },
+    {
+      "slotId": "M1-11",
+      "id": "m1-text-11",
+      "eje": "numeros",
+      "contenido": "Porcentaje",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "familyId": "m1-rebajas",
+      "mode": "original",
+      "stem": "¿Qué precio tenía el pase antes de la promoción?",
+      "data": "Un pase de tres funciones quedó en 20 400 pesos durante una promoción con 15 % de rebaja.",
+      "answer": "24 000 pesos",
+      "distractors": [
+        {
+          "text": "23 460 pesos",
+          "errorId": "aumento-sobre-final",
+          "rationale": "Suma un 15 % del precio promocional."
+        },
+        {
+          "text": "17 340 pesos",
+          "errorId": "nueva-rebaja",
+          "rationale": "Aplica otra rebaja de 15 % al precio final."
+        },
+        {
+          "text": "3 600 pesos",
+          "errorId": "solo-ahorro",
+          "rationale": "Informa la diferencia entre el precio habitual y el promocional."
+        }
+      ],
+      "resolution": "El precio promocional representa el 85 % del habitual. Dividir 20 400 por 0,85 da 24 000 pesos.",
+      "solverCertificate": {
+        "method": "inversión de porcentaje",
+        "evidence": "24 000 − 0,15 · 24 000 = 20 400.",
+        "computedAnswer": "24 000 pesos"
+      },
+      "structure": "Inversión de un factor de pago conocido."
+    },
+    {
+      "slotId": "M1-12",
+      "id": "m1-text-12",
+      "eje": "numeros",
+      "contenido": "Porcentaje",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "familyId": "m1-porciones-porcentuales",
+      "mode": "cumplimiento",
+      "stem": "La tabla resume una campaña de recuperación de bandejas. ¿Qué porcentaje de la meta alcanzó la campaña?",
+      "data": "| Meta de bandejas | Bandejas recuperadas |\n| ---: | ---: |\n| 320 | 272 |",
+      "answer": "85 %",
+      "distractors": [
+        {
+          "text": "15 %",
+          "errorId": "faltante",
+          "rationale": "Calcula el porcentaje pendiente."
+        },
+        {
+          "text": "48 %",
+          "errorId": "diferencia-absoluta",
+          "rationale": "Lee la diferencia de 48 bandejas como porcentaje."
+        },
+        {
+          "text": "117,65 %",
+          "errorId": "cociente-inverso",
+          "rationale": "Divide la meta por lo recuperado y redondea a dos decimales."
+        }
+      ],
+      "resolution": "Se recuperaron 272 de las 320 bandejas previstas. El cociente 272/320 equivale a 0,85, por lo tanto el cumplimiento fue de 85 %.",
+      "solverCertificate": {
+        "method": "razón parte-meta",
+        "evidence": "320 · 85/100 = 272.",
+        "computedAnswer": "85 %"
+      },
+      "structure": "Cociente entre resultado y meta de la misma unidad."
+    },
+    {
+      "slotId": "M1-13",
+      "id": "m1-text-13",
+      "eje": "numeros",
+      "contenido": "Porcentaje",
+      "habilidad": "modelar",
+      "dificultad": 4,
+      "familyId": "m1-rebajas",
+      "mode": "recargo",
+      "stem": "¿Qué expresión da el pago total en pesos?",
+      "data": "Un taller cobra $p$ pesos por un grabado y suma 700 pesos por embalaje. Un convenio descuenta el 12 % del valor del grabado y deja íntegro el cobro por embalaje.",
+      "answer": "$0{,}88p+700$",
+      "distractors": [
+        {
+          "text": "$0{,}88(p+700)$",
+          "errorId": "descuenta-embalaje",
+          "rationale": "Aplica la rebaja también al embalaje."
+        },
+        {
+          "text": "$0{,}12p+700$",
+          "errorId": "paga-descuento",
+          "rationale": "Usa el descuento como precio del grabado."
+        },
+        {
+          "text": "$1{,}12p+700$",
+          "errorId": "convierte-en-recargo",
+          "rationale": "Aumenta en 12 % el precio del grabado."
+        }
+      ],
+      "resolution": "El convenio deja por pagar el 88 % de p. Al sumar el embalaje completo se obtiene 0,88p + 700.",
+      "solverCertificate": {
+        "method": "modelo por componentes",
+        "evidence": "Para p = 5 000, el descuento es 600 y la factura suma 5 100. Las otras reglas dan 5 016, 1 300 y 6 300.",
+        "computedAnswer": "$0{,}88p+700$"
+      },
+      "structure": "Cargo fijo añadido a una compra con bonificación parcial."
+    },
+    {
+      "slotId": "M1-14",
+      "id": "m1-text-14",
+      "eje": "numeros",
+      "contenido": "Porcentaje",
+      "habilidad": "argumentar",
+      "dificultad": 5,
+      "familyId": "m1-rebajas",
+      "mode": "sucesivas",
+      "stem": "¿Cuál es la evaluación correcta de la afirmación de Inés para cualquier cuota inicial positiva?",
+      "data": "Inés sostiene que aumentar una cuota en 25 % durante un mes y rebajar la cuota resultante en 20 % siempre la deja un 5 % por encima de la inicial.",
+      "answer": "La cuota vuelve al valor inicial, pues el 20 % de la cuota aumentada equivale al 25 % de la inicial.",
+      "distractors": [
+        {
+          "text": "La cuota sube un 5 %, pues se pueden restar directamente las dos tasas.",
+          "errorId": "suma-de-tasas",
+          "rationale": "Aplica las dos tasas a la misma base."
+        },
+        {
+          "text": "La cuota baja un 5 %, pues el producto de las tasas es 0,05.",
+          "errorId": "producto-de-tasas",
+          "rationale": "Usa el producto de las tasas como variación neta."
+        },
+        {
+          "text": "La cuota baja un 20 %, pues el último cambio fija por sí solo la variación frente a la cuota inicial.",
+          "errorId": "solo-ultimo-cambio",
+          "rationale": "Confunde la comparación con la cuota aumentada y la comparación con la cuota inicial."
+        }
+      ],
+      "resolution": "Si la cuota inicial es c, la primera operación la lleva a 1,25c. La rebaja quita 0,20 · 1,25c = 0,25c. Vuelve a quedar c.",
+      "solverCertificate": {
+        "method": "identidad de factores",
+        "evidence": "(5/4) · (4/5) = 1 para toda cuota positiva.",
+        "computedAnswer": "La cuota vuelve al valor inicial, pues el 20 % de la cuota aumentada equivale al 25 % de la inicial."
+      },
+      "structure": "Refutación de una identidad de tasas encadenadas."
+    },
+    {
+      "slotId": "M1-15",
+      "id": "m1-text-15",
+      "eje": "numeros",
+      "contenido": "Potencias y raíces enésimas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 1,
+      "familyId": "m1-exponentes",
+      "mode": "signo",
+      "stem": "¿Qué valor tiene esta potencia de base negativa?",
+      "data": "$(-3)^4$",
+      "answer": "81",
+      "distractors": [
+        {
+          "text": "−81",
+          "errorId": "signo-de-base",
+          "rationale": "Conserva el signo negativo al elevar a un exponente par."
+        },
+        {
+          "text": "−12",
+          "errorId": "multiplica-base-exponente",
+          "rationale": "Multiplica −3 por 4."
+        },
+        {
+          "text": "12",
+          "errorId": "producto-de-magnitudes",
+          "rationale": "Multiplica 3 por 4."
+        }
+      ],
+      "resolution": "Cuatro factores iguales a −3 se agrupan en dos pares. Cada par vale 9 y 9 · 9 = 81.",
+      "solverCertificate": {
+        "method": "producto repetido",
+        "evidence": "(−3)(−3)(−3)(−3) = 81.",
+        "computedAnswer": "81"
+      },
+      "structure": "Potencia par de base entera negativa."
+    },
+    {
+      "slotId": "M1-16",
+      "id": "m1-text-16",
+      "eje": "numeros",
+      "contenido": "Potencias y raíces enésimas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "familyId": "m1-exponentes",
+      "mode": "cancelacion",
+      "stem": "¿Qué potencia resulta al simplificar el cociente indicado?",
+      "data": "$b^{13}/b^5$, con $b>1$.",
+      "answer": "$b^8$",
+      "distractors": [
+        {
+          "text": "$b^{18}$",
+          "errorId": "suma-exponentes",
+          "rationale": "Aplica la regla del producto al cociente."
+        },
+        {
+          "text": "$b^{-8}$",
+          "errorId": "resta-invertida",
+          "rationale": "Resta 13 al exponente 5."
+        },
+        {
+          "text": "$b^{65}$",
+          "errorId": "multiplica-exponentes",
+          "rationale": "Multiplica los exponentes como en una potencia de potencia."
+        }
+      ],
+      "resolution": "Cinco factores b del numerador se cancelan contra los cinco del denominador. Quedan ocho factores b.",
+      "solverCertificate": {
+        "method": "cancelación multiplicativa",
+        "evidence": "b⁸ · b⁵ = b¹³ y b > 1 garantiza que las cuatro potencias son distintas.",
+        "computedAnswer": "$b^8$"
+      },
+      "structure": "Cancelación de factores de igual base."
+    },
+    {
+      "slotId": "M1-17",
+      "id": "m1-text-17",
+      "eje": "numeros",
+      "contenido": "Potencias y raíces enésimas",
+      "habilidad": "representar",
+      "dificultad": 3,
+      "familyId": "m1-raices",
+      "mode": "potencia",
+      "stem": "¿Qué igualdad expresa esa relación?",
+      "data": "La letra $r$ representa la raíz cuarta positiva de 19.",
+      "answer": "$r^4=19$",
+      "distractors": [
+        {
+          "text": "$19^4=r$",
+          "errorId": "intercambia-base",
+          "rationale": "Eleva el radicando en vez de la raíz."
+        },
+        {
+          "text": "$4r=19$",
+          "errorId": "indice-como-factor",
+          "rationale": "Confunde cuarta potencia con cuádruplo."
+        },
+        {
+          "text": "$r^{19}=4$",
+          "errorId": "intercambia-indice",
+          "rationale": "Intercambia el índice y el radicando."
+        }
+      ],
+      "resolution": "La raíz cuarta positiva de 19 es el número positivo cuya cuarta potencia vale 19.",
+      "solverCertificate": {
+        "method": "definición de raíz principal",
+        "evidence": "Al elevar ambos lados de r = 19^(1/4) a la cuarta potencia se obtiene r⁴ = 19.",
+        "computedAnswer": "$r^4=19$"
+      },
+      "structure": "Correspondencia entre raíz cuarta principal y potencia natural."
+    },
+    {
+      "slotId": "M1-18",
+      "id": "m1-text-18",
+      "eje": "numeros",
+      "contenido": "Potencias y raíces enésimas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "familyId": "m1-exponentes",
+      "mode": "agrupacion",
+      "stem": "¿Cuántas carpetas utiliza el archivo?",
+      "data": "Un archivo reúne $3^7$ fotogramas y los guarda en carpetas de $3^4$ fotogramas cada una. Todas quedan llenas.",
+      "answer": "27 carpetas",
+      "distractors": [
+        {
+          "text": "3 carpetas",
+          "errorId": "solo-exponente",
+          "rationale": "Informa la diferencia de exponentes como cantidad de carpetas."
+        },
+        {
+          "text": "81 carpetas",
+          "errorId": "tamano-de-grupo",
+          "rationale": "Informa el número de fotogramas por carpeta."
+        },
+        {
+          "text": "2 187 carpetas",
+          "errorId": "total-sin-dividir",
+          "rationale": "Toma el total de fotogramas como total de carpetas."
+        }
+      ],
+      "resolution": "La cantidad de carpetas es 3⁷/3⁴ = 3³. Por lo tanto se llenan 27 carpetas.",
+      "solverCertificate": {
+        "method": "partición en bloques iguales",
+        "evidence": "27 · 81 = 2 187 = 3⁷.",
+        "computedAnswer": "27 carpetas"
+      },
+      "structure": "Reparto en grupos iguales de un total expresado como potencia."
+    },
+    {
+      "slotId": "M1-19",
+      "id": "m1-text-19",
+      "eje": "numeros",
+      "contenido": "Potencias y raíces enésimas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 4,
+      "familyId": "m1-raices",
+      "mode": "extraccion",
+      "stem": "¿Qué expresión se obtiene al extraer todos los factores cúbicos perfectos del producto indicado?",
+      "data": "$\\sqrt[3]{12}\\cdot\\sqrt[3]{36}$",
+      "answer": "$6\\sqrt[3]{2}$",
+      "distractors": [
+        {
+          "text": "$\\sqrt[3]{48}$",
+          "errorId": "suma-radicandos",
+          "rationale": "Suma 12 y 36 bajo un solo radical."
+        },
+        {
+          "text": "$216\\sqrt[3]{2}$",
+          "errorId": "extrae-cubo-entero",
+          "rationale": "Extrae 216 sin tomar su raíz cúbica."
+        },
+        {
+          "text": "$12$",
+          "errorId": "omite-raiz-restante",
+          "rationale": "Multiplica el factor extraído 6 por el radicando 2 como si este también estuviera fuera del radical."
+        }
+      ],
+      "resolution": "El producto de los radicandos es 432. Como 432 = 216 · 2 = 6³ · 2, se extrae 6 y queda la raíz cúbica de 2.",
+      "solverCertificate": {
+        "method": "potencia de comprobación",
+        "evidence": "El cubo del producto original es 12 · 36 = 432. También (6 · ∛2)³ = 216 · 2 = 432.",
+        "computedAnswer": "$6\\sqrt[3]{2}$"
+      },
+      "structure": "Producto de raíces cúbicas y extracción de un cubo perfecto."
+    },
+    {
+      "slotId": "M1-20",
+      "id": "m1-text-20",
+      "eje": "numeros",
+      "contenido": "Potencias y raíces enésimas",
+      "habilidad": "argumentar",
+      "dificultad": 4,
+      "familyId": "m1-raices",
+      "mode": "contraejemplo",
+      "stem": "¿Qué par de valores permite refutarla?",
+      "data": "Se propone la igualdad $\\sqrt{u+v}=\\sqrt u+\\sqrt v$ para todos los números reales no negativos $u$ y $v$.",
+      "answer": "$(u;v)=(9;16)$",
+      "distractors": [
+        {
+          "text": "$(u;v)=(0;16)$",
+          "errorId": "primer-radicando-nulo",
+          "rationale": "Ambos lados valen 4."
+        },
+        {
+          "text": "$(u;v)=(9;0)$",
+          "errorId": "segundo-radicando-nulo",
+          "rationale": "Ambos lados valen 3."
+        },
+        {
+          "text": "$(u;v)=(0;0)$",
+          "errorId": "par-nulo",
+          "rationale": "Ambos lados valen 0."
+        }
+      ],
+      "resolution": "Con u = 9 y v = 16, el lado izquierdo vale 5 y el derecho vale 7. Un solo par que produzca valores distintos refuta la regla general.",
+      "solverCertificate": {
+        "method": "sustitución en los cuatro pares",
+        "evidence": "9 + 16 = 25, pero (3 + 4)² = 49. En los otros tres pares al menos un sumando es cero.",
+        "computedAnswer": "$(u;v)=(9;16)$"
+      },
+      "structure": "Selección de un contraejemplo entre pares que incluyen casos de igualdad."
+    },
+    {
+      "slotId": "M1-21",
+      "id": "m1-text-21",
+      "eje": "numeros",
+      "contenido": "Potencias y raíces enésimas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "familyId": "m1-raices",
+      "mode": "acotacion",
+      "stem": "¿Entre qué enteros consecutivos se encuentra esta raíz?",
+      "data": "$\\sqrt[3]{145}$",
+      "answer": "5 y 6",
+      "distractors": [
+        {
+          "text": "4 y 5",
+          "errorId": "intervalo-previo",
+          "rationale": "Coloca la raíz a la izquierda de 5 pese a que 5³ = 125."
+        },
+        {
+          "text": "6 y 7",
+          "errorId": "intervalo-siguiente",
+          "rationale": "Supera la cota dada por 6³ = 216."
+        },
+        {
+          "text": "12 y 13",
+          "errorId": "indice-dos",
+          "rationale": "Acota la raíz cuadrada de 145."
+        }
+      ],
+      "resolution": "Los cubos consecutivos 125 y 216 encierran a 145. Por ello la raíz cúbica está entre 5 y 6.",
+      "solverCertificate": {
+        "method": "monotonía del cubo",
+        "evidence": "5³ < 145 < 6³.",
+        "computedAnswer": "5 y 6"
+      },
+      "structure": "Ubicación de una raíz entre dos enteros consecutivos."
+    },
+    {
+      "slotId": "M1-22",
+      "id": "m1-text-22",
+      "eje": "algebra_y_funciones",
+      "contenido": "Expresiones algebraicas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 1,
+      "familyId": "m1-expresiones-lineales",
+      "mode": "reduccion",
+      "stem": "¿Cómo queda la expresión indicada después de reunir los términos semejantes?",
+      "data": "$11t+4-7t+2t$",
+      "answer": "$6t+4$",
+      "distractors": [
+        {
+          "text": "$10t$",
+          "errorId": "absorbe-constante",
+          "rationale": "Incluye el término 4 entre los coeficientes de t."
+        },
+        {
+          "text": "$20t+4$",
+          "errorId": "pierde-resta",
+          "rationale": "Suma los tres coeficientes en valor absoluto."
+        },
+        {
+          "text": "$2t+4$",
+          "errorId": "resta-ultimo",
+          "rationale": "Trata +2t como −2t."
+        }
+      ],
+      "resolution": "El coeficiente de t es 11 − 7 + 2 = 6. El término independiente sigue siendo 4.",
+      "solverCertificate": {
+        "method": "identidad de polinomios",
+        "evidence": "Los coeficientes de los grados 1 y 0 son respectivamente 6 y 4.",
+        "computedAnswer": "$6t+4$"
+      },
+      "structure": "Suma de coeficientes con término independiente."
+    },
+    {
+      "slotId": "M1-23",
+      "id": "m1-text-23",
+      "eje": "algebra_y_funciones",
+      "contenido": "Expresiones algebraicas",
+      "habilidad": "representar",
+      "dificultad": 2,
+      "familyId": "m1-expresiones-lineales",
+      "mode": "traduccion",
+      "stem": "¿Qué expresión representa la cantidad que se donará?",
+      "data": "El estante superior contiene $s$ cuadernos y el inferior contiene $i$ cuadernos, con $s>i$. Una donación traerá el triple de los cuadernos que le faltan al estante inferior para igualar al superior.",
+      "answer": "$3(s-i)$",
+      "distractors": [
+        {
+          "text": "$3s-i$",
+          "errorId": "multiplica-un-termino",
+          "rationale": "Triplica solo la cantidad del estante superior antes de descontar la del inferior."
+        },
+        {
+          "text": "$3(i-s)$",
+          "errorId": "invierte-diferencia",
+          "rationale": "Cambia el sentido de la diferencia."
+        },
+        {
+          "text": "$3(s+i)$",
+          "errorId": "usa-total",
+          "rationale": "Triplica el total guardado."
+        }
+      ],
+      "resolution": "Para igualar ambos estantes faltan s − i cuadernos abajo. El triple de esa diferencia es 3(s − i).",
+      "solverCertificate": {
+        "method": "traducción y sustitución",
+        "evidence": "Con s = 8 e i = 5 faltan 3 cuadernos y se donan 9. Las otras opciones producirían 19, −9 y 39.",
+        "computedAnswer": "$3(s-i)$"
+      },
+      "structure": "Triple de una diferencia con orden especificado."
+    },
+    {
+      "slotId": "M1-24",
+      "id": "m1-text-24",
+      "eje": "algebra_y_funciones",
+      "contenido": "Expresiones algebraicas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "familyId": "m1-expresiones-algebraicas",
+      "mode": "factor-comun",
+      "stem": "Para evaluar esta expresión, se quiere extraer primero el mayor factor monomial común con coeficiente positivo. ¿Qué factorización y qué resultado corresponden?",
+      "data": "Expresión $14z^2-21z$, con $z=3$.",
+      "answer": "$7z(2z-3)$ y 63",
+      "distractors": [
+        {
+          "text": "$7z(2z-21)$ y −315",
+          "errorId": "divide-parcialmente",
+          "rationale": "No divide el coeficiente 21 al extraer 7z."
+        },
+        {
+          "text": "$7z(2z-3)$ y 21",
+          "errorId": "omite-factor-al-evaluar",
+          "rationale": "Evalúa el primer factor y omite multiplicar por el segundo."
+        },
+        {
+          "text": "$7z(2z+3)$ y 189",
+          "errorId": "cambia-signo",
+          "rationale": "Reemplaza la resta por una suma."
+        }
+      ],
+      "resolution": "El factor común es 7z. Al dividir cada término por 7z se obtiene 2z − 3. Para z = 3 el producto es 21 · 3 = 63.",
+      "solverCertificate": {
+        "method": "expansión y sustitución",
+        "evidence": "7z(2z − 3) = 14z² − 21z. En z = 3 se obtiene 126 − 63 = 63.",
+        "computedAnswer": "$7z(2z-3)$ y 63"
+      },
+      "structure": "Factorización con factor numérico y literal antes de evaluar."
+    },
+    {
+      "slotId": "M1-25",
+      "id": "m1-text-25",
+      "eje": "algebra_y_funciones",
+      "contenido": "Expresiones algebraicas",
+      "habilidad": "argumentar",
+      "dificultad": 4,
+      "familyId": "m1-expresiones-algebraicas",
+      "mode": "primer-error",
+      "stem": "Para simplificar $4(2x-1)-3(x+2)$, Sofía escribe los tres pasos que siguen. ¿Dónde aparece la primera transformación inválida y por qué?",
+      "data": "1. $8x-4-3(x+2)$\n2. $8x-4-3x+6$\n3. $5x+2$",
+      "answer": "En el paso 2, porque al multiplicar −3 por 2 debe quedar −6.",
+      "distractors": [
+        {
+          "text": "En el paso 1, porque 4 por 2x debe quedar 6x.",
+          "errorId": "suma-al-distribuir",
+          "rationale": "Suma los coeficientes 4 y 2 en vez de multiplicarlos."
+        },
+        {
+          "text": "En el paso 2, porque el término −3x debería ser positivo.",
+          "errorId": "signo-del-termino-lineal",
+          "rationale": "Cambia el signo de −3 · x."
+        },
+        {
+          "text": "En el paso 3, porque 8x − 3x debe quedar 5.",
+          "errorId": "suprime-variable",
+          "rationale": "Elimina la variable al restar términos semejantes."
+        }
+      ],
+      "resolution": "El primer paso distribuye correctamente el 4. La segunda distribución debe producir −3x − 6. El paso 3 reúne bien los términos de la línea 2, que ya contiene el error.",
+      "solverCertificate": {
+        "method": "revisión en x = 0",
+        "evidence": "La expresión inicial y el paso 1 dan −10 en x = 0. Los pasos 2 y 3 dan 2. El cambio de signo de la constante ocurre en el paso 2.",
+        "computedAnswer": "En el paso 2, porque al multiplicar −3 por 2 debe quedar −6."
+      },
+      "structure": "Revisión secuencial de una distribución seguida por reducción."
+    },
+    {
+      "slotId": "M1-26",
+      "id": "m1-text-26",
+      "eje": "algebra_y_funciones",
+      "contenido": "Proporcionalidad",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "familyId": "m1-proporcionalidad-directa",
+      "mode": "tabla",
+      "stem": "Una guillotina corta tiras idénticas a ritmo constante. Si la cantidad de tiras es directamente proporcional al tiempo de funcionamiento, ¿qué número completa la tabla?",
+      "data": "| Tiempo (min) | Tiras cortadas |\n| ---: | ---: |\n| 4 | 26 |\n| 10 | 65 |\n| 16 | ? |",
+      "answer": "104",
+      "distractors": [
+        {
+          "text": "71",
+          "errorId": "conserva-diferencia",
+          "rationale": "Aumenta 65 en los 6 minutos adicionales como si la tasa fuera una tira por minuto."
+        },
+        {
+          "text": "130",
+          "errorId": "duplica-tiempo",
+          "rationale": "Duplica 65 como si 16 minutos fueran el doble de 10."
+        },
+        {
+          "text": "39",
+          "errorId": "solo-incremento",
+          "rationale": "Cuenta las tiras de los seis minutos posteriores al minuto 10."
+        }
+      ],
+      "resolution": "La máquina corta 26/4 = 6,5 tiras por minuto. En 16 minutos corta 16 · 6,5 = 104 tiras.",
+      "solverCertificate": {
+        "method": "cociente constante",
+        "evidence": "26/4 = 65/10 = 104/16.",
+        "computedAnswer": "104"
+      },
+      "structure": "Completar una celda usando una tasa de producción fija."
+    },
+    {
+      "slotId": "M1-27",
+      "id": "m1-text-27",
+      "eje": "algebra_y_funciones",
+      "contenido": "Proporcionalidad",
+      "habilidad": "modelar",
+      "dificultad": 3,
+      "familyId": "m1-trabajo",
+      "mode": "tiempo",
+      "stem": "¿Qué regla da la duración $T(n)$ en minutos?",
+      "data": "Cuatro escáneres iguales tardan 30 minutos en digitalizar un lote. Se reparte el mismo trabajo por igual entre $n$ escáneres, todos con el mismo ritmo constante, sin tiempos de espera.",
+      "answer": "$T(n)=120/n$",
+      "distractors": [
+        {
+          "text": "$T(n)=30n/4$",
+          "errorId": "proporcion-directa",
+          "rationale": "Conserva el cociente de tiempo y cantidad de equipos."
+        },
+        {
+          "text": "$T(n)=30/n$",
+          "errorId": "usa-tiempo-de-un-equipo",
+          "rationale": "Trata los 30 minutos de cuatro escáneres como el trabajo total de un solo escáner."
+        },
+        {
+          "text": "$T(n)=34-n$",
+          "errorId": "compensa-por-resta",
+          "rationale": "Reduce la duración en un minuto por cada escáner adicional."
+        }
+      ],
+      "resolution": "El trabajo del lote equivale a 4 · 30 = 120 minutos de un escáner. Con n equipos se cumple n · T(n) = 120.",
+      "solverCertificate": {
+        "method": "producto constante",
+        "evidence": "T(4) = 30 y T(8) = 15. De las reglas dadas solo 120/n conserva los 120 escáner-minutos.",
+        "computedAnswer": "$T(n)=120/n$"
+      },
+      "structure": "Volumen fijo de trabajo y recursos de igual rendimiento."
+    },
+    {
+      "slotId": "M1-28",
+      "id": "m1-text-28",
+      "eje": "algebra_y_funciones",
+      "contenido": "Proporcionalidad",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "familyId": "m1-mezclas-proporcionales",
+      "mode": "ajuste",
+      "stem": "¿Qué volumen adicional de agua mantiene la proporción del tinte original?",
+      "data": "Un tinte contiene 12 mL de concentrado y 30 mL de agua. Se añaden 8 mL de concentrado.",
+      "answer": "20 mL",
+      "distractors": [
+        {
+          "text": "50 mL",
+          "errorId": "total-de-agua",
+          "rationale": "Informa toda el agua que tendrá la mezcla final."
+        },
+        {
+          "text": "8 mL",
+          "errorId": "suma-igual",
+          "rationale": "Suma el mismo volumen de ambos componentes."
+        },
+        {
+          "text": "3,2 mL",
+          "errorId": "razon-invertida",
+          "rationale": "Multiplica los 8 mL nuevos por 12/30."
+        }
+      ],
+      "resolution": "Cada mL de concentrado requiere 30/12 = 2,5 mL de agua. Para los 8 mL nuevos se necesitan 20 mL adicionales.",
+      "solverCertificate": {
+        "method": "igualdad de razones",
+        "evidence": "12/30 = (12 + 8)/(30 + 20) = 2/5.",
+        "computedAnswer": "20 mL"
+      },
+      "structure": "Recálculo de agua tras agregar concentrado en una mezcla de razón fija."
+    },
+    {
+      "slotId": "M1-29",
+      "id": "m1-text-29",
+      "eje": "algebra_y_funciones",
+      "contenido": "Ecuaciones e inecuaciones de primer grado",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "familyId": "m1-ecuaciones-lineales",
+      "mode": "dos-miembros",
+      "stem": "¿Qué valor de $x$ satisface esta ecuación?",
+      "data": "$9x-11=4x+24$",
+      "answer": "7",
+      "distractors": [
+        {
+          "text": "2,6",
+          "errorId": "resta-constantes",
+          "rationale": "Forma la división (24 − 11)/5."
+        },
+        {
+          "text": "−7",
+          "errorId": "invierte-diferencia",
+          "rationale": "Deja el coeficiente 5 pero cambia el signo de 35."
+        },
+        {
+          "text": "35",
+          "errorId": "omite-divisor",
+          "rationale": "Agrupa correctamente los términos y se detiene en 5x = 35."
+        }
+      ],
+      "resolution": "Restar 4x a ambos miembros da 5x − 11 = 24. Sumando 11 y dividiendo por 5 se obtiene x = 7.",
+      "solverCertificate": {
+        "method": "sustitución y unicidad",
+        "evidence": "En x = 7 ambos lados valen 52. La diferencia entre los miembros es lineal con pendiente 5.",
+        "computedAnswer": "7"
+      },
+      "structure": "Ecuación con coeficientes distintos en los dos miembros."
+    },
+    {
+      "slotId": "M1-30",
+      "id": "m1-text-30",
+      "eje": "algebra_y_funciones",
+      "contenido": "Ecuaciones e inecuaciones de primer grado",
+      "habilidad": "modelar",
+      "dificultad": 3,
+      "familyId": "m1-tarifas",
+      "mode": "presupuesto",
+      "stem": "¿Qué inecuación describe los pedidos que puede pagar?",
+      "data": "Una agrupación dispone de 31 000 pesos para imprimir $n$ estampas. La imprenta cobra 4 000 pesos de preparación y 900 pesos por cada estampa.",
+      "answer": "$4\\,000+900n\\le 31\\,000$",
+      "distractors": [
+        {
+          "text": "$4\\,000+900n\\ge 31\\,000$",
+          "errorId": "invierte-tope",
+          "rationale": "Exige gastar como mínimo el presupuesto."
+        },
+        {
+          "text": "$(4\\,000+900)n\\le 31\\,000$",
+          "errorId": "cobra-fijo-por-unidad",
+          "rationale": "Multiplica el cargo de preparación por la cantidad de estampas."
+        },
+        {
+          "text": "$4\\,000+900n<31\\,000$",
+          "errorId": "excluye-igualdad",
+          "rationale": "Excluye el pedido que usa exactamente los fondos disponibles."
+        }
+      ],
+      "resolution": "El pedido cuesta 4 000 + 900n pesos. Se puede pagar si el costo es menor o igual que 31 000.",
+      "solverCertificate": {
+        "method": "evaluación del borde",
+        "evidence": "30 estampas cuestan exactamente 31 000 pesos y son admisibles. Una estampa cuesta 4 900 pesos. Por otro lado, 31 estampas cuestan 31 900 pesos.",
+        "computedAnswer": "$4\\,000+900n\\le 31\\,000$"
+      },
+      "structure": "Presupuesto inclusivo con preparación fija y precio por estampa."
+    },
+    {
+      "slotId": "M1-31",
+      "id": "m1-text-31",
+      "eje": "algebra_y_funciones",
+      "contenido": "Ecuaciones e inecuaciones de primer grado",
+      "habilidad": "representar",
+      "dificultad": 3,
+      "familyId": "m1-inecuaciones-lineales",
+      "mode": "intervalo",
+      "stem": "¿Cuál descripción verbal recoge todas las posiciones admitidas?",
+      "data": "La posición $p$, expresada en metros, cumple $-3<p\\le 2$.",
+      "answer": "Mayores que −3 m y menores o iguales que 2 m.",
+      "distractors": [
+        {
+          "text": "Mayores o iguales que −3 m y menores que 2 m.",
+          "errorId": "invierte-extremos",
+          "rationale": "Incluye el extremo izquierdo y excluye el derecho."
+        },
+        {
+          "text": "Mayores que −3 m y menores que 2 m.",
+          "errorId": "abre-ambos",
+          "rationale": "Excluye el 2 aunque satisface la restricción."
+        },
+        {
+          "text": "Mayores o iguales que −3 m y menores o iguales que 2 m.",
+          "errorId": "cierra-ambos",
+          "rationale": "Incluye −3 aunque el extremo izquierdo es estricto."
+        }
+      ],
+      "resolution": "El signo estricto a la izquierda excluye −3. A la derecha, el signo menor o igual incluye 2. Se admiten también todas las posiciones intermedias.",
+      "solverCertificate": {
+        "method": "extremos e interior",
+        "evidence": "−3 queda fuera, 0 y 2 quedan dentro. Esa combinación distingue la respuesta de las otras tres.",
+        "computedAnswer": "Mayores que −3 m y menores o iguales que 2 m."
+      },
+      "structure": "Lectura de una restricción doble sobre números reales."
+    },
+    {
+      "slotId": "M1-32",
+      "id": "m1-text-32",
+      "eje": "algebra_y_funciones",
+      "contenido": "Ecuaciones e inecuaciones de primer grado",
+      "habilidad": "resolver_problemas",
+      "dificultad": 4,
+      "familyId": "m1-tarifas",
+      "mode": "alcance",
+      "stem": "¿Cuántas piezas completas puede terminar manteniendo el tiempo acumulado estrictamente por debajo del límite?",
+      "data": "Un torno detiene la sesión si el tiempo acumulado llega a 92 minutos. El ajuste inicial ocupa 12 minutos y cada pieza completa requiere 8 minutos más.",
+      "answer": "9 piezas",
+      "distractors": [
+        {
+          "text": "10 piezas",
+          "errorId": "admite-igualdad",
+          "rationale": "Acepta los 92 minutos exactos."
+        },
+        {
+          "text": "11 piezas",
+          "errorId": "omite-ajuste",
+          "rationale": "Divide 92 por 8 sin descontar la preparación."
+        },
+        {
+          "text": "8 piezas",
+          "errorId": "resta-doble",
+          "rationale": "Obtiene nueve como último valor permitido y retrocede una pieza adicional."
+        }
+      ],
+      "resolution": "La condición 12 + 8n < 92 equivale a n < 10. El mayor entero admisible es 9.",
+      "solverCertificate": {
+        "method": "prueba de frontera",
+        "evidence": "Con 9 piezas se acumulan 84 minutos. Con 10 se alcanzan los 92.",
+        "computedAnswer": "9 piezas"
+      },
+      "structure": "Máximo entero bajo una cota estricta exactamente alcanzable."
+    },
+    {
+      "slotId": "M1-33",
+      "id": "m1-text-33",
+      "eje": "algebra_y_funciones",
+      "contenido": "Sistemas de ecuaciones lineales (2×2)",
+      "habilidad": "modelar",
+      "dificultad": 3,
+      "familyId": "m1-balances",
+      "mode": "mezcla",
+      "stem": "¿Qué par de ecuaciones modela la compra de arcilla?",
+      "data": "Para un mural se compran 14 kg de arcilla entre blanca y roja por 29 200 pesos en total. La blanca cuesta 1 800 pesos por kilogramo y la roja, 2 600. Las variables $b$ y $r$ representan los kilogramos de arcilla blanca y roja, respectivamente.",
+      "answer": "$b+r=14$ y $1800b+2600r=29\\,200$",
+      "distractors": [
+        {
+          "text": "$b+r=14$ y $2600b+1800r=29\\,200$",
+          "errorId": "intercambia-costos",
+          "rationale": "Asigna a cada arcilla el precio de la otra."
+        },
+        {
+          "text": "$b+r=29\\,200$ y $1800b+2600r=14$",
+          "errorId": "intercambia-totales",
+          "rationale": "Intercambia el total de pesos con la masa total."
+        },
+        {
+          "text": "$b-r=14$ y $1800b+2600r=29\\,200$",
+          "errorId": "diferencia-de-masas",
+          "rationale": "Modela como diferencia la masa total."
+        }
+      ],
+      "resolution": "Los kilogramos se suman para dar 14. La suma de los dos productos de precio por masa debe dar 29 200 pesos.",
+      "solverCertificate": {
+        "method": "balance en dos unidades",
+        "evidence": "b = 9 y r = 5 dan 14 kg y 16 200 + 13 000 = 29 200 pesos. Los precios distintos determinan una única composición.",
+        "computedAnswer": "$b+r=14$ y $1800b+2600r=29\\,200$"
+      },
+      "structure": "Sistema de cantidad total y costo ponderado de dos insumos."
+    },
+    {
+      "slotId": "M1-34",
+      "id": "m1-text-34",
+      "eje": "algebra_y_funciones",
+      "contenido": "Sistemas de ecuaciones lineales (2×2)",
+      "habilidad": "resolver_problemas",
+      "dificultad": 4,
+      "familyId": "m1-balances",
+      "mode": "diferencia",
+      "stem": "Las variables $u$ y $v$ satisfacen simultáneamente las ecuaciones de abajo. ¿Cuánto vale $v-u$?",
+      "data": "$3u+2v=34$\n\n$2u-v=4$",
+      "answer": "2",
+      "distractors": [
+        {
+          "text": "−2",
+          "errorId": "orden-invertido",
+          "rationale": "Calcula u − v."
+        },
+        {
+          "text": "14",
+          "errorId": "suma-de-soluciones",
+          "rationale": "Suma los valores de u y v."
+        },
+        {
+          "text": "8",
+          "errorId": "solo-segunda-variable",
+          "rationale": "Entrega v sin descontar u."
+        }
+      ],
+      "resolution": "De la segunda ecuación resulta v = 2u − 4. Al sustituir en la primera se obtiene 7u − 8 = 34. Por tanto u = 6, v = 8 y v − u = 2.",
+      "solverCertificate": {
+        "method": "sustitución en ambas ecuaciones",
+        "evidence": "3 · 6 + 2 · 8 = 34 y 2 · 6 − 8 = 4. El determinante −7 es distinto de cero.",
+        "computedAnswer": "2"
+      },
+      "structure": "Sistema no triangular y diferencia dirigida de las incógnitas."
+    },
+    {
+      "slotId": "M1-36",
+      "id": "m1-text-36",
+      "eje": "algebra_y_funciones",
+      "contenido": "Función lineal y afín",
+      "habilidad": "modelar",
+      "dificultad": 3,
+      "familyId": "m1-tarifas",
+      "mode": "pendiente",
+      "stem": "Durante una prueba se regula la tensión de un hilo en función del desplazamiento de una mordaza. El modelo $F(d)$ es afín. ¿Qué regla reproduce las mediciones de la tabla?",
+      "data": "| Desplazamiento $d$ (mm) | Tensión (N) |\n| ---: | ---: |\n| 2 | 19 |\n| 7 | 39 |",
+      "answer": "$F(d)=4d+11$",
+      "distractors": [
+        {
+          "text": "$F(d)=4d+19$",
+          "errorId": "primer-valor-como-intercepto",
+          "rationale": "Toma la tensión a 2 mm como tensión a 0 mm."
+        },
+        {
+          "text": "$F(d)=11d+4$",
+          "errorId": "intercambia-parametros",
+          "rationale": "Coloca la ordenada al origen como pendiente."
+        },
+        {
+          "text": "$F(d)=20d-21$",
+          "errorId": "omite-cambio-horizontal",
+          "rationale": "Usa el aumento de tensión 20 como pendiente sin dividirlo por 5."
+        }
+      ],
+      "resolution": "La tensión aumenta 20 N en 5 mm, a razón de 4 N por mm. Al restar 2 · 4 de la medición de 19 N queda un valor inicial de 11 N.",
+      "solverCertificate": {
+        "method": "interpolación afín",
+        "evidence": "4 · 2 + 11 = 19 y 4 · 7 + 11 = 39. Dos entradas distintas determinan la regla afín.",
+        "computedAnswer": "$F(d)=4d+11$"
+      },
+      "structure": "Reconstrucción de pendiente y ordenada a partir de dos observaciones."
+    },
+    {
+      "slotId": "M1-38",
+      "id": "m1-text-38",
+      "eje": "algebra_y_funciones",
+      "contenido": "Función cuadrática",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "familyId": "m1-cuadraticas",
+      "mode": "preimagenes",
+      "stem": "¿Cuáles son todas las preimágenes de 6?",
+      "data": "Una función está definida para todo real por $g(x)=x^2-3x-4$.",
+      "answer": "−2 y 5",
+      "distractors": [
+        {
+          "text": "−1 y 4",
+          "errorId": "busca-ceros",
+          "rationale": "Factoriza g(x) sin restar 6."
+        },
+        {
+          "text": "−5 y 2",
+          "errorId": "cambia-signos",
+          "rationale": "Informa las constantes de los factores en vez de sus ceros."
+        },
+        {
+          "text": "2 y 5",
+          "errorId": "descarta-signo",
+          "rationale": "Cambia a positivo el valor de la preimagen negativa."
+        }
+      ],
+      "resolution": "La ecuación g(x) = 6 equivale a x² − 3x − 10 = 0. Al factorizar queda (x + 2)(x − 5) = 0, así que las preimágenes son −2 y 5.",
+      "solverCertificate": {
+        "method": "factorización y sustitución",
+        "evidence": "g(−2) = 4 + 6 − 4 = 6 y g(5) = 25 − 15 − 4 = 6. Los dos factores lineales agotan las soluciones.",
+        "computedAnswer": "−2 y 5"
+      },
+      "structure": "Preimágenes distintas de un valor no nulo."
+    },
+    {
+      "slotId": "M1-40",
+      "id": "m1-text-40",
+      "eje": "algebra_y_funciones",
+      "contenido": "Función cuadrática",
+      "habilidad": "resolver_problemas",
+      "dificultad": 5,
+      "familyId": "m1-cuadraticas",
+      "mode": "maximo-entero",
+      "stem": "¿Cuál es la mayor ganancia diaria posible según el modelo?",
+      "data": "Un taller puede abrir entre 2 y 9 puestos de trabajo, ambos extremos incluidos. Si abre $n$ puestos, estima una ganancia diaria de $G(n)=-3n^2+34n+7$ miles de pesos.",
+      "answer": "103 mil pesos",
+      "distractors": [
+        {
+          "text": "102 mil pesos",
+          "errorId": "redondea-hacia-abajo",
+          "rationale": "Evalúa el entero inmediatamente inferior al vértice y omite el superior."
+        },
+        {
+          "text": "103⅓ mil pesos",
+          "errorId": "vertice-continuo",
+          "rationale": "Usa el valor de la función en 17/3, cantidad de puestos inadmisible."
+        },
+        {
+          "text": "70 mil pesos",
+          "errorId": "usa-extremo-superior",
+          "rationale": "Elige el máximo número de puestos, n = 9."
+        }
+      ],
+      "resolution": "La parábola abre hacia abajo y su eje está en n = 17/3. Los mejores candidatos enteros son 5 y 6. Producen 102 y 103 miles de pesos, respectivamente.",
+      "solverCertificate": {
+        "method": "enumeración del dominio",
+        "evidence": "Para n = 2, 3, 4, 5, 6, 7, 8 y 9 las ganancias en miles son 63, 82, 95, 102, 103, 98, 87 y 70.",
+        "computedAnswer": "103 mil pesos"
+      },
+      "structure": "Evaluación de los enteros adyacentes al vértice de una cuadrática cóncava."
+    },
+    {
+      "slotId": "M1-41",
+      "id": "m1-text-41",
+      "eje": "algebra_y_funciones",
+      "contenido": "Función cuadrática",
+      "habilidad": "argumentar",
+      "dificultad": 5,
+      "familyId": "m1-cuadraticas",
+      "mode": "crecimiento",
+      "stem": "¿Qué afirmación identifica y justifica el intervalo máximo en que $h$ es estrictamente creciente?",
+      "data": "La función $h(x)=-2(x+3)^2+5$ está definida en los reales.",
+      "answer": "Crece hasta x = −3 inclusive. Al aproximarse a −3 desde la izquierda, el cuadrado disminuye y multiplicarlo por −2 hace aumentar el resultado.",
+      "distractors": [
+        {
+          "text": "Crece desde x = −3 en adelante. A la derecha del vértice aumenta el cuadrado, por lo que también aumenta h.",
+          "errorId": "ignora-coeficiente",
+          "rationale": "Omite la inversión del crecimiento causada por el factor negativo."
+        },
+        {
+          "text": "Crece hasta x = 3 inclusive. El signo negativo del coeficiente deja el tramo creciente a la izquierda de 3.",
+          "errorId": "signo-del-vertice",
+          "rationale": "Lee el cero del paréntesis como 3."
+        },
+        {
+          "text": "Crece hasta x = 5 inclusive. La parábola abre hacia abajo y 5 marca la abscisa del vértice.",
+          "errorId": "confunde-coordenadas",
+          "rationale": "Usa la ordenada del vértice como extremo horizontal."
+        }
+      ],
+      "resolution": "El vértice tiene abscisa −3 y el coeficiente principal es negativo. Para x ≤ −3, al aumentar x disminuye (x + 3)² y aumenta h(x). A la derecha ocurre lo contrario.",
+      "solverCertificate": {
+        "method": "comparación de cuadrados",
+        "evidence": "Si x < y ≤ −3 entonces |x + 3| > |y + 3| y h(x) < h(y). Para y > −3 se cumple h(y) < h(−3) = 5.",
+        "computedAnswer": "Crece hasta x = −3 inclusive. Al aproximarse a −3 desde la izquierda, el cuadrado disminuye y multiplicarlo por −2 hace aumentar el resultado."
+      },
+      "structure": "Concavidad negativa y abscisa de vértice distinta de la ordenada."
+    }
+  ]
+}
