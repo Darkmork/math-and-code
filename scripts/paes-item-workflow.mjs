@@ -29,7 +29,7 @@ const allowedTransitions = {
 };
 
 const itemContentFields = [
-  'author', 'prueba', 'curriculumVersion', 'eje', 'habilidad', 'content', 'format',
+  'author', 'slotId', 'familyId', 'prueba', 'curriculumVersion', 'eje', 'habilidad', 'content', 'format',
   'stem', 'data', 'options', 'correctKey', 'assets', 'representations',
 ];
 const solutionFields = ['resolution', 'distractors'];
@@ -159,6 +159,16 @@ function validateReviews(item, errors) {
       errors.push(`Record reviewer, verdict and evidence for reviews.${role}.`);
     } else if (isAuthor(review.reviewer, author)) {
       errors.push(`The author cannot review their own item in reviews.${role}.`);
+    } else if (role === 'duplicates' && review.comparedItems !== undefined) {
+      const comparisons = review.comparedItems;
+      const identities = Array.isArray(comparisons)
+        ? comparisons.map(peer => `${peer?.itemId ?? ''}@${peer?.version ?? ''}`) : [];
+      if (!Array.isArray(comparisons)
+        || comparisons.some(peer => !isRecord(peer) || !hasText(peer.itemId)
+          || !Number.isInteger(peer.version) || peer.version < 1)
+        || new Set(identities).size !== identities.length) {
+        errors.push('Record distinct itemId and positive version pairs in reviews.duplicates.comparedItems.');
+      }
     }
   }
   if (reviewedStatuses.includes(status)) {
@@ -339,6 +349,9 @@ function validateItemRecord(item, allowDefectiveContent, requireReviewedDigest =
   if (!isRecord(item)) return { valid: false, errors: ['Provide an item record.'] };
 
   if (!hasText(item.itemId)) errors.push('Provide itemId for the item.');
+  for (const field of ['slotId', 'familyId']) {
+    if (item[field] !== undefined && !hasText(item[field])) errors.push(`Provide ${field} as nonblank lineage metadata.`);
+  }
   if (!Number.isInteger(item.version) || item.version < 1) errors.push('Use a positive integer item version.');
   if (!editorialStatuses.includes(item.status)) errors.push('Use a declared editorial status.');
   const curriculum = validateCurriculum(item, errors);

@@ -90,6 +90,14 @@ function expectInvalid(item: unknown, error: RegExp) {
 }
 
 describe('validateItem', () => {
+  it('binds pilot slot and family lineage into the reviewed content digest', () => {
+    const ready = transitionItem({ ...parallel, slotId: 'M1-01', familyId: 'linear-context-01' }, { ...transition, to: 'PROVISIONALLY_CALIBRATED' });
+    const accepted = transitionItem(ready, { ...transition, to: 'APPROVED' });
+    expect(validateItem({ ...accepted, familyId: 'changed-after-review' }, { requireReviewedDigest: true }))
+      .toMatchObject({ valid: false, errors: expect.arrayContaining([expect.stringMatching(/review digest|differs/i)]) });
+    expect(validateItem({ ...accepted, slotId: 'M1-99' }, { requireReviewedDigest: true }))
+      .toMatchObject({ valid: false, errors: expect.arrayContaining([expect.stringMatching(/review digest|differs/i)]) });
+  });
   it('accepts complete draft and approved item records', () => {
     expect(validateItem(draft)).toEqual({ valid: true, errors: [] });
     expect(validateItem(approved)).toEqual({ valid: true, errors: [] });

@@ -12,7 +12,7 @@ Lee la nota canónica en `PARALLEL_REVIEW` o `REVALIDATION`, incluidas `sources`
 
 ## Salida JSON
 
-Devuelve `base` y actualiza exclusivamente `reviews.rights` y `reviews.duplicates` en el frontmatter. Usa tu identidad real para ambos dictámenes. Identifica las fuentes, usos, activos, coincidencias y alcance del corpus en la evidencia correspondiente. El veredicto general toma el de mayor gravedad entre ambos dictámenes con el orden `blocked`, `revise`, `pass`.
+Devuelve `base` y actualiza exclusivamente `reviews.rights` y `reviews.duplicates` en el frontmatter. Usa tu identidad real para ambos dictámenes. Identifica las fuentes, usos, activos, coincidencias y alcance del corpus en la evidencia correspondiente. Para cada coincidencia que el control automático devuelva, registra su `itemId` y `version` exactos en `reviews.duplicates.comparedItems`; una comparación de otra revisión no sirve. El veredicto general toma el de mayor gravedad entre ambos dictámenes con el orden `blocked`, `revise`, `pass`.
 
 ```json
 {
@@ -32,7 +32,7 @@ Devuelve `base` y actualiza exclusivamente `reviews.rights` y `reviews.duplicate
           "required": ["rights", "duplicates"],
           "properties": {
             "rights": { "$ref": "#/$defs/review" },
-            "duplicates": { "$ref": "#/$defs/review" }
+            "duplicates": { "$ref": "#/$defs/duplicateReview" }
           }
         }
       }

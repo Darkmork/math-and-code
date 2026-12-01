@@ -1,5 +1,6 @@
 import { validateSource } from './paes-curriculum.mjs';
 import { validateItem } from './paes-item-workflow.mjs';
+import { runItemValidation } from './paes-item-validation.mjs';
 import { verifyPortableExport } from './paes-obsidian-item.mjs';
 
 const REQUIRED_AXES = ['numeros', 'algebra_y_funciones', 'geometria', 'probabilidad_y_estadistica'];
@@ -25,6 +26,10 @@ export function validatePilotBlueprint(blueprint) {
   if (split.M1 !== 10 || split.M2 !== 10) errors.push('El blueprint debe distribuir exactamente 10 cupos M1 y 10 cupos M2.');
   const ids = slots.map((slot) => slot?.slotId);
   if (ids.some((id) => !nonEmpty(id)) || new Set(ids).size !== ids.length) errors.push('Cada cupo debe tener un slotId único y no vacío.');
+  const families = slots.map((slot) => slot?.familyId);
+  if (families.some((id) => !nonEmpty(id)) || new Set(families).size !== families.length) {
+    errors.push('Cada cupo debe declarar un familyId único y no vacío.');
+  }
   if (!constraints || typeof constraints !== 'object' || Array.isArray(constraints)) {
     errors.push('El blueprint debe declarar constraints obligatorias.');
   } else {
@@ -82,6 +87,7 @@ export function auditPilot(items, blueprint) {
   const occupied = new Set();
   const seenFamilies = new Map();
   const seenItemIds = new Set();
+  const corpus = records.filter(record => record && typeof record === 'object');
 
   const split = countBy(records.map((item) => item?.prueba));
   if (records.length < 20) errors.push(`Faltan ${20 - records.length} ítems para completar los 20 cupos del piloto.`);
@@ -128,6 +134,17 @@ export function auditPilot(items, blueprint) {
       if (review?.reviewer === item?.author) errors.push(`${label}: autoaprobación detectada en la revisión ${role}.`);
     }
 
+    const screening = runItemValidation(item, corpus);
+    for (const error of screening.errors) errors.push(`${label}: validación matemática bloqueada (${error}).`);
+    for (const match of screening.duplicateMatches) {
+      const comparisons = item?.reviews?.duplicates?.comparedItems;
+      const adjudicated = Array.isArray(comparisons) && comparisons.some(peer =>
+        peer?.itemId === match.itemId && peer?.version === match.version);
+      if (!adjudicated) {
+        errors.push(`${label}: coincidencia duplicada no resuelta con ${match.itemId} v${match.version} (${match.reasons.join(', ')}).`);
+      }
+    }
+
     if (!Array.isArray(item?.sources) || item.sources.length === 0) errors.push(`${label}: falta trazabilidad de fuentes.`);
     for (const source of item?.sources ?? []) {
       const sourceResult = validateSource(source);
@@ -137,6 +154,8 @@ export function auditPilot(items, blueprint) {
     if (!nonEmpty(item?.familyId)) errors.push(`${label}: falta familyId para controlar duplicados.`);
     else if (seenFamilies.has(item.familyId)) errors.push(`${label}: familia repetida con ${seenFamilies.get(item.familyId)}.`);
     else seenFamilies.set(item.familyId, label);
+
+    if (item?.familyId !== slot.familyId) errors.push(`${label}: familyId no coincide con el cupo ${slot.slotId}.`);
 
     if (!Number.isFinite(item?.estimatedTimeSeconds) || item.estimatedTimeSeconds <= 0) errors.push(`${label}: tiempo estimado inválido.`);
   }

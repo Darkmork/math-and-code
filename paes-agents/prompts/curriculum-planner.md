@@ -12,7 +12,7 @@ Recibe la identidad asignada en `NEED`, la prueba y versión pedidas, el temario
 
 ## Salida JSON
 
-Devuelve un brief con `base` y los campos curriculares que se copiarán al frontmatter de la nota. Usa `targetErrors` para orientar cada distractor y `sourceIds` para identificar los registros válidos. Estos dos campos son instrucciones del brief. El coordinador tramita el paso a `BRIEF`.
+Devuelve un brief con `base` y los campos curriculares que se copiarán al frontmatter de la nota. Copia sin cambios `slotId` y `familyId` del cupo asignado por el blueprint. Usa `targetErrors` para orientar cada distractor y `sourceIds` para identificar los registros válidos. Estos dos campos son instrucciones del brief. El coordinador tramita el paso a `BRIEF`.
 
 ```json
 {
@@ -25,10 +25,12 @@ Devuelve un brief con `base` y los campos curriculares que se copiarán al front
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "prueba", "curriculumVersion", "eje", "unit", "content", "habilidad",
+        "slotId", "familyId", "prueba", "curriculumVersion", "eje", "unit", "content", "habilidad",
         "cognitiveDemand", "format", "representations", "dificultad"
       ],
       "properties": {
+        "slotId": { "$ref": "schemas/item.schema.json#/properties/slotId" },
+        "familyId": { "$ref": "schemas/item.schema.json#/properties/familyId" },
         "prueba": { "$ref": "schemas/item.schema.json#/properties/prueba" },
         "curriculumVersion": { "$ref": "schemas/item.schema.json#/properties/curriculumVersion" },
         "eje": { "$ref": "schemas/item.schema.json#/properties/eje" },

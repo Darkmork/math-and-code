@@ -22,6 +22,18 @@ const reviews = Object.fromEntries(['math', 'language', 'rights', 'duplicates'].
   reviewer: `reviewer-${role}`, verdict: 'pass', evidence: `Revisión independiente ${role}.`,
 }]));
 const operator = { actor: 'coordinator', reason: 'Ciclo editorial de prueba.', at: '2026-11-30T12:00:00Z' };
+const uniquePrompts = [
+  'Una alfarera clasifica esmaltes opacos.', 'Un cartógrafo compara senderos costeros.',
+  'Una botánica registra brotes estivales.', 'Un músico ordena compases sincopados.',
+  'Una astrónoma cataloga nebulosas tenues.', 'Un apicultor distribuye panales nuevos.',
+  'Una restauradora examina vitrales góticos.', 'Un geólogo describe estratos volcánicos.',
+  'Una bibliotecaria organiza manuscritos medievales.', 'Un cocinero combina especias aromáticas.',
+  'Una navegante ajusta velas triangulares.', 'Un escultor pule superficies de mármol.',
+  'Una veterinaria observa aves migratorias.', 'Un urbanista diseña plazas arboladas.',
+  'Una fotógrafa revela placas monocromas.', 'Un carpintero ensambla marcos livianos.',
+  'Una arqueóloga documenta mosaicos romanos.', 'Un jardinero trasplanta arbustos nativos.',
+  'Una meteoróloga interpreta nubes lenticulares.', 'Un tejedor selecciona fibras naturales.',
+];
 
 afterAll(() => rmSync(testRoot, { recursive: true, force: true }));
 
@@ -31,6 +43,7 @@ function itemFor(slot: any, index: number) {
     ...template,
     itemId: `ITEM-${String(index + 1).padStart(3, '0')}`,
     slotId: slot.slotId,
+    familyId: slot.familyId,
     prueba: slot.prueba,
     curriculumVersion: slot.curriculumVersion,
     eje: slot.eje,
@@ -41,10 +54,11 @@ function itemFor(slot: any, index: number) {
     correctKey: slot.claveObjetivo,
     estimatedTimeSeconds: slot.tiempoObjetivoSegundos,
     author,
+    stem: uniquePrompts[index],
+    data: `Contexto exclusivo: ${uniquePrompts[index].toLowerCase()}`,
     distractors: template.options.filter(option => option.key !== slot.claveObjetivo)
       .map(option => ({ key: option.key, rationale: `Error plausible ${option.key}.` })),
     sources: [sources.sources[slot.prueba === 'M1' ? 0 : 1]],
-    familyId: `family-${index + 1}`,
   };
   for (const to of ['BRIEF', 'DRAFT', 'PARALLEL_REVIEW', 'PROVISIONALLY_CALIBRATED', 'APPROVED']) {
     if (to === 'PROVISIONALLY_CALIBRATED') record = { ...record, reviews };
@@ -136,6 +150,19 @@ describe('auditPilot', () => {
     expect(report.coverage.axes).toEqual(expect.arrayContaining([
       'numeros', 'algebra_y_funciones', 'geometria', 'probabilidad_y_estadistica',
     ]));
+  });
+
+  it('runs the Task 6 duplicate screen instead of trusting declared families and verdicts', () => {
+    const items = completePilot();
+    items[1].item.stem = items[0].item.stem;
+    items[1].item.data = items[0].item.data;
+    items[1].item.familyId = 'a-different-declared-family';
+    items[1].item.reviews.duplicates = {
+      reviewer: 'duplicate-reviewer', verdict: 'pass', evidence: 'Sin coincidencias declaradas.',
+    };
+    const report = auditPilot(items, blueprint);
+    expect(report.status).toBe('BLOCKED');
+    expect(report.errors.join('\n')).toMatch(/duplicad|coincidencia.*ITEM-001|ITEM-001.*revisi[oó]n/i);
   });
 
   it('blocks incomplete split, missing coverage and curriculum drift', () => {

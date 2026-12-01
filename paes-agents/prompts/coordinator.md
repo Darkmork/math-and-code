@@ -12,16 +12,18 @@ Recibe la necesidad editorial, el lote, el inventario de identificadores y las i
 
 ## Salida JSON
 
-Devuelve una decisión sobre un solo ítem. Usa `base: null` para asignar un identificador disponible a una necesidad nueva. En ese caso, el operador autorizado inicializa el registro `NEED` con los campos mínimos del esquema, versión 1 e historial vacío. Para un ítem existente, vincula la decisión a `base`. En `transition` usa los parámetros de `transitionItem` con tu identidad real como `actor`, o `null` si la decisión sólo asigna trabajo. En `assignments` indica el rol y la identidad de cada responsable. El operador autorizado aplica la transición y su registro de historial.
+Devuelve una decisión sobre un solo ítem. Propaga `slotId` y `familyId` desde el cupo del blueprint y no los inventes ni reemplaces. Usa `base: null` para asignar un identificador disponible a una necesidad nueva. En ese caso, el operador autorizado inicializa el registro `NEED` con los campos mínimos del esquema, versión 1 e historial vacío. Para un ítem existente, vincula la decisión a `base`. En `transition` usa los parámetros de `transitionItem` con tu identidad real como `actor`, o `null` si la decisión sólo asigna trabajo. En `assignments` indica el rol y la identidad de cada responsable. El operador autorizado aplica la transición y su registro de historial.
 
 ```json
 {
   "type": "object",
   "additionalProperties": false,
-  "required": ["batchId", "itemId", "base", "transition", "assignments"],
+  "required": ["batchId", "itemId", "slotId", "familyId", "base", "transition", "assignments"],
   "properties": {
     "batchId": { "$ref": "#/$defs/text" },
     "itemId": { "$ref": "schemas/item.schema.json#/properties/itemId" },
+    "slotId": { "$ref": "schemas/item.schema.json#/properties/slotId" },
+    "familyId": { "$ref": "schemas/item.schema.json#/properties/familyId" },
     "base": { "anyOf": [{ "$ref": "#/$defs/itemRef" }, { "type": "null" }] },
     "transition": {
       "anyOf": [

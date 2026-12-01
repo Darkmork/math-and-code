@@ -6,6 +6,8 @@
   "required": ["itemId", "version", "status", "prueba", "curriculumVersion", "eje", "habilidad", "dificultad", "history"],
   "properties": {
     "itemId": { "$ref": "#/$defs/text" },
+    "slotId": { "$ref": "#/$defs/text" },
+    "familyId": { "$ref": "#/$defs/text" },
     "version": { "type": "integer", "minimum": 1 },
     "status": {
       "enum": [
@@ -104,7 +106,7 @@
         "math": { "$ref": "#/$defs/review" },
         "language": { "$ref": "#/$defs/review" },
         "rights": { "$ref": "#/$defs/review" },
-        "duplicates": { "$ref": "#/$defs/review" }
+        "duplicates": { "$ref": "#/$defs/duplicateReview" }
       }
     },
     "history": {
@@ -252,6 +254,27 @@
         "reviewer": { "$ref": "#/$defs/text" },
         "verdict": { "enum": ["pass", "revise", "blocked"] },
         "evidence": { "$ref": "#/$defs/text" }
+      }
+    },
+    "duplicateReview": {
+      "type": "object",
+      "required": ["reviewer", "verdict", "evidence"],
+      "properties": {
+        "reviewer": { "$ref": "#/$defs/text" },
+        "verdict": { "enum": ["pass", "revise", "blocked"] },
+        "evidence": { "$ref": "#/$defs/text" },
+        "comparedItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["itemId", "version"],
+            "properties": {
+              "itemId": { "$ref": "#/$defs/text" },
+              "version": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
       }
     }
   }

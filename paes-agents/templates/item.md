@@ -15,6 +15,7 @@ dificultad_tipo: editorial_provisional
 eje: algebra_y_funciones
 eje_etiqueta: Álgebra y funciones
 estimatedTimeSeconds: 90
+familyId: funcion-lineal-contexto-tasa
 format:
   optionCount: 4
   type: standard
@@ -22,6 +23,7 @@ habilidad: modelar
 habilidad_etiqueta: Modelar
 history: []
 itemId: M1-ALG-PLANTILLA
+slotId: M1-PLANTILLA
 prueba: M1
 prueba_etiqueta: Competencia Matemática 1
 representations:

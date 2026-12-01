@@ -75,6 +75,8 @@ describe('PAES editorial contracts', () => {
       result: {
         batchId: 'pilot-20',
         itemId: 'M1-NUM-000001',
+        slotId: 'M1-01',
+        familyId: 'porcentajes-comparacion-01',
         base: null,
         transition: null,
         assignments: [
@@ -90,6 +92,22 @@ describe('PAES editorial contracts', () => {
       ...response,
       result: { ...response.result, assignments: [{ role: 'unknown-role', actor: 'unknown-1' }] },
     })).toBe(false);
+  });
+
+  it('propagates pilot slot and family lineage through coordinator and curriculum brief', () => {
+    const itemSchema = JSON.parse(readFileSync(new URL('schemas/item.schema.json', agentRoot), 'utf8'));
+    expect(itemSchema.properties.slotId).toBeDefined();
+    expect(itemSchema.properties.familyId).toBeDefined();
+
+    const coordinator = readSchema(readContract('prompts/coordinator.md').tokens);
+    expect(coordinator.required).toEqual(expect.arrayContaining(['slotId', 'familyId']));
+    expect(coordinator.properties.slotId.$ref).toMatch(/item\.schema\.json.*slotId/);
+    expect(coordinator.properties.familyId.$ref).toMatch(/item\.schema\.json.*familyId/);
+
+    const planner = readSchema(readContract('prompts/curriculum-planner.md').tokens);
+    expect(planner.properties.fields.required).toEqual(expect.arrayContaining(['slotId', 'familyId']));
+    expect(planner.properties.fields.properties.slotId.$ref).toMatch(/item\.schema\.json.*slotId/);
+    expect(planner.properties.fields.properties.familyId.$ref).toMatch(/item\.schema\.json.*familyId/);
   });
 
   it.each(roles)('%s defines a focused role with a resolvable JSON result schema', role => {

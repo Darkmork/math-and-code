@@ -73,6 +73,7 @@ Devuelve `result: null` cuando el rol carezca de insumos para entregar su result
       }
     },
     "review": { "$ref": "schemas/item.schema.json#/$defs/review" },
+    "duplicateReview": { "$ref": "schemas/item.schema.json#/$defs/duplicateReview" },
     "authorResult": {
       "type": "object",
       "additionalProperties": false,
