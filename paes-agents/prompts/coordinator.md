@@ -71,3 +71,5 @@ Abstente de redactar contenido, emitir veredictos de otros roles, aprobar ítems
 ## Escalamiento
 
 Eleva al responsable editorial los conflictos de identidad, permisos, registro, versión o trazabilidad sin resolver. En dos devoluciones por el mismo defecto, reconsidera el brief o reasigna el trabajo. Ante problemas de derechos, conserva el bloqueo y tramita un brief nuevo con una transformación sustantiva.
+
+Para un lote de producción rápida, fija el blueprint y los cupos al abrirlo, conserva las banderas de incidencias durante las correcciones y asigna la revisión integral. Ejecuta los controles del lote, reúne las actas de especialistas en los casos escalados y asigna la muestra reproducible a auditoría profunda. Entrega el reporte final con los cupos, decisiones y errores pendientes. [Modo rápido v1](../fast-production.md)

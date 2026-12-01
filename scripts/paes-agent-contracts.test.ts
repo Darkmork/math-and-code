@@ -8,7 +8,7 @@ const markdown = new MarkdownIt();
 const roles = [
   'coordinator', 'vault-curator', 'source-researcher', 'curriculum-planner',
   'm1-author', 'm2-author', 'math-validator', 'language-reviewer',
-  'originality-auditor', 'difficulty-calibrator', 'exam-assembler',
+  'originality-auditor', 'difficulty-calibrator', 'exam-assembler', 'integral-reviewer',
 ];
 const requiredSections = [
   'Objetivo', 'Entradas autorizadas', 'Salida JSON',
@@ -133,6 +133,7 @@ describe('PAES editorial contracts', () => {
       'math-validator': ['math'],
       'language-reviewer': ['language'],
       'originality-auditor': ['rights', 'duplicates'],
+      'integral-reviewer': ['math', 'language', 'rights', 'duplicates'],
     };
     for (const [role, fields] of Object.entries(ownedReviews)) {
       const result = readSchema(readContract(`prompts/${role}.md`).tokens);

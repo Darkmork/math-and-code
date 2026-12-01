@@ -79,3 +79,10 @@
 - Los dos ítems aprobados tienen tareas independientes y revisión separada.
 - La escritura en Obsidian ocurre únicamente después de las validaciones.
 - El plan no autoriza publicación ni creación de los otros 18 ítems.
+
+### Aplicación del modo rápido v1 a las tareas 1–3
+
+- [ ] Fijar el identificador del lote y los cupos M1-02 y M2-05 antes de repartir los briefs. Registrar el cupo seleccionado para la auditoría profunda del 10%, redondeada a un ítem.
+- [ ] Ejecutar el preflight sobre cada entrega y encargar su revisión integral independiente con resolución ciega, evidencia por área y clave obtenida. El objetivo aspiracional es un ítem por minuto por agente.
+- [ ] Tramitar la revisión completa de M2-05 por dificultad 5. Escalar M1-02 si se registra un fallo, ambigüedad o caso especial. Conservar las incidencias y revalidar las correcciones.
+- [ ] Incorporar todas las actas vigentes y la auditoría profunda de la muestra. Repetir los controles y obtener PASS para los dos cupos antes de la escritura autorizada en la tarea 3. [Procedimiento y formato de manifiesto](../../../paes-agents/fast-production.md)

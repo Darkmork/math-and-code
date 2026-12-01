@@ -15,6 +15,9 @@ Carga estas reglas, un solo prompt y sus entradas autorizadas por ejecución. As
 | [Auditor de originalidad](prompts/originality-auditor.md) | Evidencia de derechos y duplicados |
 | [Calibrador provisional](prompts/difficulty-calibrator.md) | Una estimación editorial |
 | [Ensamblador](prompts/exam-assembler.md) | Un manifiesto ordenado de ítems |
+| [Revisor integral](prompts/integral-reviewer.md) | Revisión independiente de las cuatro áreas en modo rápido |
+
+La producción por lotes aplica el [modo rápido v1](fast-production.md).
 
 ## Respuesta común
 
@@ -57,7 +60,7 @@ Devuelve `result: null` cuando el rol carezca de insumos para entregar su result
       "enum": [
         "coordinator", "vault-curator", "source-researcher", "curriculum-planner",
         "m1-author", "m2-author", "math-validator", "language-reviewer",
-        "originality-auditor", "difficulty-calibrator", "exam-assembler"
+        "originality-auditor", "difficulty-calibrator", "exam-assembler", "integral-reviewer"
       ]
     },
     "text": { "type": "string", "pattern": "\\S" },
@@ -116,7 +119,7 @@ Devuelve `result: null` cuando el rol carezca de insumos para entregar su result
 - Trabaja sobre un `itemId`, una versión y una nota canónica. En cada `base` existente, copia `itemId` y `version` del registro y `noteSha256` del campo `sha256` de `exportPortableItem`. Esa huella incluye la nota y sus activos. Las propuestas de una versión anterior requieren confirmar de nuevo la evidencia sobre la versión vigente.
 - Devuelve los cambios de tu rol en `result.fields`. La ejecución autorizada aplica esos campos a la nota correspondiente y vuelve a validarla. Un campo ausente se conserva. Un `data: null` de autoría elimina la sección opcional Datos. Quedan prohibidas las ediciones silenciosas, los cambios fuera de los campos asignados y la escritura directa en la bóveda, en el registro de fuentes o en Firestore desde los roles.
 - Conserva separados el borrador, la revisión independiente, la calibración editorial y la aprobación. El coordinador controla la versión y el historial y usa `transitionItem` para los cambios de estado. En las correcciones, propón una versión nueva desde el flujo autorizado y aplica `invalidateReviews` a los cambios de contenido, solución o procedencia. Una revisión de derechos bloqueada exige pasar por `BLOCKED`. Para reanudarla, vuelve a `BRIEF` con un rediseño sustantivo.
-- Ejecuta las revisiones en paralelo contra la misma exportación de partida. Antes de aplicar resultados, comprueba la identidad, versión y huella de esa exportación contra la nota vigente. Combina sólo las entradas `reviews` autorizadas y disjuntas recibidas para esa base. Valida y aplica el conjunto de evidencia a la misma nota antes de calibrar. Ante cambios intermedios, vuelve a exportar y a revisar.
+- En el flujo completo ejecuta las revisiones especializadas en paralelo contra la misma exportación de partida. En el modo rápido asigna las cuatro áreas al revisor integral. Antes de aplicar resultados, comprueba la identidad, versión y huella de esa exportación contra la nota vigente. Combina sólo las entradas `reviews` autorizadas y disjuntas recibidas para esa base. Valida y aplica el conjunto de evidencia a la misma nota antes de calibrar. Ante cambios intermedios, vuelve a exportar y a revisar.
 - Escala dos devoluciones por el mismo defecto al coordinador con el campo, la evidencia y el historial de intentos. Detén la ejecución del rol si faltan permisos, insumos imprescindibles o una identidad independiente.
 
 ## Currículo y nota canónica

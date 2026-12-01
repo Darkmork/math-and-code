@@ -26,3 +26,7 @@ Se crearán primero bundles canónicos fuera de la bóveda, se revisarán de for
 ## Éxito
 
 Dos notas Markdown autocontenidas y sus exportaciones portables validan sin errores, mantienen su hash canónico, no presentan duplicidad entre sí ni con el corpus disponible, y quedan legibles desde Obsidian.
+
+## Producción rápida v1
+
+Los dos encargos forman un lote de dos cupos. La meta aspiracional de un ítem por minuto por agente orienta la producción. Cada ítem pasa por controles automáticos y una revisión integral independiente. M1-02 sigue la vía ordinaria salvo incidencias. M2-05 recibe la revisión completa por su dificultad 5. El coordinador escala también fallos, ambigüedad y casos especiales. Un auditor independiente revisa en profundidad uno de los dos cupos, elegido de forma determinista al abrir el lote. El cierre exige ambos exports, las actas vigentes y PASS para ese alcance. [Modo rápido v1](../../../paes-agents/fast-production.md)
