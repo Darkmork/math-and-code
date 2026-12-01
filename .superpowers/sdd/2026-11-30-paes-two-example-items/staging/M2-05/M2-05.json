@@ -8,7 +8,7 @@
     "dificultad": {
       "confianza": 0.7,
       "etiqueta": "muy_alta",
-      "justificacion": "Objetivo del cupo. Las diferencias en intervalos iguales permiten recuperar la razón de crecimiento, retroceder al primer intervalo y distinguir el nivel constante de la parte exponencial. La duración exige relacionar dos lecturas variables y pasar del cociente de sus partes exponenciales a un tiempo.",
+      "justificacion": "Puntaje editorial 11/12: múltiples pasos, parámetros desconocidos, traducción de diferencias funcionales e inversión logarítmica. La estimación de 165 segundos distribuye lectura, recuperación del crecimiento/desplazamiento y verificación.",
       "nivel": 5,
       "tipo": "editorial_provisional"
     },
@@ -44,6 +44,24 @@
         "reason": "El candidato se entrega para revisión integral independiente.",
         "to": "PARALLEL_REVIEW",
         "version": 1
+      },
+      {
+        "actor": "coordinador-piloto-paes",
+        "at": "2026-12-01T01:23:36.577Z",
+        "from": "PARALLEL_REVIEW",
+        "reason": "El coordinador adopta la estimación provisional de revisor-integral-m2-05 tras cuatro dictámenes favorables.",
+        "reviewedContentSha256": "fdd2379bb4754140c32449c850362b86a23fb61b5375b0a28d4accc0b8850b68",
+        "to": "PROVISIONALLY_CALIBRATED",
+        "version": 1
+      },
+      {
+        "actor": "coordinador-piloto-paes",
+        "at": "2026-12-01T01:23:36.578Z",
+        "from": "PROVISIONALLY_CALIBRATED",
+        "reason": "El coordinador dispone aprobar la versión 1 en staging tras la resolución matemática ciega, la revisión integral y la calibración independiente.",
+        "reviewedContentSha256": "fdd2379bb4754140c32449c850362b86a23fb61b5375b0a28d4accc0b8850b68",
+        "to": "APPROVED",
+        "version": 1
       }
     ],
     "itemId": "M2-05",
@@ -53,7 +71,38 @@
       "tabular",
       "simbólica"
     ],
-    "reviews": {},
+    "reviews": {
+      "duplicates": {
+        "comparedItems": [
+          {
+            "itemId": "M1-02",
+            "version": 1
+          },
+          {
+            "itemId": "M1-ALG-PLANTILLA",
+            "version": 1
+          }
+        ],
+        "evidence": "runItemValidation devolvió cero duplicateMatches frente a 3.360 registros locales. Casos exponenciales cercanos evalúan enfriamiento con parámetros dados; este ítem infiere parámetros desde incrementos y pide una duración simbólica.",
+        "reviewer": "revisor-integral-m2-05",
+        "verdict": "pass"
+      },
+      "language": {
+        "evidence": "Origen temporal, unidades, orden y dominio son explícitos. Tabla y encabezados son inequívocos; las cuatro fórmulas son homogéneas y la notación es consistente. La lectura no depende de color ni figuras.",
+        "reviewer": "revisor-integral-m2-05",
+        "verdict": "pass"
+      },
+      "math": {
+        "evidence": "La resolución ciega obtuvo C. Con x=q³, la razón de aumentos da x=3, luego b=3 y a=6; la duración es 3 log₃((v−6)/(u−6)). A, B y D fallan al contrastarlas con u=15 y v=33. El ítem corresponde a Álgebra y funciones/Representar; nivel 5 y 165 segundos son plausibles provisionalmente.",
+        "reviewer": "revisor-matematico-ciego-m2-05",
+        "verdict": "pass"
+      },
+      "rights": {
+        "evidence": "La fuente demre-m2-admision-2027 coincide con el registro y se usa solo como curriculum_reference. Modelo, incrementos y opciones son originales; cero activos y ningún elemento oficial identificado.",
+        "reviewer": "revisor-integral-m2-05",
+        "verdict": "pass"
+      }
+    },
     "slotId": "M2-05",
     "sources": [
       {
@@ -74,7 +123,7 @@
         "url": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m2.pdf"
       }
     ],
-    "status": "PARALLEL_REVIEW",
+    "status": "APPROVED",
     "transformationNote": "El registro curricular M2 sustenta la selección de las funciones exponencial y logarítmica. El autor construyó una señal con nivel constante y crecimiento exponencial, calculó sus aumentos en dos intervalos y diseñó las alternativas a partir de distintas interpretaciones de esos aumentos.",
     "unit": "Funciones",
     "version": 1,
@@ -117,8 +166,8 @@
   },
   "note": {
     "path": "M2-05.md",
-    "markdown": "---\nassets: []\nauthor: autor-m2-05-fast\ncognitiveDemand: Relacionar aumentos tabulados con los parámetros de una exponencial trasladada y expresar la duración entre dos lecturas mediante logaritmos.\ncontent: funciones potencia, exponencial y logarítmica\ncurriculumVersion: admision-2027\ndificultad:\n  confianza: 0.7\n  etiqueta: muy_alta\n  justificacion: Objetivo del cupo. Las diferencias en intervalos iguales permiten recuperar la razón de crecimiento, retroceder al primer intervalo y distinguir el nivel constante de la parte exponencial. La duración exige relacionar dos lecturas variables y pasar del cociente de sus partes exponenciales a un tiempo.\n  nivel: 5\n  tipo: editorial_provisional\ndificultad_etiqueta: Muy alta\ndificultad_nivel: 5\ndificultad_tipo: editorial_provisional\neje: algebra_y_funciones\neje_etiqueta: Álgebra y funciones\nestimatedTimeSeconds: 165\nfamilyId: pilot-m2-05\nformat:\n  optionCount: 4\n  type: standard\nhabilidad: representar\nhabilidad_etiqueta: Representar\nhistory:\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.349Z\n    from: NEED\n    reason: Se toma el encargo M2-05 del blueprint del piloto.\n    to: BRIEF\n    version: 1\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.350Z\n    from: BRIEF\n    reason: El autor registra la señal, los datos de sus aumentos y la resolución de las alternativas.\n    to: DRAFT\n    version: 1\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.350Z\n    from: DRAFT\n    reason: El candidato se entrega para revisión integral independiente.\n    to: PARALLEL_REVIEW\n    version: 1\nitemId: M2-05\nprueba: M2\nprueba_etiqueta: Competencia Matemática 2\nrepresentations:\n  - verbal\n  - tabular\n  - simbólica\nreviews: {}\nslotId: M2-05\nsources:\n  - accessedOn: 2026-11-30\n    allowedUses:\n      - curriculum_reference\n    attribution: DEMRE, Universidad de Chile. Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027 (19 de marzo de 2026).\n    holder: DEMRE, Universidad de Chile\n    id: demre-m2-admision-2027\n    license: DEMRE-REFERENCE-ONLY\n    licenseEvidence: https://demre.cl/politica-privacidad-informacion/general\n    restrictions:\n      - Consultar como referencia del marco curricular, estilo y nivel.\n      - Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA.\n    title: Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027\n    url: https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m2.pdf\nstatus: PARALLEL_REVIEW\ntransformationNote: El registro curricular M2 sustenta la selección de las funciones exponencial y logarítmica. El autor construyó una señal con nivel constante y crecimiento exponencial, calculó sus aumentos en dos intervalos y diseñó las alternativas a partir de distintas interpretaciones de esos aumentos.\nunit: Funciones\nversion: 1\n---\n\n## Enunciado\n\nUn sensor registra una señal de intensidad $I(t)=a+bq^t$, donde $t$ es el tiempo en minutos desde el inicio del registro, $b>0$ y $q>1$. Al inicio, la intensidad es $9$. ¿Qué expresión representa el tiempo transcurrido, en minutos, entre una lectura de intensidad $u$ y una lectura posterior de intensidad $v$, para cualquier par de lecturas con $9\\leq u<v$?\n\n## Datos\n\n| Intervalo de tiempo (min) | Aumento de la intensidad durante el intervalo |\n| --- | --- |\n| De 3 a 6 | 18 |\n| De 6 a 9 | 54 |\n\n## Alternativas\n\n### A\n\n$3\\log_{5/3}\\!\\left(\\dfrac{v}{u}\\right)$\n\n### B\n\n$3\\log_{2}\\!\\left(\\dfrac{v-3}{u-3}\\right)$\n\n### C\n\n$3\\log_{3}\\!\\left(\\dfrac{v-6}{u-6}\\right)$\n\n### D\n\n$3\\log_{3}\\!\\left(1+\\dfrac{v-u}{3}\\right)$\n\n## Clave\n\nC\n\n## Solución\n\nEn tres minutos la intensidad aumenta en $I(t+3)-I(t)=bq^t(q^3-1)$. Cada aumento es $q^3$ veces el del intervalo anterior de igual duración. La tabla da $q^3=54/18=3$, por lo que el aumento de los primeros tres minutos fue $18/3=6$.\n\nAsí, $I(0)=a+b=9$ e $I(3)=a+3b=15$. Al restar se obtiene $2b=6$, luego $b=3$ y $a=6$. Si las lecturas ocurren en los instantes $t_u$ y $t_v$, sus intensidades cumplen $u-6=3q^{t_u}$ y $v-6=3q^{t_v}$. Al dividir estas dos igualdades se elimina el coeficiente común y queda\n\n$$\n\\frac{v-6}{u-6}=q^{t_v-t_u}=3^{(t_v-t_u)/3}.\n$$\n\nTomar logaritmo en base $3$ y multiplicar por $3$ da la duración de la alternativa C.\n\n## Distractores\n\n### A\n\nSupone que la intensidad completa crece con razón constante y usa el cociente $15/9=5/3$ de las primeras lecturas separadas por tres minutos. La razón constante corresponde a la intensidad una vez descontado el nivel fijo.\n\n### B\n\nIntercambia el coeficiente exponencial $b=3$ con el nivel fijo $a=6$. Al descontar $3$ a las dos primeras lecturas obtiene una razón aparente de $(15-3)/(9-3)=2$.\n\n### D\n\nTrata cada aumento $v-u$ como si el intervalo comenzara en el minuto cero, cuando la parte exponencial vale $3$. Al comenzar en la lectura $u$, esa parte vale $u-6$ y determina cuánto demora el mismo aumento.\n"
+    "markdown": "---\nassets: []\nauthor: autor-m2-05-fast\ncognitiveDemand: Relacionar aumentos tabulados con los parámetros de una exponencial trasladada y expresar la duración entre dos lecturas mediante logaritmos.\ncontent: funciones potencia, exponencial y logarítmica\ncurriculumVersion: admision-2027\ndificultad:\n  confianza: 0.7\n  etiqueta: muy_alta\n  justificacion: \"Puntaje editorial 11/12: múltiples pasos, parámetros desconocidos, traducción de diferencias funcionales e inversión logarítmica. La estimación de 165 segundos distribuye lectura, recuperación del crecimiento/desplazamiento y verificación.\"\n  nivel: 5\n  tipo: editorial_provisional\ndificultad_etiqueta: Muy alta\ndificultad_nivel: 5\ndificultad_tipo: editorial_provisional\neje: algebra_y_funciones\neje_etiqueta: Álgebra y funciones\nestimatedTimeSeconds: 165\nfamilyId: pilot-m2-05\nformat:\n  optionCount: 4\n  type: standard\nhabilidad: representar\nhabilidad_etiqueta: Representar\nhistory:\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.349Z\n    from: NEED\n    reason: Se toma el encargo M2-05 del blueprint del piloto.\n    to: BRIEF\n    version: 1\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.350Z\n    from: BRIEF\n    reason: El autor registra la señal, los datos de sus aumentos y la resolución de las alternativas.\n    to: DRAFT\n    version: 1\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.350Z\n    from: DRAFT\n    reason: El candidato se entrega para revisión integral independiente.\n    to: PARALLEL_REVIEW\n    version: 1\n  - actor: coordinador-piloto-paes\n    at: 2026-12-01T01:23:36.577Z\n    from: PARALLEL_REVIEW\n    reason: El coordinador adopta la estimación provisional de revisor-integral-m2-05 tras cuatro dictámenes favorables.\n    reviewedContentSha256: fdd2379bb4754140c32449c850362b86a23fb61b5375b0a28d4accc0b8850b68\n    to: PROVISIONALLY_CALIBRATED\n    version: 1\n  - actor: coordinador-piloto-paes\n    at: 2026-12-01T01:23:36.578Z\n    from: PROVISIONALLY_CALIBRATED\n    reason: El coordinador dispone aprobar la versión 1 en staging tras la resolución matemática ciega, la revisión integral y la calibración independiente.\n    reviewedContentSha256: fdd2379bb4754140c32449c850362b86a23fb61b5375b0a28d4accc0b8850b68\n    to: APPROVED\n    version: 1\nitemId: M2-05\nprueba: M2\nprueba_etiqueta: Competencia Matemática 2\nrepresentations:\n  - verbal\n  - tabular\n  - simbólica\nreviews:\n  duplicates:\n    comparedItems:\n      - itemId: M1-02\n        version: 1\n      - itemId: M1-ALG-PLANTILLA\n        version: 1\n    evidence: runItemValidation devolvió cero duplicateMatches frente a 3.360 registros locales. Casos exponenciales cercanos evalúan enfriamiento con parámetros dados; este ítem infiere parámetros desde incrementos y pide una duración simbólica.\n    reviewer: revisor-integral-m2-05\n    verdict: pass\n  language:\n    evidence: Origen temporal, unidades, orden y dominio son explícitos. Tabla y encabezados son inequívocos; las cuatro fórmulas son homogéneas y la notación es consistente. La lectura no depende de color ni figuras.\n    reviewer: revisor-integral-m2-05\n    verdict: pass\n  math:\n    evidence: La resolución ciega obtuvo C. Con x=q³, la razón de aumentos da x=3, luego b=3 y a=6; la duración es 3 log₃((v−6)/(u−6)). A, B y D fallan al contrastarlas con u=15 y v=33. El ítem corresponde a Álgebra y funciones/Representar; nivel 5 y 165 segundos son plausibles provisionalmente.\n    reviewer: revisor-matematico-ciego-m2-05\n    verdict: pass\n  rights:\n    evidence: La fuente demre-m2-admision-2027 coincide con el registro y se usa solo como curriculum_reference. Modelo, incrementos y opciones son originales; cero activos y ningún elemento oficial identificado.\n    reviewer: revisor-integral-m2-05\n    verdict: pass\nslotId: M2-05\nsources:\n  - accessedOn: 2026-11-30\n    allowedUses:\n      - curriculum_reference\n    attribution: DEMRE, Universidad de Chile. Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027 (19 de marzo de 2026).\n    holder: DEMRE, Universidad de Chile\n    id: demre-m2-admision-2027\n    license: DEMRE-REFERENCE-ONLY\n    licenseEvidence: https://demre.cl/politica-privacidad-informacion/general\n    restrictions:\n      - Consultar como referencia del marco curricular, estilo y nivel.\n      - Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA.\n    title: Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027\n    url: https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m2.pdf\nstatus: APPROVED\ntransformationNote: El registro curricular M2 sustenta la selección de las funciones exponencial y logarítmica. El autor construyó una señal con nivel constante y crecimiento exponencial, calculó sus aumentos en dos intervalos y diseñó las alternativas a partir de distintas interpretaciones de esos aumentos.\nunit: Funciones\nversion: 1\n---\n\n## Enunciado\n\nUn sensor registra una señal de intensidad $I(t)=a+bq^t$, donde $t$ es el tiempo en minutos desde el inicio del registro, $b>0$ y $q>1$. Al inicio, la intensidad es $9$. ¿Qué expresión representa el tiempo transcurrido, en minutos, entre una lectura de intensidad $u$ y una lectura posterior de intensidad $v$, para cualquier par de lecturas con $9\\leq u<v$?\n\n## Datos\n\n| Intervalo de tiempo (min) | Aumento de la intensidad durante el intervalo |\n| --- | --- |\n| De 3 a 6 | 18 |\n| De 6 a 9 | 54 |\n\n## Alternativas\n\n### A\n\n$3\\log_{5/3}\\!\\left(\\dfrac{v}{u}\\right)$\n\n### B\n\n$3\\log_{2}\\!\\left(\\dfrac{v-3}{u-3}\\right)$\n\n### C\n\n$3\\log_{3}\\!\\left(\\dfrac{v-6}{u-6}\\right)$\n\n### D\n\n$3\\log_{3}\\!\\left(1+\\dfrac{v-u}{3}\\right)$\n\n## Clave\n\nC\n\n## Solución\n\nEn tres minutos la intensidad aumenta en $I(t+3)-I(t)=bq^t(q^3-1)$. Cada aumento es $q^3$ veces el del intervalo anterior de igual duración. La tabla da $q^3=54/18=3$, por lo que el aumento de los primeros tres minutos fue $18/3=6$.\n\nAsí, $I(0)=a+b=9$ e $I(3)=a+3b=15$. Al restar se obtiene $2b=6$, luego $b=3$ y $a=6$. Si las lecturas ocurren en los instantes $t_u$ y $t_v$, sus intensidades cumplen $u-6=3q^{t_u}$ y $v-6=3q^{t_v}$. Al dividir estas dos igualdades se elimina el coeficiente común y queda\n\n$$\n\\frac{v-6}{u-6}=q^{t_v-t_u}=3^{(t_v-t_u)/3}.\n$$\n\nTomar logaritmo en base $3$ y multiplicar por $3$ da la duración de la alternativa C.\n\n## Distractores\n\n### A\n\nSupone que la intensidad completa crece con razón constante y usa el cociente $15/9=5/3$ de las primeras lecturas separadas por tres minutos. La razón constante corresponde a la intensidad una vez descontado el nivel fijo.\n\n### B\n\nIntercambia el coeficiente exponencial $b=3$ con el nivel fijo $a=6$. Al descontar $3$ a las dos primeras lecturas obtiene una razón aparente de $(15-3)/(9-3)=2$.\n\n### D\n\nTrata cada aumento $v-u$ como si el intervalo comenzara en el minuto cero, cuando la parte exponencial vale $3$. Al comenzar en la lectura $u$, esa parte vale $u-6$ y determina cuánto demora el mismo aumento.\n"
   },
   "assets": [],
-  "sha256": "a064355a2e1ff18e8853e2c3cfa1ae719b079982c4a2396b47f1ea8512766e24"
+  "sha256": "7af1b0af08a6e7fd2da2aa3df19a8acd87efcdc0cf9de53d98cca4d3242880a4"
 }
