@@ -44,6 +44,24 @@
         "reason": "El autor entrega la versión 1 para revisión independiente.",
         "to": "PARALLEL_REVIEW",
         "version": 1
+      },
+      {
+        "actor": "coordinador-piloto-paes",
+        "at": "2026-12-01T01:18:10.334Z",
+        "from": "PARALLEL_REVIEW",
+        "reason": "Por decisión del coordinador en modo rápido, la revisión integral sustenta la estimación editorial del cupo de nivel 2 y 105 segundos.",
+        "reviewedContentSha256": "27602660d0d800205b184ba936a305439328b310ee3ce246ff217c3a94d04374",
+        "to": "PROVISIONALLY_CALIBRATED",
+        "version": 1
+      },
+      {
+        "actor": "coordinador-piloto-paes",
+        "at": "2026-12-01T01:18:10.334Z",
+        "from": "PROVISIONALLY_CALIBRATED",
+        "reason": "El coordinador aprueba la versión 1 con cuatro dictámenes independientes favorables y la estimación editorial del cupo.",
+        "reviewedContentSha256": "27602660d0d800205b184ba936a305439328b310ee3ce246ff217c3a94d04374",
+        "to": "APPROVED",
+        "version": 1
       }
     ],
     "itemId": "M1-02",
@@ -52,7 +70,34 @@
       "verbal",
       "simbólica"
     ],
-    "reviews": {},
+    "reviews": {
+      "duplicates": {
+        "comparedItems": [
+          {
+            "itemId": "M1-ALG-PLANTILLA",
+            "version": 1
+          }
+        ],
+        "evidence": "runItemValidation devolvió clear frente a la plantilla, 3.280 enunciados de 63 guías locales y 50 registros del volcado local M1-01. Los casos contextualmente cercanos evalúan tareas matemáticas distintas. El cruce con M2-05 se repetirá en la auditoría conjunta.",
+        "reviewer": "revisor-duplicados-m1-02",
+        "verdict": "pass"
+      },
+      "language": {
+        "evidence": "El enunciado, los datos y la base porcentual son inequívocos; el contexto es neutral. Las alternativas son homogéneas y la notación es coherente. La solución y los distractores corresponden a cada operación. Toda la información se transmite mediante texto y notación, sin depender de imágenes ni color.",
+        "reviewer": "revisor-lenguaje-m1-02",
+        "verdict": "pass"
+      },
+      "math": {
+        "evidence": "Antes de consultar la clave, obtuvo 24 libros para Norte, 10 para Centro y 86 para Sur. Solo B, 120·0,8 − 10, da 86; A=14, C=88 y D=106 reproducen los errores descritos. Clave, solución, eje Números, habilidad Modelar, dificultad 2, currículo y tiempo de 105 segundos coinciden con el cupo M1-02.",
+        "reviewer": "revisor-matematico-ciego-m1-02",
+        "verdict": "pass"
+      },
+      "rights": {
+        "evidence": "La única fuente coincide con el registro demre-m1-admision-2027 y se usa solo como curriculum_reference. El contexto, cantidades, alternativas y justificaciones son originales; no hay indicios de transcripción o adaptación y el bundle declara cero activos.",
+        "reviewer": "revisor-derechos-m1-02",
+        "verdict": "pass"
+      }
+    },
     "slotId": "M1-02",
     "sources": [
       {
@@ -73,7 +118,7 @@
         "url": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf"
       }
     ],
-    "status": "PARALLEL_REVIEW",
+    "status": "APPROVED",
     "transformationNote": "El contexto de la donación, las cantidades y las cuatro expresiones se crearon para este cupo. El registro curricular DEMRE se usó para identificar el contenido Porcentaje y la habilidad Modelar.",
     "unit": "Porcentajes en repartos",
     "version": 1,
@@ -116,8 +161,8 @@
   },
   "note": {
     "path": "M1-02.md",
-    "markdown": "---\nassets: []\nauthor: autor-m1-02\ncognitiveDemand: Traducir un reparto descrito en palabras a una expresión numérica, distinguiendo el porcentaje del total y la cantidad fija.\ncontent: Porcentaje\ncurriculumVersion: admision-2027\ndificultad:\n  confianza: 0.75\n  etiqueta: baja\n  justificacion: La meta del cupo exige reconocer el porcentaje que queda y traducir un reparto fijo a una resta.\n  nivel: 2\n  tipo: editorial_provisional\ndificultad_etiqueta: Baja\ndificultad_nivel: 2\ndificultad_tipo: editorial_provisional\neje: numeros\neje_etiqueta: Números\nestimatedTimeSeconds: 105\nfamilyId: pilot-m1-02\nformat:\n  optionCount: 4\n  type: standard\nhabilidad: modelar\nhabilidad_etiqueta: Modelar\nhistory:\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.886Z\n    from: NEED\n    reason: Se toma el cupo M1-02 del piloto para modelar un reparto con porcentajes.\n    to: BRIEF\n    version: 1\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.887Z\n    from: BRIEF\n    reason: El autor completa enunciado, datos, opciones, solución y análisis de distractores.\n    to: DRAFT\n    version: 1\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.887Z\n    from: DRAFT\n    reason: El autor entrega la versión 1 para revisión independiente.\n    to: PARALLEL_REVIEW\n    version: 1\nitemId: M1-02\nprueba: M1\nprueba_etiqueta: Competencia Matemática 1\nrepresentations:\n  - verbal\n  - simbólica\nreviews: {}\nslotId: M1-02\nsources:\n  - accessedOn: 2026-11-30\n    allowedUses:\n      - curriculum_reference\n    attribution: DEMRE, Universidad de Chile. Temario PAES Regular Competencia Matemática 1, Admisión 2027 (19 de marzo de 2026).\n    holder: DEMRE, Universidad de Chile\n    id: demre-m1-admision-2027\n    license: DEMRE-REFERENCE-ONLY\n    licenseEvidence: https://demre.cl/politica-privacidad-informacion/general\n    restrictions:\n      - Consultar como referencia del marco curricular, estilo y nivel.\n      - Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA.\n    title: Temario PAES Regular Competencia Matemática 1, Admisión 2027\n    url: https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf\nstatus: PARALLEL_REVIEW\ntransformationNote: El contexto de la donación, las cantidades y las cuatro expresiones se crearon para este cupo. El registro curricular DEMRE se usó para identificar el contenido Porcentaje y la habilidad Modelar.\nunit: Porcentajes en repartos\nversion: 1\n---\n\n## Enunciado\n\nUna biblioteca distribuye una donación de $120$ libros entre sus sedes Norte, Centro y Sur. ¿Qué expresión permite calcular cuántos libros recibe la sede Sur?\n\n## Datos\n\nLa sede Norte recibe el $20\\%$ de la donación y la sede Centro recibe $10$ libros. La sede Sur recibe todos los libros restantes.\n\n## Alternativas\n\n### A\n\n$120\\cdot 0{,}2-10$\n\n### B\n\n$120\\cdot 0{,}8-10$\n\n### C\n\n$(120-10)\\cdot 0{,}8$\n\n### D\n\n$120\\cdot 0{,}8+10$\n\n## Clave\n\nB\n\n## Solución\n\nDespués de asignar la parte de la sede Norte, queda el $100\\%-20\\%=80\\%$ de la donación para las otras dos sedes. Como $80\\%=0{,}8$, quedan $120\\cdot 0{,}8=96$ libros. De ellos, $10$ van a la sede Centro. La sede Sur recibe\n\n$$\n120\\cdot 0{,}8-10=86\\text{ libros}.\n$$\n\n## Distractores\n\n### A\n\nUsa como punto de partida los libros destinados a la sede Norte y les resta los de la sede Centro.\n\n### C\n\nRetira primero los $10$ libros de la sede Centro. Así aplica el porcentaje a una base de $110$ libros, aunque el reparto porcentual se define sobre los $120$.\n\n### D\n\nIdentifica los libros que quedan tras asignar la parte de la sede Norte, pero suma los $10$ de la sede Centro al calcular la parte de la sede Sur.\n"
+    "markdown": "---\nassets: []\nauthor: autor-m1-02\ncognitiveDemand: Traducir un reparto descrito en palabras a una expresión numérica, distinguiendo el porcentaje del total y la cantidad fija.\ncontent: Porcentaje\ncurriculumVersion: admision-2027\ndificultad:\n  confianza: 0.75\n  etiqueta: baja\n  justificacion: La meta del cupo exige reconocer el porcentaje que queda y traducir un reparto fijo a una resta.\n  nivel: 2\n  tipo: editorial_provisional\ndificultad_etiqueta: Baja\ndificultad_nivel: 2\ndificultad_tipo: editorial_provisional\neje: numeros\neje_etiqueta: Números\nestimatedTimeSeconds: 105\nfamilyId: pilot-m1-02\nformat:\n  optionCount: 4\n  type: standard\nhabilidad: modelar\nhabilidad_etiqueta: Modelar\nhistory:\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.886Z\n    from: NEED\n    reason: Se toma el cupo M1-02 del piloto para modelar un reparto con porcentajes.\n    to: BRIEF\n    version: 1\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.887Z\n    from: BRIEF\n    reason: El autor completa enunciado, datos, opciones, solución y análisis de distractores.\n    to: DRAFT\n    version: 1\n  - actor: autor-m1-02\n    at: 2026-12-01T01:08:58.887Z\n    from: DRAFT\n    reason: El autor entrega la versión 1 para revisión independiente.\n    to: PARALLEL_REVIEW\n    version: 1\n  - actor: coordinador-piloto-paes\n    at: 2026-12-01T01:18:10.334Z\n    from: PARALLEL_REVIEW\n    reason: Por decisión del coordinador en modo rápido, la revisión integral sustenta la estimación editorial del cupo de nivel 2 y 105 segundos.\n    reviewedContentSha256: 27602660d0d800205b184ba936a305439328b310ee3ce246ff217c3a94d04374\n    to: PROVISIONALLY_CALIBRATED\n    version: 1\n  - actor: coordinador-piloto-paes\n    at: 2026-12-01T01:18:10.334Z\n    from: PROVISIONALLY_CALIBRATED\n    reason: El coordinador aprueba la versión 1 con cuatro dictámenes independientes favorables y la estimación editorial del cupo.\n    reviewedContentSha256: 27602660d0d800205b184ba936a305439328b310ee3ce246ff217c3a94d04374\n    to: APPROVED\n    version: 1\nitemId: M1-02\nprueba: M1\nprueba_etiqueta: Competencia Matemática 1\nrepresentations:\n  - verbal\n  - simbólica\nreviews:\n  duplicates:\n    comparedItems:\n      - itemId: M1-ALG-PLANTILLA\n        version: 1\n    evidence: runItemValidation devolvió clear frente a la plantilla, 3.280 enunciados de 63 guías locales y 50 registros del volcado local M1-01. Los casos contextualmente cercanos evalúan tareas matemáticas distintas. El cruce con M2-05 se repetirá en la auditoría conjunta.\n    reviewer: revisor-duplicados-m1-02\n    verdict: pass\n  language:\n    evidence: El enunciado, los datos y la base porcentual son inequívocos; el contexto es neutral. Las alternativas son homogéneas y la notación es coherente. La solución y los distractores corresponden a cada operación. Toda la información se transmite mediante texto y notación, sin depender de imágenes ni color.\n    reviewer: revisor-lenguaje-m1-02\n    verdict: pass\n  math:\n    evidence: Antes de consultar la clave, obtuvo 24 libros para Norte, 10 para Centro y 86 para Sur. Solo B, 120·0,8 − 10, da 86; A=14, C=88 y D=106 reproducen los errores descritos. Clave, solución, eje Números, habilidad Modelar, dificultad 2, currículo y tiempo de 105 segundos coinciden con el cupo M1-02.\n    reviewer: revisor-matematico-ciego-m1-02\n    verdict: pass\n  rights:\n    evidence: La única fuente coincide con el registro demre-m1-admision-2027 y se usa solo como curriculum_reference. El contexto, cantidades, alternativas y justificaciones son originales; no hay indicios de transcripción o adaptación y el bundle declara cero activos.\n    reviewer: revisor-derechos-m1-02\n    verdict: pass\nslotId: M1-02\nsources:\n  - accessedOn: 2026-11-30\n    allowedUses:\n      - curriculum_reference\n    attribution: DEMRE, Universidad de Chile. Temario PAES Regular Competencia Matemática 1, Admisión 2027 (19 de marzo de 2026).\n    holder: DEMRE, Universidad de Chile\n    id: demre-m1-admision-2027\n    license: DEMRE-REFERENCE-ONLY\n    licenseEvidence: https://demre.cl/politica-privacidad-informacion/general\n    restrictions:\n      - Consultar como referencia del marco curricular, estilo y nivel.\n      - Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA.\n    title: Temario PAES Regular Competencia Matemática 1, Admisión 2027\n    url: https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m1.pdf\nstatus: APPROVED\ntransformationNote: El contexto de la donación, las cantidades y las cuatro expresiones se crearon para este cupo. El registro curricular DEMRE se usó para identificar el contenido Porcentaje y la habilidad Modelar.\nunit: Porcentajes en repartos\nversion: 1\n---\n\n## Enunciado\n\nUna biblioteca distribuye una donación de $120$ libros entre sus sedes Norte, Centro y Sur. ¿Qué expresión permite calcular cuántos libros recibe la sede Sur?\n\n## Datos\n\nLa sede Norte recibe el $20\\%$ de la donación y la sede Centro recibe $10$ libros. La sede Sur recibe todos los libros restantes.\n\n## Alternativas\n\n### A\n\n$120\\cdot 0{,}2-10$\n\n### B\n\n$120\\cdot 0{,}8-10$\n\n### C\n\n$(120-10)\\cdot 0{,}8$\n\n### D\n\n$120\\cdot 0{,}8+10$\n\n## Clave\n\nB\n\n## Solución\n\nDespués de asignar la parte de la sede Norte, queda el $100\\%-20\\%=80\\%$ de la donación para las otras dos sedes. Como $80\\%=0{,}8$, quedan $120\\cdot 0{,}8=96$ libros. De ellos, $10$ van a la sede Centro. La sede Sur recibe\n\n$$\n120\\cdot 0{,}8-10=86\\text{ libros}.\n$$\n\n## Distractores\n\n### A\n\nUsa como punto de partida los libros destinados a la sede Norte y les resta los de la sede Centro.\n\n### C\n\nRetira primero los $10$ libros de la sede Centro. Así aplica el porcentaje a una base de $110$ libros, aunque el reparto porcentual se define sobre los $120$.\n\n### D\n\nIdentifica los libros que quedan tras asignar la parte de la sede Norte, pero suma los $10$ de la sede Centro al calcular la parte de la sede Sur.\n"
   },
   "assets": [],
-  "sha256": "a70a68cafedfb27a20acf5592ce80dffe919d931930b520c65ea30278fc9ba3c"
+  "sha256": "45a17e30f8f410dc4057942e0439c3cec7bdf759391f411bee319da6c2071be1"
 }
