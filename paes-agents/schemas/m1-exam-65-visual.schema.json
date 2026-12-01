@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Matriz editorial de ensayo visual M1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "prueba", "curriculumVersion", "slots"],
+  "properties": {
+    "id": { "const": "m1-exam-65-visual" },
+    "version": { "const": 1 },
+    "prueba": { "const": "M1" },
+    "curriculumVersion": { "const": "admision-2027" },
+    "slots": {
+      "type": "array",
+      "minItems": 65,
+      "maxItems": 65,
+      "items": { "$ref": "#/$defs/slot" }
+    }
+  },
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numero", "slotId", "eje", "habilidad", "dificultad", "contenido", "objetivo",
+        "representacion", "requiereFigura", "tipoFigura", "specId", "claveObjetivo"
+      ],
+      "properties": {
+        "numero": { "type": "integer", "minimum": 1, "maximum": 65 },
+        "slotId": { "type": "string", "pattern": "^M1-(0[1-9]|[1-5][0-9]|6[0-5])$" },
+        "eje": { "enum": ["numeros", "algebra_y_funciones", "geometria", "probabilidad_y_estadistica"] },
+        "habilidad": { "enum": ["resolver_problemas", "modelar", "representar", "argumentar"] },
+        "dificultad": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "contenido": { "type": "string", "minLength": 1 },
+        "objetivo": { "type": "string", "minLength": 1 },
+        "representacion": { "type": "string" },
+        "requiereFigura": { "type": "boolean" },
+        "tipoFigura": {},
+        "specId": {},
+        "claveObjetivo": { "enum": ["A", "B", "C", "D"] }
+      },
+      "if": { "properties": { "requiereFigura": { "const": true } } },
+      "then": {
+        "properties": {
+          "specId": { "type": "string", "pattern": "^m1-visual-(0[1-9]|1[0-8])$" },
+          "tipoFigura": {
+            "enum": ["numberLine", "functionPlot", "barChart", "boxPlot", "scatterPlot", "triangle", "polygon", "circle", "rectangularPrism", "probabilityTree"]
+          },
+          "representacion": { "enum": ["gráfica", "geométrica", "esquemática"] }
+        }
+      },
+      "else": {
+        "properties": {
+          "tipoFigura": { "type": "null" },
+          "specId": { "type": "null" },
+          "representacion": { "enum": ["verbal", "numérica", "simbólica", "tabular"] }
+        }
+      }
+    }
+  }
+}
