@@ -1085,7 +1085,7 @@
       "dificultad": 4,
       "familyId": "m1-tarifas",
       "mode": "alcance",
-      "stem": "¿Cuántas piezas completas puede terminar manteniendo el tiempo acumulado estrictamente por debajo del límite?",
+      "stem": "¿Cuál es la mayor cantidad de piezas completas que puede terminar manteniendo el tiempo acumulado estrictamente por debajo del límite?",
       "data": "Un torno detiene la sesión si el tiempo acumulado llega a 92 minutos. El ajuste inicial ocupa 12 minutos y cada pieza completa requiere 8 minutos más.",
       "answer": "9 piezas",
       "distractors": [
@@ -1108,7 +1108,7 @@
       "resolution": "La condición 12 + 8n < 92 equivale a n < 10. El mayor entero admisible es 9.",
       "solverCertificate": {
         "method": "prueba de frontera",
-        "evidence": "Con 9 piezas se acumulan 84 minutos. Con 10 se alcanzan los 92.",
+        "evidence": "Con 8 piezas se acumulan 76 minutos y aún cabe otra pieza. Con 9 se acumulan 84 minutos. La décima llevaría el total a 92 minutos, por lo que 9 es el máximo.",
         "computedAnswer": "9 piezas"
       },
       "structure": "Máximo entero bajo una cota estricta exactamente alcanzable."

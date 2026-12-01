@@ -68,6 +68,7 @@
         "values": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer" } },
         "assetData": { "$ref": "#/$defs/assetData" }, "stem": { "$ref": "#/$defs/text" },
         "answer": { "$ref": "#/$defs/exact" },
+        "justifications": { "type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
         "distractorValues": { "type": "array", "minItems": 3, "maxItems": 3, "uniqueItems": true, "items": { "$ref": "#/$defs/exact" } }
       }
     },
@@ -75,6 +76,11 @@
       "type": "object", "additionalProperties": false,
       "required": ["id", "slotId", "eje", "contenido", "habilidad", "dificultad", "visualType", "parameters", "constraints", "task", "solver", "distractors", "svgChecks", "example"],
       "allOf": [
+        {
+          "if": { "properties": { "id": { "const": "m1-visual-13" } } },
+          "then": { "properties": { "example": { "type": "object", "required": ["justifications"] } } },
+          "else": { "properties": { "example": { "properties": { "justifications": false }, "type": "object" } } }
+        },
         {
           "if": {"properties": {"visualType": {"const": "numberLine"}}},
           "then": {

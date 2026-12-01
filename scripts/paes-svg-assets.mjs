@@ -133,7 +133,12 @@ function frame(xs, ys) {
 
 function graph(data, xName = 'x', yName = 'y') {
   const xs = domain(data.xDomain), ys = domain(data.yDomain);
-  const { x, y } = frame(xs, ys);
+  // Different physical quantities use independent axis scales.
+  const separateScales = xName !== 'x' && yName !== 'y' && data.xUnit !== data.yUnit;
+  const width = separateScales ? 360 : W;
+  const { x, y } = separateScales
+    ? { x: scale(xs, left, width - 38), y: scale(ys, bottom, top) }
+    : frame(xs, ys);
   const axisY = y(Math.min(ys[1], Math.max(ys[0], 0)));
   const axisXpos = x(Math.min(xs[1], Math.max(xs[0], 0)));
   const elements = [line(x(xs[0]), axisY, x(xs[1]), axisY), line(axisXpos, y(ys[0]), axisXpos, y(ys[1])),
@@ -144,7 +149,7 @@ function graph(data, xName = 'x', yName = 'y') {
     elements.push(line(axisXpos - 4, y(v), axisXpos + 4, y(v)));
     if (y(v) !== axisY) elements.push(label(axisXpos - 8, y(v) + 4, display(v), 'end'));
   }
-  return { xs, ys, x, y, elements };
+  return { xs, ys, x, y, elements, width };
 }
 
 function drawPoints(rawPoints, { xs, ys, x, y, elements }, min = 0) {
@@ -208,7 +213,7 @@ export function functionPlot(data) {
   const description = `Polinomio de coeficientes ${coefficients.map(display).join('; ')} en orden decreciente. ` +
     `${xName} de ${xs.map(display).join(' a ')}. ${yName} de ${ys.map(display).join(' a ')}.` +
     (marks ? ' Puntos marcados: ' + marks + '.' : '');
-  return asset('functionPlot', data, 'Gráfica de función', description, elements, { coefficients, segments, points });
+  return asset('functionPlot', data, 'Gráfica de función', description, elements, { coefficients, segments, points }, plot.width);
 }
 
 export function barChart(data) {
@@ -359,12 +364,12 @@ export function rectangularPrism(data) {
 
 export function probabilityTree(data) {
   const nodes = [], edges = [], leaves = [], active = new Set();
-  const columns = [];
+  const columns = [], gaps = [];
   function visit(node, path, probability, depth) {
     requireValue(node && typeof node === 'object' && !active.has(node) && depth <= 24 && nodes.length < 500, 'Árbol inválido o demasiado grande.');
     const name = string(node.label);
     const current = { name, depth };
-    columns[depth] = Math.max(columns[depth] ?? 0, name.length * 10 + 74);
+    columns[depth] = Math.max(columns[depth] ?? 0, name.length * 10 + 14);
     nodes.push(current);
     const nextPath = [...path, name];
     if (node.children === undefined) {
@@ -376,6 +381,9 @@ export function probabilityTree(data) {
     const children = list(node.children, 1, 64, 'ramas');
     const probabilities = children.map(c => inside(c?.probability, [0, 1]));
     requireValue(Math.abs(probabilities.reduce((a, b) => a + b, 0) - 1) <= 1e-12, 'Las probabilidades de cada nodo deben sumar 1.');
+    for (const probability of probabilities) {
+      gaps[depth] = Math.max(gaps[depth] ?? 0, display(probability).length * 8 + 20);
+    }
     active.add(node);
     const rows = children.map((child, i) => {
       const end = visit(child, nextPath, probability * probabilities[i], depth + 1);
@@ -388,9 +396,12 @@ export function probabilityTree(data) {
   }
   visit(data.root, [], 1, 0);
   const centers = [];
-  let width = 20;
-  for (const column of columns) { centers.push(width + column / 2); width += column + 72; }
-  width -= 52;
+  let width = 8;
+  for (const [depth, column] of columns.entries()) {
+    centers.push(width + column / 2);
+    width += column + (gaps[depth] ?? 0);
+  }
+  width += 8;
   const rowY = node => 34 + node.row * 58;
   const elements = [];
   for (const { start, end, chance } of edges) {

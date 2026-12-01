@@ -54,9 +54,10 @@ describe('generación de los cupos visuales M1', () => {
     expect(item).toMatchObject({ status: 'DRAFT', prueba: 'M1', slotId: slot.slotId, correctKey: slot.claveObjetivo,
       eje: slot.eje, habilidad: slot.habilidad, dificultad: { nivel: slot.dificultad }, content: slot.contenido, reviews: {} });
     expect(item.options.map(o => o.key)).toEqual([...'ABCD']);
-    expect(item.options.find(o => o.key === item.correctKey).text).toBe(spec.example.answer);
+    const [answer, ...distractors] = spec.example.justifications ?? [spec.example.answer, ...spec.example.distractorValues];
+    expect(item.options.find(o => o.key === item.correctKey).text).toBe(answer);
     const wrong = item.options.filter(o => o.key !== item.correctKey);
-    expect(wrong.map(o => o.text)).toEqual(spec.example.distractorValues);
+    expect(wrong.map(o => o.text)).toEqual(distractors);
     expect(item.distractors.map(d => d.key)).toEqual(wrong.map(o => o.key));
     expect(item.resolution).toContain(spec.example.answer);
     expect(item.history.map(event => event.to)).toEqual(['BRIEF', 'DRAFT']);
@@ -89,6 +90,39 @@ describe('generación de los cupos visuales M1', () => {
       expect(() => verifyVisualRun(root)).toThrow();
     } finally {
       writeFileSync(file, original);
+    }
+  });
+
+  it('especifica la traslación en P49 y pide justificar el exceso calculado desde la figura en P51', () => {
+    const get = n => manifest.entries.find(e => e.numero === n);
+    expect(get(49).stem).toMatch(/traslación que lleva la marca inferior a la superior/u);
+    const { item } = JSON.parse(read(join(root, get(51).bundle)));
+    const trace = JSON.parse(read(join(root, get(51).trace)));
+    expect(item.habilidad).toBe('argumentar');
+    expect(item.stem).toMatch(/¿Qué argumento justifica/u);
+    expect(trace.computedValues).toEqual(['20', '10', '12', '16']);
+    expect(trace.answer).toMatch(/BC una vez por cada pieza.*dos lados BC quedan en el interior/u);
+    expect(item.options.map(o => o.text)).toEqual(expect.arrayContaining([trace.answer, ...trace.distractorValues]));
+    expect(trace.distractorValues).toEqual([
+      expect.stringMatching(/conservar el otro en el perímetro exterior/u),
+      expect.stringMatching(/ambas alturas deben descontarse/u),
+      expect.stringMatching(/descontar.*la diferencia entre las longitudes de sus bases/u),
+    ]);
+    const spec = structuredClone(catalog.specs.find(s => s.slotId === 'M1-51'));
+    spec.example.stem = spec.example.stem.replace('20 cm', '10 cm');
+    expect(() => solveVisualSpec(spec, trace.verification)).toThrow(/dos lados BC/u);
+  });
+
+  it.each([37, 63])('mantiene legibles las escalas de P%i al ajustar su figura a 301 px', numero => {
+    const entry = manifest.entries.find(e => e.numero === numero);
+    const svg = read(join(root, entry.asset));
+    const { item } = JSON.parse(read(join(root, entry.bundle)));
+    const { width } = item.assets[0];
+    const scale = Math.min(1, 301 / width);
+    expect(Number(/font-size="(\d+)"/u.exec(svg)[1]) * scale).toBeGreaterThanOrEqual(10);
+    if (numero === 37) {
+      const { verification: { points } } = JSON.parse(read(join(root, entry.trace)));
+      expect((points[1].screen[0] - points[0].screen[0]) * scale).toBeGreaterThan(100);
     }
   });
 

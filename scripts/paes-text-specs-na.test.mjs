@@ -158,6 +158,7 @@ const solvers = {
     expect(item.answer).toBe('Mayores que ' + match[1].replace('-', '−') + ' m y menores o iguales que ' + match[2] + ' m.');
   },
   32(item, [limit, fixed, unit]) {
+    expect(item.stem).toMatch(/mayor cantidad de piezas completas/u);
     const n = scalar(item);
     expect(fixed + n * unit).toBeLessThan(limit);
     expect(fixed + (n + 1) * unit).toBeGreaterThanOrEqual(limit);

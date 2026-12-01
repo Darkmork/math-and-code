@@ -91,8 +91,9 @@ const solvers = {
     return solved({ l, w, h }, [fraction(volume, 2), fraction(3 * volume, 4), fraction(volume, 4), volume],
       `La capacidad es ${l} × ${w} × ${h} = ${volume} cm³. La base es constante, así que subir de un cuarto a tres cuartos de la altura requiere la mitad de la capacidad. El volumen agregado, en cm³, es`);
   },
-  '13'(f) {
+  '13'(f, stem) {
     const [ab, bc, cd, da] = f.sideLengths, s = da / 3;
+    deepStrictEqual(quantity(stem, /supera en (\d+) cm/u), 2 * bc, 'El exceso indicado debe corresponder a dos lados BC.');
     return solved({ s, b: cd / s }, [2 * bc, bc, 2 * da, 2 * (ab - cd)],
       `Cada perímetro incluye un lado BC de ${bc} cm. Al unir las piezas, ambos lados quedan en el interior. El exceso, en centímetros, es 2 × ${bc} =`);
   },

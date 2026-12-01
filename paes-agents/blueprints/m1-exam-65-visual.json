@@ -711,7 +711,7 @@
       "habilidad": "argumentar",
       "dificultad": 4,
       "contenido": "Figuras geométricas",
-      "objetivo": "Refutar la suma de perímetros como medida de borde exterior de dos trapecios unidos.",
+      "objetivo": "Justificar la corrección de la suma de dos perímetros al unir trapecios por un lado común.",
       "representacion": "geométrica",
       "requiereFigura": true,
       "tipoFigura": "polygon",

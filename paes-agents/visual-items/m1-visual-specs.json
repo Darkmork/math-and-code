@@ -846,7 +846,7 @@
           "title": "Marcas de origen y destino",
           "desc": "La marca inferior está en (−1, −2) y la superior, en (2, 2)."
         },
-        "stem": "El movimiento que lleva la marca inferior a la superior se repite dos veces desde otro punto de abscisa 2. ¿Qué abscisa alcanza ese punto?",
+        "stem": "La traslación que lleva la marca inferior a la superior se aplica dos veces desde otro punto de abscisa 2. ¿Qué abscisa alcanza ese punto?",
         "answer": "8",
         "distractorValues": [
           "5",
@@ -951,7 +951,7 @@
       "constraints": [
         "Construir A(0,0), B((b+4)s,0), C(bs,3s), D(0,3s). Dos copias exactas se unen por BC sin superposición."
       ],
-      "task": "Refutar la suma de perímetros como medida de borde exterior de dos trapecios unidos.",
+      "task": "Justificar la corrección de la suma de dos perímetros al unir trapecios por un lado común.",
       "solver": "Al sumar los perímetros, el lado BC de longitud 5s se cuenta en ambas copias. Al unirlas, ninguno de esos dos bordes queda en el exterior. El exceso vale 10s.",
       "distractors": [
         "5s descuenta una sola copia del lado compartido.",
@@ -997,12 +997,18 @@
           "title": "Perfil de una pieza trapezoidal",
           "desc": "Trapecio ABCD. Los lados AB, BC, CD y DA miden 20, 10, 12 y 6 cm, respectivamente."
         },
-        "stem": "Dos copias de esta pieza se unen por los lados BC y quedan a lados opuestos de la unión. Un técnico suma ambos perímetros para calcular el borde exterior. ¿Cuántos centímetros cuenta de más?",
+        "stem": "Dos copias de esta pieza se unen por sus lados BC y quedan a lados opuestos de la unión. Una técnica afirma que la suma de los dos perímetros supera en 20 cm el perímetro exterior. ¿Qué argumento justifica esa diferencia?",
         "answer": "20",
         "distractorValues": [
           "10",
           "12",
           "16"
+        ],
+        "justifications": [
+          "La suma incluye BC una vez por cada pieza. Al unirlas, los dos lados BC quedan en el interior.",
+          "Los lados BC coinciden al unir las piezas. Por eso hay que descontar uno de ellos y conservar el otro en el perímetro exterior.",
+          "Las alturas AD de las dos piezas son iguales. Por eso ambas alturas deben descontarse de la suma de los perímetros.",
+          "El lado BC es oblicuo. Por eso se debe descontar de cada perímetro solo la diferencia entre las longitudes de sus bases."
         ]
       }
     },
