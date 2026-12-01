@@ -31,7 +31,7 @@ it('draws inclusive SHA-256 words from the documented independent stream', () =>
   const context = ['semilla', 'forma', 'cupo', 'familia', 1, 'modo', 0, 'params'];
   const rng = generator.createRng(...context);
   for (let counter = 0; counter < 4; counter++) {
-    const expected = createHash('sha256').update(JSON.stringify([1, ...context, counter])).digest().readUInt32BE(0);
+    const expected = createHash('sha256').update(JSON.stringify([2, ...context, counter])).digest().readUInt32BE(0);
     expect(rng.int(0, 2 ** 32 - 1)).toBe(expected);
   }
   expect(rng.int(1, 1)).toBe(1);
@@ -52,6 +52,20 @@ it('fixes five forms, one unique mode per family, and all 100 slot and item iden
   expect(generator.createPlan(families.toReversed(), 'semilla')).toEqual(plan);
   expect(() => generator.createPlan([...families.slice(1), families[1]], 'semilla')).toThrow();
   expect(() => generator.createPlan([{ ...families[0], modes: Array(5).fill('misma') }, ...families.slice(1)], 'semilla')).toThrow();
+});
+it('shuffles five answers of each letter in a reproducible stream per seed and form', () => {
+  const sequences = new Set();
+  for (const seed of ['sur', 'norte', 'oeste', 'este']) {
+    const plan = generator.createPlan(families, seed);
+    expect(generator.createPlan(families.toReversed(), seed)).toEqual(plan);
+    for (const form of plan.forms) {
+      const sequence = form.slots.map(s => s.claveObjetivo).join('');
+      for (const key of 'ABCD') expect([...sequence].filter(k => k === key)).toHaveLength(5);
+      expect(sequence).not.toBe(sequence.slice(0, 4).repeat(5));
+      sequences.add(sequence);
+    }
+  }
+  expect(sequences.size).toBe(20);
 });
 it('places the independently reconstructed key and preserves reproducible distractor lineage in DRAFT', () => {
   const slot = first();

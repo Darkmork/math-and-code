@@ -1,25 +1,14 @@
-// A mode shares only its Spanish grammar between renderer and verifier.
-// Its verifier derives the answer from visible captures without the draw.
-const field = /\{([a-z]+)\}/g;
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Both authored editions reconstruct their inputs from the published prompt.
+import { compilePrompt } from './prompt.mjs';
 
-function task(structure, template, derive, build) {
-  const names = [];
-  const pattern = template
-    .split(field)
-    .map((part, i) => {
-      if (i % 2 === 0) return escapeRegex(part);
-      names.push(part);
-      return '(-?(?:0|[1-9]\\d{0,5}))';
-    })
-    .join('');
-  return { structure, template, derive, build, names, pattern: new RegExp('^' + pattern + '$', 'u') };
+function task(structure, template, alternate, derive, build) {
+  return { structure, prompts: [template, alternate].map(compilePrompt), derive, build };
 }
 
 function family(metadata, draw, tasks) {
   return {
     ...metadata,
-    version: 1,
+    version: 2,
     prueba: 'M1',
     modes: Object.keys(tasks),
     generate(mode, rng) {
@@ -28,10 +17,8 @@ function family(metadata, draw, tasks) {
       const params = draw(rng);
       const [values, answer, resolution, errors] = t.build(params);
       if (!Number.isSafeInteger(answer)) throw new Error('Respuesta fuera del dominio entero.');
-      const stem = t.template.replace(field, (_, name) => {
-        if (!Number.isSafeInteger(values[name])) throw new Error('Dato visible inválido: ' + name);
-        return String(values[name]);
-      });
+      const edition = rng.int(0, t.prompts.length - 1);
+      const stem = t.prompts[edition].render(values);
       const seen = new Set([answer]);
       const distractors = [];
       for (const [index, [value, rationale]] of errors.entries()) {
@@ -41,7 +28,7 @@ function family(metadata, draw, tasks) {
         if (distractors.length === 3) break;
       }
       if (distractors.length !== 3) return { rejected: true, reason: 'Coincidencia entre alternativas.' };
-      return { params, stem, answer: String(answer), resolution, distractors, structure: t.structure };
+      return { params: { ...params, edition: edition + 1 }, stem, answer: String(answer), resolution, distractors, structure: t.structure };
     },
     verifyVisible({ stem, data, options }) {
       const unknown = {
@@ -66,10 +53,9 @@ function family(metadata, draw, tasks) {
         return unknown;
       if (new Set(options.map((o) => o.key)).size !== 4) return unknown;
       for (const t of Object.values(tasks)) {
-        const match = t.pattern.exec(stem);
-        if (!match) continue;
-        const values = Object.fromEntries(t.names.map((name, i) => [name, Number(match[i + 1])]));
-        if (metadata.familyId !== 'm1-niveles' && Object.values(values).some((value) => value <= 0))
+        const values = t.prompts.map(prompt => prompt.read(stem)).find(Boolean);
+        if (!values) continue;
+        if (t !== tasks.mezcla && metadata.familyId !== 'm1-niveles' && Object.values(values).some(value => value <= 0))
           return unknown;
         const result = t.derive(values);
         if (!Number.isSafeInteger(result)) return unknown;
@@ -102,6 +88,7 @@ const levels = family(
     lectura: task(
       'sumar dos cambios al nivel inicial',
       'Un flotador comienza a {i} cm respecto de una marca de referencia. Sube {u} cm y luego baja {d} cm. ¿Qué nivel, en centímetros respecto de la marca, indica al final?',
+      'En una prueba hidráulica, la posición inicial de la boya es {i*10} mm respecto del cero. Luego sube {u} cm y desciende {d} cm. ¿Con qué coordenada en centímetros termina el ensayo?',
       ({ i, u, d }) => i + u - d,
       ({ a, b, c }) => [
         { i: -a, u: b, d: c },
@@ -117,6 +104,7 @@ const levels = family(
     origen: task(
       'deshacer una caída para recuperar la lectura previa',
       'Después de descender {d} cm, el nivel de un depósito quedó en {f} cm respecto de su marca. ¿Cuál era la lectura, en centímetros, antes del descenso?',
+      'Una regla graduada en milímetros muestra {f*10} mm luego de que el agua bajara {d} cm. El cero de la regla no cambió. ¿A cuántos centímetros del cero estaba inicialmente el agua, usando signo?',
       ({ d, f }) => f + d,
       ({ a, b }) => [
         { d: a + b, f: -b },
@@ -132,6 +120,7 @@ const levels = family(
     distancia: task(
       'medir la distancia entre dos lecturas',
       'Dos sensores registran niveles de agua respecto de una misma marca. Uno indica {i} cm y el otro {f} cm. ¿Cuántos centímetros separan las dos lecturas?',
+      'En la pared de un canal se señalan dos cotas a partir del mismo cero, {f} cm y {i*10} mm. ¿Cuánto debe medir en centímetros una cinta que una verticalmente las marcas?',
       ({ i, f }) => Math.abs(f - i),
       ({ a, b }) => [
         { i: -a, f: b },
@@ -147,6 +136,7 @@ const levels = family(
     ajuste: task(
       'hallar el ajuste con signo de un instrumento',
       'Una sonda muestra {l} cm cuando una medición patrón indica {r} cm. ¿Qué número de centímetros debe sumarse a la lectura de la sonda para corregirla?',
+      'Al calibrar una sonda, el laboratorio certifica una posición de {r*10} mm. El instrumento informa {l} cm. Si se corrige sumando una constante en centímetros a lo informado, ¿cuál es esa constante con su signo?',
       ({ l, r }) => r - l,
       ({ a, b }) => [
         { l: a, r: -b },
@@ -162,6 +152,7 @@ const levels = family(
     ritmo: task(
       'dividir la subida total por los intervalos transcurridos',
       'El agua de una esclusa subió uniformemente desde {i} cm hasta {f} cm respecto del nivel de referencia en {t} minutos. ¿Cuántos centímetros subió por minuto?',
+      'El registro de una crecida comienza en {i} cm y termina en {f} cm, sobre la misma escala vertical. El ascenso fue uniforme y duró {t*60} segundos. ¿Cuál fue la rapidez de ascenso en centímetros por minuto?',
       ({ i, f, t }) => (f - i) / t,
       ({ a, b, c }) => [
         { i: -a, f: (a + c) * b - a, t: b },
@@ -194,6 +185,7 @@ const rebates = family(
     pago: task(
       'aplicar el complemento de una tasa al precio',
       'El precio de una lámina es de {p} pesos. En la feria se le aplica un descuento del {r} %. ¿Cuántos pesos se pagan por ella?',
+      'En la caja de una librería figura un precio de {p} pesos por lámina. Una promoción devuelve en el acto {r} pesos por cada cien gastados, en proporción al importe. ¿Cuánto queda pagado por una lámina, en pesos, después de la devolución?',
       ({ p, r }) => (p * (100 - r)) / 100,
       ({ p, r }) => {
         const d = (p * r) / 100;
@@ -212,6 +204,7 @@ const rebates = family(
     original: task(
       'invertir una rebaja a partir del precio final',
       'En una liquidación, un atril cuesta {f} pesos después de rebajar su precio en un {r} %. ¿Cuál era el precio del atril, en pesos, antes de la liquidación?',
+      'La boleta de un atril indica un pago de {f} pesos. El comercio había descontado {r} pesos por cada cien del valor de etiqueta, proporcionalmente al precio. ¿Qué cantidad en pesos figuraba en la etiqueta?',
       ({ f, r }) => (100 * f) / (100 - r),
       ({ p, r }) => {
         const d = (p * r) / 100,
@@ -231,6 +224,7 @@ const rebates = family(
     tasa: task(
       'expresar una diferencia relativa en porcentaje',
       'Una encuadernación que costaba {p} pesos ahora cuesta {f} pesos. ¿Qué porcentaje del precio anterior representa la disminución?',
+      'Un presupuesto de encuadernación pasó de {p} pesos por ejemplar a {f} pesos por ejemplar. Por cada cien pesos de la cotización inicial, ¿cuántos pesos se ahorran ahora?',
       ({ p, f }) => (100 * (p - f)) / p,
       ({ p, r }) => {
         const f = p - (p * r) / 100;
@@ -249,6 +243,7 @@ const rebates = family(
     lote: task(
       'acumular el ahorro porcentual sobre varias unidades',
       'Una agrupación compra {n} cuadernos iguales, de {p} pesos cada uno. Se descuenta el {r} % de la compra. ¿De cuántos pesos es el ahorro total?',
+      'La biblioteca encarga {n} cuadernos a {p} pesos por unidad. Por convenio recibe un reintegro de {r} pesos por cada cien facturados, proporcional al importe. ¿Qué suma en pesos recibe de vuelta?',
       ({ n, p, r }) => (n * p * r) / 100,
       ({ n, p, r }) => {
         const d = (p * r) / 100;
@@ -267,6 +262,7 @@ const rebates = family(
     sucesivas: task(
       'componer una rebaja porcentual y un cupón fijo',
       'Para una compra de {p} pesos se aplica primero una rebaja del {r} % y después un cupón que descuenta {c} pesos. ¿Cuál es el pago final en pesos?',
+      'Un vale de {c} pesos se usa al pagar un artículo de {p} pesos. Antes de usar el vale, la tienda descuenta {r} pesos por cada cien del precio de lista. ¿Con cuántos pesos en efectivo se completa el pago?',
       ({ p, r, c }) => p - (p * r) / 100 - c,
       ({ p, r, n }) => {
         const c = n * 100,
@@ -303,6 +299,7 @@ const powers = family(
     factores: task(
       'refutar el producto de exponentes contando factores',
       'Elena sostiene que para expresar $2^{{a}} × 2^{{b}}$ como una potencia de 2 se multiplican los exponentes. Si se escribe el producto completo como una fila de factores iguales a 2, ¿cuántos factores permiten comprobar su afirmación?',
+      'Una cuadrícula tiene $2^{{a}}$ filas y $2^{{b}}$ columnas. Tomás propone multiplicar ambos exponentes para escribir el número de casillas como potencia de dos. ¿Qué exponente obtiene al contar correctamente las casillas?',
       ({ a, b }) => a + b,
       ({ a, b }) => [
         { a, b },
@@ -318,6 +315,7 @@ const powers = family(
     cancelacion: task(
       'contar los factores que sobreviven a una cancelación',
       'Al simplificar $3^{{a}} ÷ 3^{{b}}$, un alumno propone dividir los exponentes. Para comprobarlo se cancelan todos los factores del denominador con factores del numerador. ¿Cuántos factores iguales a 3 quedan en el numerador?',
+      'Un archivo tiene $3^{{a}}$ registros que se reparten por igual entre $3^{{b}}$ carpetas. Paula cree que basta dividir los exponentes. Al escribir la cantidad por carpeta como potencia de tres, ¿cuál es el exponente correcto?',
       ({ a, b }) => a - b,
       ({ a, b }) => [
         { a: a * b, b },
@@ -333,6 +331,7 @@ const powers = family(
     brecha: task(
       'cuantificar el error al sumar exponentes en una potencia de potencia',
       'Para reducir $(5^{{a}})^{{b}}$, un grupo propone sumar los dos exponentes. ¿En cuántas unidades supera el exponente correcto al que propone el grupo?',
+      'Un mosaico tiene $(5^{{a}})^{{b}}$ celdas. Una etiqueta indica por error que el exponente en base cinco es la suma de los dos exponentes escritos. ¿Cuántas unidades faltan en el exponente de la etiqueta?',
       ({ a, b }) => a * b - a - b,
       ({ a, b }) => [
         { a, b },
@@ -348,6 +347,7 @@ const powers = family(
     contraejemplo: task(
       'evaluar una falsa distributividad en un contraejemplo',
       'Se afirma que el cuadrado de una suma es la suma de los cuadrados. Al ensayar con los sumandos {a} y {b}, ¿en cuánto supera el cuadrado de la suma a la suma de sus cuadrados?',
+      'En un cuadrado de lado {a} + {b} centímetros se marcan dos cuadrados sin superposición, de lados {a} y {b} centímetros. ¿Cuántos centímetros cuadrados quedan fuera de los dos cuadrados marcados?',
       ({ a, b }) => (a + b) ** 2 - a * a - b * b,
       ({ a, b }) => [
         { a, b },
@@ -363,6 +363,7 @@ const powers = family(
     condicion: task(
       'establecer el umbral de un exponente mediante potencias consecutivas',
       'En un debate se propone que $2^n$ supera a {v} desde cierto exponente entero no negativo en adelante. ¿Cuál es el menor valor de $n$ que hace verdadera la desigualdad estricta?',
+      'Una cerradura admite claves de n posiciones, con dos posibilidades independientes por posición. Si debe admitir más de {v} claves distintas, ¿qué longitud mínima puede tener cada clave?',
       ({ v }) => {
         if (v < 1) return NaN;
         let n = 0;
@@ -399,6 +400,7 @@ const sharing = family(
     tiempo: task(
       'predecir la duración al ampliar los recursos',
       'Un trabajo divisible ocupa {m} máquinas durante {t} horas. Todas trabajan al mismo ritmo constante. Si desde el comienzo se utilizan {n} máquinas iguales, ¿cuántas horas dura el mismo trabajo?',
+      'Un depósito se llena en {t*60} minutos con {m} bombas iguales funcionando al mismo tiempo. Si se vacía y se ponen en marcha {n} bombas del mismo caudal constante, ¿cuántas horas tardará en llenarse?',
       ({ m, t, n }) => (m * t) / n,
       ({ a, b, c }) => [
         { m: a, t: b * c, n: a * b },
@@ -414,6 +416,7 @@ const sharing = family(
     refuerzo: task(
       'calcular el refuerzo para alcanzar un plazo',
       'Con {m} copiadoras iguales se completa un pedido en {t} horas. Para entregarlo en {h} horas trabajando todas desde el inicio al mismo ritmo, ¿cuántas copiadoras adicionales deben incorporarse?',
+      'Un centro de copiado tiene {m} equipos que juntos tardan {t} horas en un pedido. El cliente acorta el plazo a {h*60} minutos. Si todos los equipos rinden igual y empiezan juntos, ¿cuántos hay que conseguir además de los disponibles?',
       ({ m, t, h }) => (m * t) / h - m,
       ({ a, b, c }) => [
         { m: a, t: b * c, h: c },
@@ -430,6 +433,7 @@ const sharing = family(
     turno: task(
       'repartir la carga restante después de una interrupción',
       'Un lote requiere {w} horas-máquina. Primero operan {m} máquinas durante {h} horas. ¿Cuántas horas más necesitan {n} máquinas iguales para completar lo que falta, al mismo ritmo?',
+      'La orden de fabricación asigna {w} horas-máquina a una pieza. Ya trabajaron {m} tornos, cada uno durante {h*60} minutos. Si se emplean {n} tornos del mismo rendimiento en lo que falta, ¿cuántas horas de trabajo simultáneo quedan?',
       ({ w, m, h, n }) => (w - m * h) / n,
       ({ a, b, c }) => [
         { w: a * b + (a + 1) * c, m: a, h: b, n: a + 1 },
@@ -446,6 +450,7 @@ const sharing = family(
     volumen: task(
       'reconstruir la carga a partir del cambio de duración',
       'Tres impresoras iguales terminan un tiraje {s} horas antes que dos impresoras. Si todas imprimen a la misma velocidad constante, ¿cuántas horas necesitaría una sola impresora para ese tiraje?',
+      'Una imprenta cambia de dos impresoras a tres del mismo rendimiento. En el mismo pedido la diferencia entre ambos plazos es de {s*60} minutos. ¿Cuántas horas ocuparía ese pedido en una impresora sola?',
       ({ s }) => 6 * s,
       ({ a, c }) => [
         { s: a + c },
@@ -461,6 +466,7 @@ const sharing = family(
     capacidad: task(
       'comparar la producción de dos turnos con un patrón de trabajo',
       'Un taller completa un pedido con {m} máquinas funcionando {t} horas. Para pedidos idénticos, ¿cuántos pedidos completos puede producir con {n} máquinas durante {h} horas si se mantiene la productividad?',
+      'La imprenta usó {m} equipos durante {t} horas para una edición. Dispone ahora de {n} equipos iguales durante {h*60} minutos, con igual rendimiento y posibilidad de repartir el trabajo. ¿Cuántas ediciones completas del mismo tamaño puede imprimir?',
       ({ m, t, n, h }) => Math.floor((n * h) / (m * t)),
       ({ a, b, c }) => [
         { m: a, t: c, n: a * b, h: 2 * c },
@@ -493,6 +499,7 @@ const affine = family(
     presupuesto: task(
       'evaluar una función afín a una cantidad dada',
       'Arrendar una grabadora cuesta {f} pesos por la entrega y {r} pesos por hora de uso. ¿Cuántos pesos cuesta arrendarla durante {n} horas?',
+      'Para emitir un concierto se alquila una grabadora por {n*60} minutos. La factura suma {f} pesos de despacho y una tarifa proporcional al uso de {r} pesos por hora. ¿Cuántos pesos se facturan en total?',
       ({ f, r, n }) => f + r * n,
       ({ f, r, n }) => [
         { f, r, n },
@@ -508,6 +515,7 @@ const affine = family(
     cargo: task(
       'separar el término fijo de un cobro observado',
       'Por editar {n} pistas de audio se cobraron {t} pesos. La tarifa incluye un cargo fijo más {r} pesos por pista. ¿Cuál es el cargo fijo en pesos?',
+      'Una factura por {n} pistas asciende a {t} pesos. El estudio cobra la sesión de apertura una sola vez y el procesamiento a razón de {r*2} pesos por cada dos pistas, proporcionalmente a su número. ¿Cuántos pesos corresponden a la apertura?',
       ({ n, t, r }) => t - n * r,
       ({ f, r, n }) => [
         { n, t: f + n * r, r },
@@ -523,6 +531,7 @@ const affine = family(
     pendiente: task(
       'obtener la tasa desde dos cotizaciones',
       'Una encuadernadora usa un cargo fijo y un mismo precio por cuadernillo. Cotiza {n} cuadernillos en {a} pesos y {m} cuadernillos en {b} pesos. ¿Cuál es el precio por cuadernillo, en pesos?',
+      'En el tarifario afín de una imprenta aparecen los pares (cantidad de cuadernillos, cobro en pesos) ({n}, {a}) y ({m}, {b}). ¿En cuántos pesos sube el cobro al agregar un cuadernillo?',
       ({ n, a, m, b }) => (b - a) / (m - n),
       ({ f, r, n }) => [
         { n, a: f + n * r, m: n + 3, b: f + (n + 3) * r },
@@ -538,6 +547,7 @@ const affine = family(
     alcance: task(
       'invertir la tarifa para determinar unidades enteras asequibles',
       'Para instalar sensores se pagan {f} pesos por la visita y {r} pesos por sensor. Con un presupuesto de {p} pesos, ¿cuántos sensores completos se pueden instalar como máximo?',
+      'Un instalador presupuesta {r*2} pesos por cada par de sensores, proporcionalmente a la cantidad. Añade {f} pesos de traslado. Si el cliente puede gastar hasta {p} pesos, ¿cuál es el mayor número entero de sensores que puede encargar?',
       ({ f, r, p }) => Math.floor((p - f) / r),
       ({ f, r, n }) => [
         { f, r, p: f + n * r + 10 },
@@ -554,6 +564,7 @@ const affine = family(
     cruce: task(
       'igualar dos reglas afines de cobro',
       'El taller Norte cobra {a} pesos de preparación y {p} pesos por copia. El taller Sur cobra {b} pesos de preparación y {q} pesos por copia. ¿Con cuántas copias cuestan lo mismo ambos pedidos?',
+      'Para x copias, los presupuestos en pesos son $N(x)={a}+{p}x$ y $S(x)={b}+{q}x$ en los talleres Norte y Sur. ¿Qué valor de x haría indiferente escoger uno u otro taller por precio?',
       ({ a, p, b, q }) => (b - a) / (p - q),
       ({ f, r, n }) => [
         { a: f, p: 2 * r, b: f + n * r, q: r },
@@ -585,7 +596,11 @@ const balances = family(
     mezcla: task(
       'recuperar una frecuencia a partir de dos balances',
       'Un vivero despacha {n} cajas de plantas. Cada caja chica contiene 2 plantas y cada caja grande contiene 5. Si en total salen {t} plantas, ¿cuántas cajas grandes despacha?',
-      ({ n, t }) => (t - 2 * n) / 3,
+      'La guía de despacho de un vivero registra {t} plantas en {n} cajas llenas. Los únicos formatos son cajas de un par de plantas y cajas de cinco. ¿Cuántas etiquetas del formato de cinco se necesitan?',
+      ({ n, t }) => {
+        const large = (t - 2 * n) / 3;
+        if (Number.isInteger(large) && large >= 0 && large <= n) return large;
+      },
       ({ a, b }) => [
         { n: a + b, t: 2 * a + 5 * b },
         b,
@@ -600,6 +615,7 @@ const balances = family(
     precio: task(
       'eliminar un precio al restar dos combinaciones',
       'Una cafetería vende dos panes y un jugo por {s} pesos. Cinco panes y un jugo cuestan {t} pesos. Los productos tienen precios unitarios fijos. ¿Cuántos pesos cuesta el jugo?',
+      'El menú pequeño de una cafetería incluye un jugo y dos panes por {s} pesos. El grande conserva el jugo y trae cinco panes por {t} pesos. Cada menú cuesta la suma de sus productos a precio individual. ¿Cuánto se pagaría por el jugo solo, en pesos?',
       ({ s, t }) => s - (2 * (t - s)) / 3,
       ({ a, b }) => [
         { s: 200 * a + 100 * b, t: 500 * a + 100 * b },
@@ -615,6 +631,7 @@ const balances = family(
     diferencia: task(
       'reconstruir el total desde una diferencia y un balance ponderado',
       'En una encomienda hay {d} paquetes chicos más que grandes. Los chicos pesan 2 kg y los grandes pesan 6 kg. La masa conjunta es de {t} kg. ¿Cuántos paquetes hay en total?',
+      'Una balanza registra {t*1000} gramos de carga. Todos los paquetes pesan dos o seis kilogramos y hay {d} paquetes más de dos kilos que de seis. ¿Cuántos paquetes se pusieron en la balanza?',
       ({ d, t }) => (2 * (t - 2 * d)) / 8 + d,
       ({ a, b }) => [
         { d: a, t: 8 * b + 2 * a },
@@ -630,6 +647,7 @@ const balances = family(
     combinacion: task(
       'obtener una combinación nueva a partir de dos presupuestos',
       'Una ficha azul y dos verdes valen juntas {u} puntos. Dos azules y una verde valen {v} puntos. ¿Cuántos puntos suman una ficha azul y una verde?',
+      'En un juego, el valor de una azul y dos verdes es {u} puntos. Al intercambiar los colores de esas tres fichas el valor cambia a {v} puntos. Si cada color tiene valor fijo, ¿cuánto vale una pareja con ambos colores?',
       ({ u, v }) => (u + v) / 3,
       ({ a, b }) => [
         { u: a + 2 * b, v: 2 * a + b },
@@ -645,6 +663,7 @@ const balances = family(
     transferencia: task(
       'restaurar una distribución previa a una transferencia',
       'Dos estantes guardan en total {t} carpetas. Al mover {k} carpetas del primero al segundo, ambos quedan con la misma cantidad. ¿Cuántas carpetas tenía inicialmente el primer estante?',
+      'En un archivo de {t} carpetas, la primera repisa tiene {k*2} carpetas más que la segunda. Se quiere igualarlas trasladando carpetas de la primera a la segunda. ¿Cuántas carpetas hay en la primera antes del traslado?',
       ({ t, k }) => t / 2 + k,
       ({ b, c }) => [
         { t: 2 * b, k: c },
@@ -686,6 +705,7 @@ const triangles = family(
     diagonal: task(
       'calcular la distancia directa entre esquinas opuestas',
       'Una bandeja rectangular mide {a} cm de ancho y {b} cm de largo. ¿Cuántos centímetros mide el segmento que une dos esquinas opuestas de la bandeja?',
+      'Para reforzar un marco rectangular se coloca una barra entre esquinas opuestas. La carpintera anota los lados del marco en distintas unidades, {a*10} mm y {b} cm. ¿Cuántos centímetros mide la barra?',
       ({ a, b }) => Math.sqrt(a * a + b * b),
       ({ a, b, h }) => [
         { a, b },
@@ -701,6 +721,7 @@ const triangles = family(
     altura: task(
       'recuperar un cateto a partir de la hipotenusa',
       'Una cuerda recta de {h} m une la punta de un mástil vertical con una estaca en terreno horizontal. La estaca está a {b} m del pie del mástil. ¿Cuántos metros mide el mástil?',
+      'Un cable tenso de {h} metros une la punta de un poste vertical al suelo horizontal. La separación horizontal entre anclajes es de {b*100} centímetros. ¿Cuál es la altura del anclaje superior, en metros?',
       ({ h, b }) => Math.sqrt(h * h - b * b),
       ({ a, b, h }) => [
         { h, b },
@@ -716,6 +737,7 @@ const triangles = family(
     superficie: task(
       'hallar un cateto para evaluar el área triangular',
       'Un retazo triangular tiene un ángulo recto, hipotenusa de {h} cm y un cateto de {a} cm. ¿Cuántos centímetros cuadrados de tela contiene?',
+      'Para cortar una escuadra triangular rectángula, se marca el borde mayor de {h} cm y uno de los bordes cortos de {a*10} mm. ¿Qué área en centímetros cuadrados tendrá la escuadra?',
       ({ h, a }) => (a * Math.sqrt(h * h - a * a)) / 2,
       ({ a, b, h }) => [
         { h, a },
@@ -731,6 +753,7 @@ const triangles = family(
     borde: task(
       'reconstruir la hipotenusa para completar un contorno',
       'Una pieza de madera tiene forma de triángulo rectángulo y sus lados perpendiculares miden {a} cm y {b} cm. Se cubren sus tres bordes con una cinta. ¿Cuántos centímetros de cinta se necesitan sin solapar los extremos?',
+      'Una moldura debe rodear los tres lados de un triángulo rectángulo. Los catetos del plano miden {a*10} y {b*10} milímetros. ¿Cuántos centímetros de moldura se requieren para una vuelta completa?',
       ({ a, b }) => a + b + Math.sqrt(a * a + b * b),
       ({ a, b, h }) => [
         { a, b },
@@ -746,6 +769,7 @@ const triangles = family(
     ahorro: task(
       'comparar el recorrido diagonal con el recorrido por dos bordes',
       'Para cruzar un patio rectangular se puede caminar por dos bordes consecutivos de {a} m y {b} m o seguir la diagonal entre los mismos extremos. ¿Cuántos metros se ahorran al tomar la diagonal?',
+      'Un robot puede llegar al vértice opuesto de un rectángulo por sus lados o en línea recta. La planta del recinto mide {a} metros por {b*100} centímetros. ¿En cuántos metros se acorta el recorrido al ir en línea recta?',
       ({ a, b }) => a + b - Math.sqrt(a * a + b * b),
       ({ a, b, h }) => [
         { a, b },
@@ -777,6 +801,7 @@ const boxes = family(
     volumen: task(
       'multiplicar dimensiones interiores para obtener capacidad',
       'El interior de un cajón tiene forma de prisma rectangular de {a} cm de ancho, {b} cm de largo y {h} cm de alto. ¿Cuál es su capacidad en centímetros cúbicos?',
+      'Una muestra sólida tiene sección rectangular de {a} cm por {b} cm a lo largo de un espesor uniforme de {h*10} mm. ¿Qué volumen ocupa, en centímetros cúbicos?',
       ({ a, b, h }) => a * b * h,
       ({ a, b, c }) => [
         { a, b, h: c },
@@ -792,6 +817,7 @@ const boxes = family(
     arista: task(
       'dividir el volumen por el área transversal',
       'Una urna con forma de prisma rectangular tiene un volumen interior de {v} cm³. Su base interior mide {a} cm por {b} cm. ¿Cuántos centímetros mide la altura interior?',
+      'Un recipiente de paredes verticales contiene {v} mililitros al llenarse hasta el borde. Su fondo rectangular interior mide {a} cm por {b} cm. Sabiendo que un mililitro ocupa un centímetro cúbico, ¿qué altura interior tiene en centímetros?',
       ({ v, a, b }) => v / (a * b),
       ({ a, b, c }) => [
         { v: a * b * c, a, b },
@@ -807,6 +833,7 @@ const boxes = family(
     llenado: task(
       'medir el volumen del espacio que todavía queda libre',
       'Una pecera rectangular tiene una base interior de {a} cm por {b} cm y una altura útil de {h} cm. El agua alcanza {l} cm de altura. ¿Cuántos centímetros cúbicos más admite antes de llegar a la altura útil?',
+      'Un acuario de base rectangular de {a} por {b} centímetros admite una columna de agua de {h} cm. La sonda actual indica {l*10} mm de profundidad. ¿Cuántos mililitros se pueden agregar, si cada mililitro ocupa un centímetro cúbico?',
       ({ a, b, h, l }) => a * b * (h - l),
       ({ a, b, c, k }) => [
         { a, b, h: c + k, l: c },
@@ -822,6 +849,7 @@ const boxes = family(
     cubos: task(
       'contar cubos enteros por fila, columna y capa',
       'Se guardan cubos de {k} cm de arista en una caja de dimensiones interiores {l} cm, {w} cm y {h} cm. Se alinean las aristas con las de la caja y se apilan los cubos en filas y capas. ¿Cuántos cubos enteros caben como máximo?',
+      'Se embalan dados cúbicos de {k*10} mm de arista. El espacio disponible mide {l} cm por {w} cm por {h} cm. Si las caras de los dados han de quedar paralelas a las paredes, ¿cuántos dados caben en el embalaje?',
       ({ k, l, w, h }) => Math.floor(l / k) * Math.floor(w / k) * Math.floor(h / k),
       ({ a, b, c, k }) => {
         const l = a * k + 1,
@@ -845,6 +873,7 @@ const boxes = family(
     trasvasije: task(
       'conservar el volumen entre dos recipientes de diferentes bases',
       'Se pasa toda el agua de un depósito prismático de base horizontal de {u} cm² a otro vacío de base horizontal de {v} cm². Ambos tienen paredes verticales. En el primero el agua alcanzaba {h} cm. ¿A cuántos centímetros llega en el segundo, si cabe toda?',
+      'Un líquido forma una columna de {h*10} milímetros sobre un fondo de {u} centímetros cuadrados. Se vierte sin pérdidas en un recipiente vacío de fondo de {v} centímetros cuadrados. Ambas secciones son constantes y ambos fondos, horizontales. ¿Qué profundidad en centímetros tendrá allí?',
       ({ u, v, h }) => (u * h) / v,
       ({ a, b, c, k }) => [
         { u: a * b, v: a * b * k, h: c * k },
@@ -876,6 +905,7 @@ const positions = family(
     cuartil: task(
       'ordenar observaciones y tomar la mediana de la mitad inferior',
       'Se registraron ocho tiempos en minutos: {f}, {a}, {d}, {h}, {b}, {g}, {c} y {e}. Si el primer cuartil se define como la mediana de los cuatro tiempos menores, ¿cuál es su valor en minutos?',
+      'Una carrera corta dejó los tiempos {a}, {h}, {c}, {e}, {d}, {b}, {g} y {f} minutos. Se ordenan y se separan en dos mitades iguales. ¿Cuál es la mediana en minutos del grupo más rápido?',
       (values) => {
         const sorted = Object.values(values).sort((x, y) => x - y);
         return (sorted[1] + sorted[2]) / 2;
@@ -906,6 +936,7 @@ const positions = family(
     amplitud: task(
       'leer las posiciones que delimitan la mitad central',
       'Un resumen de distancias, en metros, informa mínimo {l}, primer cuartil {q}, mediana {m}, tercer cuartil {u} y máximo {h}. ¿Cuántos metros mide el intervalo entre los cuartiles primero y tercero?',
+      'Un diagrama de caja muestra distancias en centímetros. Los bigotes llegan a {l*100} y {h*100}, la caja va de {q*100} a {u*100} y la mediana se sitúa en {m*100}. ¿Cuál es el ancho de la caja expresado en metros?',
       ({ q, u }) => u - q,
       ({ a, b, c }) => [
         { l: a, q: a + b, m: a + b + c, u: a + b + c + 2 * b, h: a + b + c + 2 * b + 1 },
@@ -921,6 +952,7 @@ const positions = family(
     faltante: task(
       'recuperar un cuartil desde el ancho central y el extremo superior',
       'En una medición de longitudes, el tercer cuartil vale {u} cm y el rango intercuartílico es de {w} cm. ¿Cuál es el primer cuartil en centímetros?',
+      'El borde derecho de una caja en un gráfico de longitudes corresponde a {u} cm y la caja abarca {w*10} milímetros. ¿En qué valor en centímetros está su borde izquierdo, que representa el primer cuartil?',
       ({ u, w }) => u - w,
       ({ a, b, c }) => [
         { u: a + b + c, w: b + c },
@@ -936,6 +968,7 @@ const positions = family(
     percentil: task(
       'localizar un percentil entre frecuencias acumuladas',
       'En una escala de desempeño, {a} personas obtuvieron 1 punto, {b} personas obtuvieron 2 puntos y {c} personas obtuvieron 3 puntos. El percentil 75 es el dato en la posición que resulta de multiplicar el total por 0,75 y redondear hacia arriba, ordenando de menor a mayor. ¿Cuántos puntos corresponden a ese percentil?',
+      'En una evaluación, {a} estudiantes lograron un punto, {b} lograron dos y {c} lograron tres. En la lista ordenada de menor a mayor puntaje se busca la primera posición que alcanza al menos tres cuartos del total. ¿Qué puntaje tiene la persona en esa posición?',
       ({ a, b, c }) => {
         const rank = Math.ceil((3 * (a + b + c)) / 4);
         return rank <= a ? 1 : rank <= a + b ? 2 : 3;
@@ -962,6 +995,7 @@ const positions = family(
     comparacion: task(
       'calcular y comparar dos rangos intercuartílicos',
       'Los cuartiles primero y tercero de los tiempos del turno de mañana son {a} y {b} minutos. En el de tarde son {c} y {d} minutos. ¿Por cuántos minutos supera el rango intercuartílico de la tarde al de la mañana?',
+      'En una estación, la caja de los tiempos matinales se extiende de {a} a {b} minutos y la vespertina de {c} a {d} minutos. Sus bordes representan los cuartiles inferior y superior. ¿Qué diferencia en minutos hay al restar el ancho matinal del vespertino?',
       ({ a, b, c, d }) => d - c - (b - a),
       ({ a, b, c }) => [
         { a, b: a + c, c: a + b, d: a + b + c + 2 * b },
@@ -994,6 +1028,7 @@ const lotteries = family(
     opuesto: task(
       'convertir el evento complementario en porcentaje',
       'Una tómbola contiene 20 fichas idénticas al tacto. De ellas, {a} tienen una estrella y las demás tienen una luna. Se extrae una ficha al azar. ¿Cuál es la probabilidad, expresada como porcentaje, de sacar una luna?',
+      'Hay dos bandejas de diez fichas cada una. En total, {a} llevan estrella y todas las otras, luna. Se juntan y se elige una de las veinte con igual probabilidad. ¿Qué porcentaje de probabilidad corresponde a la luna?',
       ({ a }) => (a <= 20 ? 100 - 5 * a : NaN),
       ({ a }) => [
         { a },
@@ -1009,6 +1044,7 @@ const lotteries = family(
     union: task(
       'sumar casos disjuntos y normalizar por el total',
       'Un dispensador elige al azar una de 50 tarjetas. Hay {a} con una ola, {b} con una nube y el resto con un sol. Cada tarjeta lleva un solo símbolo. ¿Cuál es, en porcentaje, la probabilidad de que salga una ola o una nube?',
+      'Para premiar a visitantes se mezclan cinco mazos de diez tarjetas cada uno. Del conjunto, {a} tarjetas muestran una ola y {b} una nube. Las demás muestran un sol. Si cada tarjeta es equiprobable, ¿qué porcentaje de probabilidad tiene sacar una premiada cuando se premian olas y nubes?',
       ({ a, b }) => (a + b <= 50 ? 2 * (a + b) : NaN),
       ({ a, b, k }) => [
         { a, b: b + k },
@@ -1024,6 +1060,7 @@ const lotteries = family(
     independencia: task(
       'multiplicar las probabilidades de dos sorteos independientes',
       'Una máquina elige una de diez luces con igual probabilidad y {a} de ellas son verdes. De manera independiente, otra máquina elige una de diez señales equiprobables y {b} son agudas. ¿Qué porcentaje de probabilidad hay de obtener a la vez luz verde y señal aguda?',
+      'Dos ruletas independientes tienen diez sectores equiprobables cada una. La primera cuenta con {a} sectores que encienden una luz verde y la segunda con {b} sectores que activan una señal aguda. ¿En qué porcentaje de las parejas de sectores se cumplen ambas condiciones?',
       ({ a, b }) => (a <= 10 && b <= 10 ? a * b : NaN),
       ({ a, b }) => [
         { a, b },
@@ -1040,6 +1077,7 @@ const lotteries = family(
     recuento: task(
       'reconstruir el tamaño del espacio muestral',
       'En una caja de papeletas equiprobables, {a} llevan la letra M. La probabilidad de obtener M es exactamente el {p} %. ¿Cuántas papeletas hay en total?',
+      'Una tómbola elige papeletas con iguales posibilidades. En el informe se indica que M sale {p} veces por cada cien extracciones en términos de probabilidad. Si existen {a} papeletas M, ¿cuál es el tamaño de la colección completa?',
       ({ a, p }) => (p <= 100 ? (a * 100) / p : NaN),
       ({ a, k }) => [
         { a: a * k, p: 5 * a },
@@ -1056,6 +1094,7 @@ const lotteries = family(
     modificacion: task(
       'determinar cuántos casos añadir para alcanzar una probabilidad',
       'Una bolsa contiene {a} bolas blancas y {b} negras. Se agregarán solamente bolas blancas, todas igualmente probables al extraer una al azar. ¿Cuántas bolas se deben agregar para que la probabilidad de obtener una blanca sea exactamente la mitad?',
+      'Un sorteo usa {a} bolas blancas y {b} negras. Solo se pueden añadir blancas. ¿Cuántas hay que incorporar para que apostar por cualquiera de los dos colores ofrezca la misma probabilidad de ganar al extraer una bola al azar?',
       ({ a, b }) => (b >= a ? b - a : NaN),
       ({ a, b, k }) => [
         { a, b: a + b + k },

@@ -5,7 +5,7 @@ import { transitionItem } from './paes-item-workflow.mjs';
 import { findDuplicates, validateAnswerUniqueness } from './paes-item-validation.mjs';
 import registry from '../paes-agents/sources/registry.json' with { type: 'json' };
 
-const version = 1;
+const version = 2;
 const curriculumVersion = 'admision-2027';
 const difficultyLabels = ['muy_baja', 'baja', 'intermedia', 'alta', 'muy_alta'];
 const keys = [...'ABCD'];
@@ -29,6 +29,14 @@ export function createRng(...context) {
       return min + word % width;
     },
   };
+}
+
+function shuffle(values, rng) {
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values;
 }
 
 // A pack exports families with these curriculum fields, five distinct modes and two methods.
@@ -63,13 +71,14 @@ export function createPlan(families, seed) {
   const forms = Array.from({ length: 5 }, (_, i) => {
     const id = 'forma-' + (i + 1);
     const batchId = 'paes-' + bankId + '-' + id;
+    const answerKeys = shuffle(keys.flatMap(key => Array(5).fill(key)), createRng(normalizedSeed, id, 'answer-keys'));
     const slots = ordered.map((family, position) => {
       const { familyId, prueba, eje, habilidad, dificultad } = family;
       const slotId = `${batchId}-${prueba}-${String(position % 10 + 1).padStart(2, '0')}`;
       return {
         batchId, slotId, itemId: `${batchId}-${familyId}-v${family.version}`, familyId,
         familyVersion: family.version, mode: family.modes[i], prueba, eje, habilidad, dificultad, curriculumVersion,
-        claveObjetivo: keys[(position + i) % 4], tiempoObjetivoSegundos: 75 + 15 * dificultad + (prueba === 'M2' ? 15 : 0),
+        claveObjetivo: answerKeys[position], tiempoObjetivoSegundos: 75 + 15 * dificultad + (prueba === 'M2' ? 15 : 0),
       };
     });
     return { id, batchId, slots };
@@ -90,12 +99,7 @@ function buildCandidate(slot, family, seed, attempt) {
     || new Set(distractors.map(d => d.errorId)).size !== 3) {
     throw new Error('Resultado de familia incompleto: ' + slot.familyId + '/' + slot.mode);
   }
-  const wrong = [...distractors];
-  const rng = createRng(...context, 'options');
-  for (let i = wrong.length - 1; i > 0; i--) {
-    const j = rng.int(0, i);
-    [wrong[i], wrong[j]] = [wrong[j], wrong[i]];
-  }
+  const wrong = shuffle([...distractors], createRng(...context, 'options'));
   const options = [];
   const explanations = [];
   const optionErrorIds = {};

@@ -19,7 +19,7 @@ it('provides ten distinct M1 families aligned with all four axes and five tasks 
   expect(new Set(families.map((f) => f.eje))).toEqual(new Set(curriculum.axes));
   for (const f of families) {
     expect(f.prueba).toBe('M1');
-    expect(f.version).toBe(1);
+    expect(f.version).toBe(2);
     expect(curriculum.contents[f.eje as keyof typeof curriculum.contents]).toContain(f.content);
     expect(curriculum.skills).toContain(f.habilidad);
     expect(new Set(f.modes).size).toBe(5);
@@ -107,4 +107,26 @@ it('counts whole cubes along each edge of a prism when some space remains unused
     'Se guardan cubos de 3 cm de arista en una caja de dimensiones interiores 10 cm, 7 cm y 8 cm. Se alinean las aristas con las de la caja y se apilan los cubos en filas y capas. ¿Cuántos cubos enteros caben como máximo?';
   const options = ['12', '20', '9', '18'].map((text, i) => ({ key: 'ABCD'[i], text }));
   expect(f.verifyVisible({ stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['A'] });
+});
+
+it('requires feasible whole counts of boxes in the plant shipment', () => {
+  const f = families.find(f => f.familyId === 'm1-balances')!;
+  const options = ['-1', '0', '2', '3'].map((text, i) => ({ key: 'ABCD'[i], text }));
+  const proof = (plants: number, boxes = 2) => f.verifyVisible({
+    stem: `Un vivero despacha ${boxes} cajas de plantas. Cada caja chica contiene 2 plantas y cada caja grande contiene 5. Si en total salen ${plants} plantas, ¿cuántas cajas grandes despacha?`,
+    options,
+  });
+  for (const plants of [1, 5, 13]) expect(proof(plants).decision).toBe('undetermined');
+  expect(proof(0, 0)).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
+  expect(proof(4)).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
+  expect(proof(10)).toMatchObject({ decision: 'proved', derivedKeys: ['C'] });
+});
+
+it('recovers signed levels in mixed units from the alternate published readings', () => {
+  const f = families.find(f => f.familyId === 'm1-niveles')!;
+  const stem = 'En la pared de un canal se señalan dos cotas a partir del mismo cero, 7 cm y -90 mm. ¿Cuánto debe medir en centímetros una cinta que una verticalmente las marcas?';
+  const options = ['2', '16', '23', '97'].map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(f.verifyVisible({ stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
+  expect(f.verifyVisible({ stem: stem.replace('-90 mm', '-160 mm'), options }).derivedKeys).toEqual(['C']);
+  expect(f.verifyVisible({ stem: stem.replace('-90 mm', '-91 mm'), options }).decision).toBe('undetermined');
 });

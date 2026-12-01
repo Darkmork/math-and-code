@@ -11,9 +11,25 @@ import { exportPortableItem, renderItemNote, verifyPortableExport } from './paes
 const readJson = file => JSON.parse(readFileSync(file, 'utf8'));
 const writeJson = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-const secondsSince = start => (performance.now() - start) / 1000;
 const itemDir = (root, form, slot) => join(root, form.id, slot.itemId);
 const bundlePath = (root, form, slot) => join(itemDir(root, form, slot), slot.itemId + '.json');
+
+const targetSeconds = 1800;
+
+function verifyTiming({ elapsedSeconds, stages, targetSeconds: reportedTarget, targetMet }) {
+  const stageNames = ['preparationSeconds', 'generationExportSeconds', 'auditSeconds'];
+  const durations = stageNames.map(name => stages?.[name]);
+  if (reportedTarget !== targetSeconds || targetMet !== (elapsedSeconds < targetSeconds)
+    || ![elapsedSeconds, ...durations].every(value => Number.isFinite(value) && value >= 0)
+    || !isDeepStrictEqual(Object.keys(stages).sort(), stageNames.toSorted())) {
+    throw new Error('Benchmark inconsistente: meta o tiempos inválidos.');
+  }
+  // The three shared clock boundaries partition elapsed time, up to floating-point roundoff.
+  const stageTotal = durations.reduce((total, seconds) => total + seconds, 0);
+  if (Math.abs(stageTotal - elapsedSeconds) > Math.max(1e-9, elapsedSeconds * Number.EPSILON * 4)) {
+    throw new Error('Benchmark inconsistente: duración total y etapas.');
+  }
+}
 
 function readCorpus(root, inputs) {
   const portable = [], reference = [];
@@ -130,6 +146,8 @@ export function verifyRun(root, families, hashes = {}) {
   if (!isDeepStrictEqual(saved, createPlan(families, plan.seed)) || !isDeepStrictEqual(implementationSha256, hashes)) {
     throw new Error('El plan difiere de las familias, fuentes o semilla.');
   }
+  const benchmark = readJson(join(root, 'benchmark.json'));
+  verifyTiming(benchmark);
   const corpus = readCorpus(root, corpusInputs);
   const reports = crossCheck(root, plan, families, corpus);
   for (const report of reports) {
@@ -137,7 +155,6 @@ export function verifyRun(root, families, hashes = {}) {
       throw new Error('El preflight guardado difiere del comprobado en ' + report.form);
     }
   }
-  const benchmark = readJson(join(root, 'benchmark.json'));
   for (const [key, value] of Object.entries({ runId, seed: plan.seed, ...summarize(corpus, reports) })) {
     if (!isDeepStrictEqual(value, benchmark[key])) throw new Error('Benchmark inconsistente: ' + key);
   }
@@ -202,17 +219,18 @@ export function runGeneration({ families, seed, runId, out = 'paes-generated', c
     }
     const corpus = readCorpus(stage, corpusInputs);
     writeJson(join(stage, 'plan.json'), { ...plan, runId, corpusInputs, implementationSha256: hashes });
-    const preparationSeconds = secondsSince(start);
     const genStart = performance.now();
+    const preparationSeconds = (genStart - start) / 1000;
     generateInDirectory(stage, plan, families, corpus);
-    const generationExportSeconds = secondsSince(genStart);
     const auditStart = performance.now();
+    const generationExportSeconds = (auditStart - genStart) / 1000;
     const reports = crossCheck(stage, plan, families, corpus);
     for (const report of reports) writeJson(join(stage, report.form, 'preflight.json'), report);
-    const auditSeconds = secondsSince(auditStart);
-    const elapsedSeconds = secondsSince(start);
+    const end = performance.now();
+    const auditSeconds = (end - auditStart) / 1000;
+    const elapsedSeconds = (end - start) / 1000;
     const benchmark = {
-      runId, seed: plan.seed, ...summarize(corpus, reports), elapsedSeconds, targetSeconds: 1800, targetMet: elapsedSeconds < 1800,
+      runId, seed: plan.seed, ...summarize(corpus, reports), elapsedSeconds, targetSeconds, targetMet: elapsedSeconds < targetSeconds,
       stages: { preparationSeconds, generationExportSeconds, auditSeconds }, nodeVersion: process.version,
     };
     writeJson(join(stage, 'benchmark.json'), benchmark);

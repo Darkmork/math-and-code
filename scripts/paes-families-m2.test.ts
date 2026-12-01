@@ -23,8 +23,8 @@ it('cubre los cuatro ejes con diez familias y cincuenta trayectorias verificable
     const structures = new Set<string>();
     for (const mode of family.modes) {
       let successes = 0;
-      for (const k of [2, 3, 4, 5]) for (const j of [2, 3, 4]) {
-        const draws = [k, j];
+      for (const k of [2, 3, 4, 5]) for (const j of [2, 3, 4]) for (const edition of [0, 1]) {
+        const draws = [k, j, edition];
         const item = family.generate(mode, { int: () => draws.shift()! });
         if (item.rejected) continue;
         structures.add(item.structure);
@@ -38,7 +38,7 @@ it('cubre los cuatro ejes con diez familias y cincuenta trayectorias verificable
         expect(family.verifyVisible({ stem: item.stem, options }).decision).toBe('invalid');
         successes++;
       }
-      expect(successes, mode).toBeGreaterThanOrEqual(6);
+      expect(successes, mode).toBeGreaterThanOrEqual(12);
     }
     expect(structures.size).toBe(5);
   }
@@ -59,4 +59,27 @@ it('deduce una fracción desde números visibles nuevos y reconoce opciones equi
   expect(family.verifyVisible({ stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['B'] });
   options[0].text = '2/5';
   expect(family.verifyVisible({ stem, options })).toMatchObject({ decision: 'invalid', derivedKeys: ['A', 'B'] });
+});
+
+it.each([
+  ['m2-seleccion-condicionada', 'universo-restringido', 'exactamente una de estas dos voces', 'una sola voz'],
+  ['m2-ciclo-de-una-senal', 'nivel-medio', 'mínimo de la función', 'mínimo observado'],
+])('exige la condición matemática explícita en %s', (id, mode, precise, ambiguous) => {
+  const family = families.find(f => f.familyId === id)!;
+  const item = family.generate(mode, { int: (min: number) => min });
+  const options = [item.answer, ...item.distractors.map(d => d.text)].map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(item.stem).toContain(precise);
+  expect(family.verifyVisible({ stem: item.stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['A'] });
+  expect(family.verifyVisible({ stem: item.stem.replace(precise, ambiguous), options }).decision).toBe('undetermined');
+});
+
+it('reconstructs the midline from a full-cycle minimum and the visible peak-to-peak distance', () => {
+  const f = families.find(f => f.familyId === 'm2-ciclo-de-una-senal')!;
+  const draws = [2, 3, 1];
+  const item = f.generate('nivel-medio', { int: () => draws.shift()! });
+  const options = ['17', '20', '23', '26'].map((text, i) => ({ key: 'ABCD'[i], text }));
+  expect(item.stem).toContain('En un ciclo completo');
+  expect(item.stem).toContain('extremos es 6 unidades');
+  expect(f.verifyVisible({ stem: item.stem, options })).toMatchObject({ decision: 'proved', derivedKeys: ['C'] });
+  expect(f.verifyVisible({ stem: item.stem.replace('6 unidades', '12 unidades'), options }).derivedKeys).toEqual(['D']);
 });
