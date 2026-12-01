@@ -1,0 +1,124 @@
+{
+  "item": {
+    "assets": [],
+    "author": "autor-m2-05-fast",
+    "cognitiveDemand": "Relacionar aumentos tabulados con los parámetros de una exponencial trasladada y expresar la duración entre dos lecturas mediante logaritmos.",
+    "content": "funciones potencia, exponencial y logarítmica",
+    "curriculumVersion": "admision-2027",
+    "dificultad": {
+      "confianza": 0.7,
+      "etiqueta": "muy_alta",
+      "justificacion": "Objetivo del cupo. Las diferencias en intervalos iguales permiten recuperar la razón de crecimiento, retroceder al primer intervalo y distinguir el nivel constante de la parte exponencial. La duración exige relacionar dos lecturas variables y pasar del cociente de sus partes exponenciales a un tiempo.",
+      "nivel": 5,
+      "tipo": "editorial_provisional"
+    },
+    "eje": "algebra_y_funciones",
+    "estimatedTimeSeconds": 165,
+    "familyId": "pilot-m2-05",
+    "format": {
+      "optionCount": 4,
+      "type": "standard"
+    },
+    "habilidad": "representar",
+    "history": [
+      {
+        "actor": "autor-m2-05-fast",
+        "at": "2026-12-01T01:19:16.349Z",
+        "from": "NEED",
+        "reason": "Se toma el encargo M2-05 del blueprint del piloto.",
+        "to": "BRIEF",
+        "version": 1
+      },
+      {
+        "actor": "autor-m2-05-fast",
+        "at": "2026-12-01T01:19:16.350Z",
+        "from": "BRIEF",
+        "reason": "El autor registra la señal, los datos de sus aumentos y la resolución de las alternativas.",
+        "to": "DRAFT",
+        "version": 1
+      },
+      {
+        "actor": "autor-m2-05-fast",
+        "at": "2026-12-01T01:19:16.350Z",
+        "from": "DRAFT",
+        "reason": "El candidato se entrega para revisión integral independiente.",
+        "to": "PARALLEL_REVIEW",
+        "version": 1
+      }
+    ],
+    "itemId": "M2-05",
+    "prueba": "M2",
+    "representations": [
+      "verbal",
+      "tabular",
+      "simbólica"
+    ],
+    "reviews": {},
+    "slotId": "M2-05",
+    "sources": [
+      {
+        "accessedOn": "2026-11-30",
+        "allowedUses": [
+          "curriculum_reference"
+        ],
+        "attribution": "DEMRE, Universidad de Chile. Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027 (19 de marzo de 2026).",
+        "holder": "DEMRE, Universidad de Chile",
+        "id": "demre-m2-admision-2027",
+        "license": "DEMRE-REFERENCE-ONLY",
+        "licenseEvidence": "https://demre.cl/politica-privacidad-informacion/general",
+        "restrictions": [
+          "Consultar como referencia del marco curricular, estilo y nivel.",
+          "Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA."
+        ],
+        "title": "Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027",
+        "url": "https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m2.pdf"
+      }
+    ],
+    "status": "PARALLEL_REVIEW",
+    "transformationNote": "El registro curricular M2 sustenta la selección de las funciones exponencial y logarítmica. El autor construyó una señal con nivel constante y crecimiento exponencial, calculó sus aumentos en dos intervalos y diseñó las alternativas a partir de distintas interpretaciones de esos aumentos.",
+    "unit": "Funciones",
+    "version": 1,
+    "stem": "Un sensor registra una señal de intensidad $I(t)=a+bq^t$, donde $t$ es el tiempo en minutos desde el inicio del registro, $b>0$ y $q>1$. Al inicio, la intensidad es $9$. ¿Qué expresión representa el tiempo transcurrido, en minutos, entre una lectura de intensidad $u$ y una lectura posterior de intensidad $v$, para cualquier par de lecturas con $9\\leq u<v$?",
+    "data": "| Intervalo de tiempo (min) | Aumento de la intensidad durante el intervalo |\n| --- | --- |\n| De 3 a 6 | 18 |\n| De 6 a 9 | 54 |",
+    "options": [
+      {
+        "key": "A",
+        "text": "$3\\log_{5/3}\\!\\left(\\dfrac{v}{u}\\right)$"
+      },
+      {
+        "key": "B",
+        "text": "$3\\log_{2}\\!\\left(\\dfrac{v-3}{u-3}\\right)$"
+      },
+      {
+        "key": "C",
+        "text": "$3\\log_{3}\\!\\left(\\dfrac{v-6}{u-6}\\right)$"
+      },
+      {
+        "key": "D",
+        "text": "$3\\log_{3}\\!\\left(1+\\dfrac{v-u}{3}\\right)$"
+      }
+    ],
+    "correctKey": "C",
+    "resolution": "En tres minutos la intensidad aumenta en $I(t+3)-I(t)=bq^t(q^3-1)$. Cada aumento es $q^3$ veces el del intervalo anterior de igual duración. La tabla da $q^3=54/18=3$, por lo que el aumento de los primeros tres minutos fue $18/3=6$.\n\nAsí, $I(0)=a+b=9$ e $I(3)=a+3b=15$. Al restar se obtiene $2b=6$, luego $b=3$ y $a=6$. Si las lecturas ocurren en los instantes $t_u$ y $t_v$, sus intensidades cumplen $u-6=3q^{t_u}$ y $v-6=3q^{t_v}$. Al dividir estas dos igualdades se elimina el coeficiente común y queda\n\n$$\n\\frac{v-6}{u-6}=q^{t_v-t_u}=3^{(t_v-t_u)/3}.\n$$\n\nTomar logaritmo en base $3$ y multiplicar por $3$ da la duración de la alternativa C.",
+    "distractors": [
+      {
+        "key": "A",
+        "rationale": "Supone que la intensidad completa crece con razón constante y usa el cociente $15/9=5/3$ de las primeras lecturas separadas por tres minutos. La razón constante corresponde a la intensidad una vez descontado el nivel fijo."
+      },
+      {
+        "key": "B",
+        "rationale": "Intercambia el coeficiente exponencial $b=3$ con el nivel fijo $a=6$. Al descontar $3$ a las dos primeras lecturas obtiene una razón aparente de $(15-3)/(9-3)=2$."
+      },
+      {
+        "key": "D",
+        "rationale": "Trata cada aumento $v-u$ como si el intervalo comenzara en el minuto cero, cuando la parte exponencial vale $3$. Al comenzar en la lectura $u$, esa parte vale $u-6$ y determina cuánto demora el mismo aumento."
+      }
+    ]
+  },
+  "note": {
+    "path": "M2-05.md",
+    "markdown": "---\nassets: []\nauthor: autor-m2-05-fast\ncognitiveDemand: Relacionar aumentos tabulados con los parámetros de una exponencial trasladada y expresar la duración entre dos lecturas mediante logaritmos.\ncontent: funciones potencia, exponencial y logarítmica\ncurriculumVersion: admision-2027\ndificultad:\n  confianza: 0.7\n  etiqueta: muy_alta\n  justificacion: Objetivo del cupo. Las diferencias en intervalos iguales permiten recuperar la razón de crecimiento, retroceder al primer intervalo y distinguir el nivel constante de la parte exponencial. La duración exige relacionar dos lecturas variables y pasar del cociente de sus partes exponenciales a un tiempo.\n  nivel: 5\n  tipo: editorial_provisional\ndificultad_etiqueta: Muy alta\ndificultad_nivel: 5\ndificultad_tipo: editorial_provisional\neje: algebra_y_funciones\neje_etiqueta: Álgebra y funciones\nestimatedTimeSeconds: 165\nfamilyId: pilot-m2-05\nformat:\n  optionCount: 4\n  type: standard\nhabilidad: representar\nhabilidad_etiqueta: Representar\nhistory:\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.349Z\n    from: NEED\n    reason: Se toma el encargo M2-05 del blueprint del piloto.\n    to: BRIEF\n    version: 1\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.350Z\n    from: BRIEF\n    reason: El autor registra la señal, los datos de sus aumentos y la resolución de las alternativas.\n    to: DRAFT\n    version: 1\n  - actor: autor-m2-05-fast\n    at: 2026-12-01T01:19:16.350Z\n    from: DRAFT\n    reason: El candidato se entrega para revisión integral independiente.\n    to: PARALLEL_REVIEW\n    version: 1\nitemId: M2-05\nprueba: M2\nprueba_etiqueta: Competencia Matemática 2\nrepresentations:\n  - verbal\n  - tabular\n  - simbólica\nreviews: {}\nslotId: M2-05\nsources:\n  - accessedOn: 2026-11-30\n    allowedUses:\n      - curriculum_reference\n    attribution: DEMRE, Universidad de Chile. Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027 (19 de marzo de 2026).\n    holder: DEMRE, Universidad de Chile\n    id: demre-m2-admision-2027\n    license: DEMRE-REFERENCE-ONLY\n    licenseEvidence: https://demre.cl/politica-privacidad-informacion/general\n    restrictions:\n      - Consultar como referencia del marco curricular, estilo y nivel.\n      - Excluir preguntas oficiales de la reproducción, transcripción, adaptación y entrenamiento de IA.\n    title: Temario Regular Prueba Competencia Matemática 2 (M2), Proceso de Admisión 2027\n    url: https://demre.cl/publicaciones/pdf/2027-26-03-19-temario-paes-regular-m2.pdf\nstatus: PARALLEL_REVIEW\ntransformationNote: El registro curricular M2 sustenta la selección de las funciones exponencial y logarítmica. El autor construyó una señal con nivel constante y crecimiento exponencial, calculó sus aumentos en dos intervalos y diseñó las alternativas a partir de distintas interpretaciones de esos aumentos.\nunit: Funciones\nversion: 1\n---\n\n## Enunciado\n\nUn sensor registra una señal de intensidad $I(t)=a+bq^t$, donde $t$ es el tiempo en minutos desde el inicio del registro, $b>0$ y $q>1$. Al inicio, la intensidad es $9$. ¿Qué expresión representa el tiempo transcurrido, en minutos, entre una lectura de intensidad $u$ y una lectura posterior de intensidad $v$, para cualquier par de lecturas con $9\\leq u<v$?\n\n## Datos\n\n| Intervalo de tiempo (min) | Aumento de la intensidad durante el intervalo |\n| --- | --- |\n| De 3 a 6 | 18 |\n| De 6 a 9 | 54 |\n\n## Alternativas\n\n### A\n\n$3\\log_{5/3}\\!\\left(\\dfrac{v}{u}\\right)$\n\n### B\n\n$3\\log_{2}\\!\\left(\\dfrac{v-3}{u-3}\\right)$\n\n### C\n\n$3\\log_{3}\\!\\left(\\dfrac{v-6}{u-6}\\right)$\n\n### D\n\n$3\\log_{3}\\!\\left(1+\\dfrac{v-u}{3}\\right)$\n\n## Clave\n\nC\n\n## Solución\n\nEn tres minutos la intensidad aumenta en $I(t+3)-I(t)=bq^t(q^3-1)$. Cada aumento es $q^3$ veces el del intervalo anterior de igual duración. La tabla da $q^3=54/18=3$, por lo que el aumento de los primeros tres minutos fue $18/3=6$.\n\nAsí, $I(0)=a+b=9$ e $I(3)=a+3b=15$. Al restar se obtiene $2b=6$, luego $b=3$ y $a=6$. Si las lecturas ocurren en los instantes $t_u$ y $t_v$, sus intensidades cumplen $u-6=3q^{t_u}$ y $v-6=3q^{t_v}$. Al dividir estas dos igualdades se elimina el coeficiente común y queda\n\n$$\n\\frac{v-6}{u-6}=q^{t_v-t_u}=3^{(t_v-t_u)/3}.\n$$\n\nTomar logaritmo en base $3$ y multiplicar por $3$ da la duración de la alternativa C.\n\n## Distractores\n\n### A\n\nSupone que la intensidad completa crece con razón constante y usa el cociente $15/9=5/3$ de las primeras lecturas separadas por tres minutos. La razón constante corresponde a la intensidad una vez descontado el nivel fijo.\n\n### B\n\nIntercambia el coeficiente exponencial $b=3$ con el nivel fijo $a=6$. Al descontar $3$ a las dos primeras lecturas obtiene una razón aparente de $(15-3)/(9-3)=2$.\n\n### D\n\nTrata cada aumento $v-u$ como si el intervalo comenzara en el minuto cero, cuando la parte exponencial vale $3$. Al comenzar en la lectura $u$, esa parte vale $u-6$ y determina cuánto demora el mismo aumento.\n"
+  },
+  "assets": [],
+  "sha256": "a064355a2e1ff18e8853e2c3cfa1ae719b079982c4a2396b47f1ea8512766e24"
+}
