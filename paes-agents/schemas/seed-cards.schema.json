@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Catálogo de semillas abstractas PAES",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "cards"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/card"
+      }
+    }
+  },
+  "$defs": {
+    "familyId": {
+      "type": "string",
+      "pattern": "^m[12]-[a-z]+(-[a-z]+)*$",
+      "maxLength": 64
+    },
+    "estructura": {
+      "type": "string",
+      "enum": [
+        "desplazamientos sucesivos sobre un eje orientado",
+        "precio inicial y final ligados por una rebaja proporcional",
+        "comparación de reglas propuestas para potencias de igual base",
+        "carga de trabajo distribuida entre recursos de igual rendimiento",
+        "cargo afín compuesto por un término fijo y una tasa por unidad",
+        "restricciones lineales simultáneas sobre cantidades relacionadas",
+        "relación pitagórica entre longitudes perpendiculares y una diagonal",
+        "volumen interior determinado por base rectangular y altura",
+        "estadísticos de posición sobre observaciones ordenadas",
+        "eventos definidos sobre resultados elementales equiprobables",
+        "saldo sujeto a factores proporcionales y cargos sucesivos",
+        "correspondencia entre una lectura logarítmica y su forma exponencial",
+        "magnitud actualizada por un factor constante en intervalos iguales",
+        "oscilación sinusoidal alrededor de un nivel medio",
+        "sistema lineal parametrizado con condiciones de consistencia",
+        "transformación de desplazamientos respecto de un centro de homotecia",
+        "relaciones métricas entre cuerdas secantes tangentes y radios",
+        "dispersión de datos bajo recodificación o cambio del conjunto",
+        "selección de elementos distinguibles sujeta a cupos o exclusiones",
+        "probabilidad sobre un universo restringido por información previa"
+      ]
+    },
+    "tarea": {
+      "type": "string",
+      "enum": [
+        "reconstruir una posición o una variación desde una referencia",
+        "determinar el pago o recuperar un dato de la rebaja",
+        "comprobar una afirmación sobre exponentes mediante factores o contraejemplos",
+        "recuperar duración o dotación mediante la carga acumulada",
+        "determinar un cargo o inferir un parámetro de la tarifa",
+        "reconstruir una incógnita o una combinación de cantidades",
+        "reconstruir una longitud para determinar una medida derivada",
+        "recuperar una dimensión o evaluar capacidad y ocupación",
+        "localizar un cuantil o comparar amplitudes centrales",
+        "obtener una probabilidad o reconstruir el conteo compatible",
+        "recuperar una base o calcular el efecto equivalente de movimientos",
+        "inferir el elemento desconocido de una relación logarítmica",
+        "inferir un nivel o el intervalo necesario para alcanzarlo",
+        "recuperar un parámetro de la señal o ubicar un cruce",
+        "determinar un parámetro o un testigo de compatibilidad",
+        "recuperar un elemento de la transformación o su efecto en el área",
+        "obtener una longitud seleccionando los segmentos pertinentes",
+        "inferir una medida de dispersión antes o después del cambio",
+        "contar las selecciones que cumplen todas las restricciones",
+        "calcular una probabilidad condicional o el conteo que la sostiene"
+      ]
+    },
+    "dificultad": {
+      "type": "string",
+      "enum": [
+        "posición inicial negativa",
+        "cambio de unidad",
+        "reconstrucción en sentido inverso",
+        "base porcentual implícita",
+        "descuento fijo adicional",
+        "acumulación del ahorro por unidad",
+        "cancelación de factores",
+        "anidación de potencias",
+        "condición de umbral",
+        "interrupción de un turno",
+        "carga parcialmente completada",
+        "cambio de dotación",
+        "intersección de tarifas",
+        "cantidad restringida a enteros",
+        "tasa inferida por diferencias",
+        "transferencia entre grupos",
+        "eliminación de una incógnita",
+        "combinación ponderada de balances",
+        "lado auxiliar desconocido",
+        "comparación de recorridos",
+        "cambio de área de base",
+        "espacio indivisible por dirección",
+        "diferencia entre capacidad y ocupación",
+        "ordenamiento previo",
+        "frecuencias acumuladas",
+        "comparación de distribuciones",
+        "composición de eventos",
+        "modificación del espacio muestral",
+        "reconstrucción desde una proporción",
+        "inversión del factor de cambio",
+        "cargo fijo adicional",
+        "capitalización sucesiva",
+        "exponente negativo",
+        "cambio de base",
+        "desplazamiento de la lectura",
+        "umbral estricto",
+        "componente fijo aditivo",
+        "reconstrucción hacia atrás",
+        "desplazamiento vertical",
+        "distinción entre ciclo y fracción de ciclo",
+        "conversión entre frecuencia y período",
+        "parámetro en un coeficiente",
+        "proporcionalidad de términos independientes",
+        "verificación simultánea",
+        "centro distinto del origen",
+        "razón dirigida negativa",
+        "cambio entre escala lineal y cuadrática",
+        "posición interior o exterior",
+        "reconstrucción de la secante completa",
+        "identificación de la semicuerda",
+        "escala cuadrática de la varianza",
+        "incorporación de la media como dato",
+        "inversión de la recodificación",
+        "participación obligatoria",
+        "cargo distinguible",
+        "exclusión de una pareja",
+        "inversión de la condición",
+        "dependencia por extracción",
+        "frecuencia desconocida"
+      ]
+    },
+    "error": {
+      "type": "string",
+      "enum": [
+        "confundir posición con desplazamiento",
+        "invertir el sentido del movimiento",
+        "sumar distancias sin signo",
+        "dividir el ahorro por el pago final",
+        "entregar el ahorro como pago",
+        "aplicar los descuentos en orden inverso",
+        "multiplicar exponentes de un producto",
+        "distribuir la potencia sobre una suma",
+        "sumar exponentes en una potencia iterada",
+        "conservar el cociente entre dotación y tiempo",
+        "contar trabajo ya realizado",
+        "entregar la dotación total como refuerzo",
+        "omitir el término fijo",
+        "obtener la tasa dividiendo el total por la cantidad",
+        "redondear por encima del presupuesto",
+        "permutar los coeficientes de las cantidades",
+        "omitir la transferencia inversa",
+        "confundir el precio unitario con el importe de la combinación",
+        "sumar los catetos como longitud directa",
+        "confundir cateto e hipotenusa",
+        "entregar la longitud auxiliar",
+        "usar la capacidad total como espacio libre",
+        "redondear solo el cociente de volúmenes",
+        "conservar la altura al trasvasar",
+        "usar el rango total como amplitud central",
+        "confundir posición con observación",
+        "leer frecuencia simple como acumulada",
+        "contar categorías como resultados",
+        "sumar probabilidades de sucesos independientes en una intersección",
+        "conservar el total después de añadir casos",
+        "sumar tasas de etapas sucesivas",
+        "usar el saldo final como base inicial",
+        "omitir el cargo fijo",
+        "intercambiar base y argumento",
+        "multiplicar exponentes al sumar logaritmos",
+        "perder el signo al calcular el logaritmo de un recíproco",
+        "usar incrementos aditivos",
+        "aceptar la igualdad en un umbral estricto",
+        "escalar también el componente fijo",
+        "usar el recorrido total como amplitud",
+        "confundir período con semiciclo",
+        "identificar el máximo con el nivel medio",
+        "deducir coincidencia de pendientes iguales",
+        "verificar una sola ecuación",
+        "comparar coeficientes sin su factor común",
+        "escalar desde el origen",
+        "perder el signo de la razón",
+        "aplicar la razón lineal al área",
+        "usar el tramo interior como secante completa",
+        "omitir la raíz del producto",
+        "usar la cuerda completa como cateto",
+        "sumar una traslación a la dispersión",
+        "escalar la varianza como la desviación",
+        "omitir la actualización del tamaño del grupo",
+        "contar permutaciones de una selección sin orden",
+        "ignorar los cupos por grupo",
+        "restar casos prohibidos con multiplicidad",
+        "usar el universo completo como denominador",
+        "intercambiar condición y evento",
+        "mantener los conteos previos sin reposición"
+      ]
+    },
+    "procedencia": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "category",
+            "role",
+            "referenceId"
+          ],
+          "properties": {
+            "category": {
+              "const": "DEMRE"
+            },
+            "role": {
+              "const": "curriculum"
+            },
+            "referenceId": {
+              "type": "string",
+              "enum": [
+                "demre-m1-admision-2027",
+                "demre-m2-admision-2027"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "category",
+            "role",
+            "referenceId"
+          ],
+          "properties": {
+            "category": {
+              "const": "otros"
+            },
+            "role": {
+              "const": "pattern"
+            },
+            "referenceId": {
+              "$ref": "#/$defs/familyId"
+            }
+          }
+        }
+      ]
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seedId",
+        "familyId",
+        "familyVersion",
+        "prueba",
+        "eje",
+        "habilidad",
+        "estructura",
+        "tarea",
+        "representaciones",
+        "dificultadLevers",
+        "distractorArchetypes",
+        "allowedSourceRoles",
+        "provenance",
+        "copyProhibitions",
+        "modes"
+      ],
+      "properties": {
+        "seedId": {
+          "type": "string",
+          "pattern": "^seed-m[12]-[a-z]+(-[a-z]+)*$",
+          "maxLength": 69
+        },
+        "familyId": {
+          "$ref": "#/$defs/familyId"
+        },
+        "familyVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prueba": {
+          "type": "string",
+          "enum": [
+            "M1",
+            "M2"
+          ]
+        },
+        "eje": {
+          "type": "string",
+          "enum": [
+            "numeros",
+            "algebra_y_funciones",
+            "geometria",
+            "probabilidad_y_estadistica"
+          ]
+        },
+        "habilidad": {
+          "type": "string",
+          "enum": [
+            "resolver_problemas",
+            "argumentar",
+            "modelar",
+            "representar"
+          ]
+        },
+        "estructura": {
+          "$ref": "#/$defs/estructura"
+        },
+        "tarea": {
+          "$ref": "#/$defs/tarea"
+        },
+        "representaciones": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "verbal",
+              "numérica",
+              "simbólica"
+            ]
+          }
+        },
+        "dificultadLevers": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/dificultad"
+          }
+        },
+        "distractorArchetypes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/error"
+          }
+        },
+        "allowedSourceRoles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "curriculum",
+              "style",
+              "pattern"
+            ]
+          }
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/procedencia"
+          }
+        },
+        "copyProhibitions": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "enunciados",
+              "alternativas",
+              "series-de-datos",
+              "relatos",
+              "activos-visuales",
+              "adaptacion-reconocible"
+            ]
+          }
+        },
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          }
+        }
+      }
+    }
+  }
+}

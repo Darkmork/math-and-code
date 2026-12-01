@@ -1,0 +1,1105 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "seedId": "seed-m1-niveles",
+      "familyId": "m1-niveles",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "numeros",
+      "habilidad": "resolver_problemas",
+      "estructura": "desplazamientos sucesivos sobre un eje orientado",
+      "tarea": "reconstruir una posición o una variación desde una referencia",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "posición inicial negativa",
+        "cambio de unidad",
+        "reconstrucción en sentido inverso"
+      ],
+      "distractorArchetypes": [
+        "confundir posición con desplazamiento",
+        "invertir el sentido del movimiento",
+        "sumar distancias sin signo"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-niveles"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "lectura",
+        "origen",
+        "distancia",
+        "ajuste",
+        "ritmo"
+      ]
+    },
+    {
+      "seedId": "seed-m1-rebajas",
+      "familyId": "m1-rebajas",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "numeros",
+      "habilidad": "resolver_problemas",
+      "estructura": "precio inicial y final ligados por una rebaja proporcional",
+      "tarea": "determinar el pago o recuperar un dato de la rebaja",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "base porcentual implícita",
+        "descuento fijo adicional",
+        "acumulación del ahorro por unidad"
+      ],
+      "distractorArchetypes": [
+        "dividir el ahorro por el pago final",
+        "entregar el ahorro como pago",
+        "aplicar los descuentos en orden inverso"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-rebajas"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "pago",
+        "original",
+        "tasa",
+        "lote",
+        "sucesivas"
+      ]
+    },
+    {
+      "seedId": "seed-m1-exponentes",
+      "familyId": "m1-exponentes",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "numeros",
+      "habilidad": "argumentar",
+      "estructura": "comparación de reglas propuestas para potencias de igual base",
+      "tarea": "comprobar una afirmación sobre exponentes mediante factores o contraejemplos",
+      "representaciones": [
+        "simbólica",
+        "verbal"
+      ],
+      "dificultadLevers": [
+        "cancelación de factores",
+        "anidación de potencias",
+        "condición de umbral"
+      ],
+      "distractorArchetypes": [
+        "multiplicar exponentes de un producto",
+        "distribuir la potencia sobre una suma",
+        "sumar exponentes en una potencia iterada"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-exponentes"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "factores",
+        "cancelacion",
+        "brecha",
+        "contraejemplo",
+        "condicion"
+      ]
+    },
+    {
+      "seedId": "seed-m1-trabajo",
+      "familyId": "m1-trabajo",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "algebra_y_funciones",
+      "habilidad": "modelar",
+      "estructura": "carga de trabajo distribuida entre recursos de igual rendimiento",
+      "tarea": "recuperar duración o dotación mediante la carga acumulada",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "interrupción de un turno",
+        "carga parcialmente completada",
+        "cambio de dotación"
+      ],
+      "distractorArchetypes": [
+        "conservar el cociente entre dotación y tiempo",
+        "contar trabajo ya realizado",
+        "entregar la dotación total como refuerzo"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-trabajo"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "tiempo",
+        "refuerzo",
+        "turno",
+        "volumen",
+        "capacidad"
+      ]
+    },
+    {
+      "seedId": "seed-m1-tarifas",
+      "familyId": "m1-tarifas",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "algebra_y_funciones",
+      "habilidad": "modelar",
+      "estructura": "cargo afín compuesto por un término fijo y una tasa por unidad",
+      "tarea": "determinar un cargo o inferir un parámetro de la tarifa",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "intersección de tarifas",
+        "cantidad restringida a enteros",
+        "tasa inferida por diferencias"
+      ],
+      "distractorArchetypes": [
+        "omitir el término fijo",
+        "obtener la tasa dividiendo el total por la cantidad",
+        "redondear por encima del presupuesto"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-tarifas"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "presupuesto",
+        "cargo",
+        "pendiente",
+        "alcance",
+        "cruce"
+      ]
+    },
+    {
+      "seedId": "seed-m1-balances",
+      "familyId": "m1-balances",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "algebra_y_funciones",
+      "habilidad": "modelar",
+      "estructura": "restricciones lineales simultáneas sobre cantidades relacionadas",
+      "tarea": "reconstruir una incógnita o una combinación de cantidades",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "transferencia entre grupos",
+        "eliminación de una incógnita",
+        "combinación ponderada de balances"
+      ],
+      "distractorArchetypes": [
+        "permutar los coeficientes de las cantidades",
+        "omitir la transferencia inversa",
+        "confundir el precio unitario con el importe de la combinación"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-balances"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "mezcla",
+        "precio",
+        "diferencia",
+        "combinacion",
+        "transferencia"
+      ]
+    },
+    {
+      "seedId": "seed-m1-triangulos",
+      "familyId": "m1-triangulos",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "geometria",
+      "habilidad": "resolver_problemas",
+      "estructura": "relación pitagórica entre longitudes perpendiculares y una diagonal",
+      "tarea": "reconstruir una longitud para determinar una medida derivada",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "lado auxiliar desconocido",
+        "cambio de unidad",
+        "comparación de recorridos"
+      ],
+      "distractorArchetypes": [
+        "sumar los catetos como longitud directa",
+        "confundir cateto e hipotenusa",
+        "entregar la longitud auxiliar"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-triangulos"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "diagonal",
+        "altura",
+        "superficie",
+        "borde",
+        "ahorro"
+      ]
+    },
+    {
+      "seedId": "seed-m1-prismas",
+      "familyId": "m1-prismas",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "geometria",
+      "habilidad": "modelar",
+      "estructura": "volumen interior determinado por base rectangular y altura",
+      "tarea": "recuperar una dimensión o evaluar capacidad y ocupación",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "cambio de área de base",
+        "espacio indivisible por dirección",
+        "diferencia entre capacidad y ocupación"
+      ],
+      "distractorArchetypes": [
+        "usar la capacidad total como espacio libre",
+        "redondear solo el cociente de volúmenes",
+        "conservar la altura al trasvasar"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-prismas"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "volumen",
+        "arista",
+        "llenado",
+        "cubos",
+        "trasvasije"
+      ]
+    },
+    {
+      "seedId": "seed-m1-posiciones",
+      "familyId": "m1-posiciones",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "probabilidad_y_estadistica",
+      "habilidad": "representar",
+      "estructura": "estadísticos de posición sobre observaciones ordenadas",
+      "tarea": "localizar un cuantil o comparar amplitudes centrales",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "ordenamiento previo",
+        "frecuencias acumuladas",
+        "comparación de distribuciones"
+      ],
+      "distractorArchetypes": [
+        "usar el rango total como amplitud central",
+        "confundir posición con observación",
+        "leer frecuencia simple como acumulada"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-posiciones"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "cuartil",
+        "amplitud",
+        "faltante",
+        "percentil",
+        "comparacion"
+      ]
+    },
+    {
+      "seedId": "seed-m1-sorteos",
+      "familyId": "m1-sorteos",
+      "familyVersion": 2,
+      "prueba": "M1",
+      "eje": "probabilidad_y_estadistica",
+      "habilidad": "resolver_problemas",
+      "estructura": "eventos definidos sobre resultados elementales equiprobables",
+      "tarea": "obtener una probabilidad o reconstruir el conteo compatible",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "composición de eventos",
+        "modificación del espacio muestral",
+        "reconstrucción desde una proporción"
+      ],
+      "distractorArchetypes": [
+        "contar categorías como resultados",
+        "sumar probabilidades de sucesos independientes en una intersección",
+        "conservar el total después de añadir casos"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m1-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m1-sorteos"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "opuesto",
+        "union",
+        "independencia",
+        "recuento",
+        "modificacion"
+      ]
+    },
+    {
+      "seedId": "seed-m2-movimientos-de-saldo",
+      "familyId": "m2-movimientos-de-saldo",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "numeros",
+      "habilidad": "modelar",
+      "estructura": "saldo sujeto a factores proporcionales y cargos sucesivos",
+      "tarea": "recuperar una base o calcular el efecto equivalente de movimientos",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "inversión del factor de cambio",
+        "cargo fijo adicional",
+        "capitalización sucesiva"
+      ],
+      "distractorArchetypes": [
+        "sumar tasas de etapas sucesivas",
+        "usar el saldo final como base inicial",
+        "omitir el cargo fijo"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-movimientos-de-saldo"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "saldo-anterior",
+        "cargo-fijo",
+        "interes-compuesto",
+        "descuento-equivalente",
+        "tasa-restitucion"
+      ]
+    },
+    {
+      "seedId": "seed-m2-escalas-logaritmicas",
+      "familyId": "m2-escalas-logaritmicas",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "numeros",
+      "habilidad": "resolver_problemas",
+      "estructura": "correspondencia entre una lectura logarítmica y su forma exponencial",
+      "tarea": "inferir el elemento desconocido de una relación logarítmica",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "exponente negativo",
+        "cambio de base",
+        "desplazamiento de la lectura"
+      ],
+      "distractorArchetypes": [
+        "intercambiar base y argumento",
+        "multiplicar exponentes al sumar logaritmos",
+        "perder el signo al calcular el logaritmo de un recíproco"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-escalas-logaritmicas"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "producto",
+        "base-desconocida",
+        "argumento-recorrido",
+        "exponente-negativo",
+        "cambio-de-base"
+      ]
+    },
+    {
+      "seedId": "seed-m2-actualizacion-exponencial",
+      "familyId": "m2-actualizacion-exponencial",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "algebra_y_funciones",
+      "habilidad": "modelar",
+      "estructura": "magnitud actualizada por un factor constante en intervalos iguales",
+      "tarea": "inferir un nivel o el intervalo necesario para alcanzarlo",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "umbral estricto",
+        "componente fijo aditivo",
+        "reconstrucción hacia atrás"
+      ],
+      "distractorArchetypes": [
+        "usar incrementos aditivos",
+        "aceptar la igualdad en un umbral estricto",
+        "escalar también el componente fijo"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-actualizacion-exponencial"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "umbral-estricto",
+        "factor",
+        "retroceder",
+        "nivel-fijo",
+        "intervalo"
+      ]
+    },
+    {
+      "seedId": "seed-m2-ciclo-de-una-senal",
+      "familyId": "m2-ciclo-de-una-senal",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "algebra_y_funciones",
+      "habilidad": "representar",
+      "estructura": "oscilación sinusoidal alrededor de un nivel medio",
+      "tarea": "recuperar un parámetro de la señal o ubicar un cruce",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "desplazamiento vertical",
+        "distinción entre ciclo y fracción de ciclo",
+        "conversión entre frecuencia y período"
+      ],
+      "distractorArchetypes": [
+        "usar el recorrido total como amplitud",
+        "confundir período con semiciclo",
+        "identificar el máximo con el nivel medio"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-ciclo-de-una-senal"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "amplitud",
+        "periodo",
+        "cruce-central",
+        "nivel-medio",
+        "frecuencia-angular"
+      ]
+    },
+    {
+      "seedId": "seed-m2-compatibilidad-de-rectas",
+      "familyId": "m2-compatibilidad-de-rectas",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "algebra_y_funciones",
+      "habilidad": "argumentar",
+      "estructura": "sistema lineal parametrizado con condiciones de consistencia",
+      "tarea": "determinar un parámetro o un testigo de compatibilidad",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "parámetro en un coeficiente",
+        "proporcionalidad de términos independientes",
+        "verificación simultánea"
+      ],
+      "distractorArchetypes": [
+        "deducir coincidencia de pendientes iguales",
+        "verificar una sola ecuación",
+        "comparar coeficientes sin su factor común"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-compatibilidad-de-rectas"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "paralelas",
+        "coincidentes",
+        "cuantos-parametros",
+        "testigo-incompatible",
+        "testigo-comun"
+      ]
+    },
+    {
+      "seedId": "seed-m2-homotecia-en-coordenadas",
+      "familyId": "m2-homotecia-en-coordenadas",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "geometria",
+      "habilidad": "representar",
+      "estructura": "transformación de desplazamientos respecto de un centro de homotecia",
+      "tarea": "recuperar un elemento de la transformación o su efecto en el área",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "centro distinto del origen",
+        "razón dirigida negativa",
+        "cambio entre escala lineal y cuadrática"
+      ],
+      "distractorArchetypes": [
+        "escalar desde el origen",
+        "perder el signo de la razón",
+        "aplicar la razón lineal al área"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-homotecia-en-coordenadas"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "imagen",
+        "preimagen",
+        "centro",
+        "razon-dirigida",
+        "area-desde-lados"
+      ]
+    },
+    {
+      "seedId": "seed-m2-productos-en-circunferencia",
+      "familyId": "m2-productos-en-circunferencia",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "geometria",
+      "habilidad": "resolver_problemas",
+      "estructura": "relaciones métricas entre cuerdas secantes tangentes y radios",
+      "tarea": "obtener una longitud seleccionando los segmentos pertinentes",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "posición interior o exterior",
+        "reconstrucción de la secante completa",
+        "identificación de la semicuerda"
+      ],
+      "distractorArchetypes": [
+        "usar el tramo interior como secante completa",
+        "omitir la raíz del producto",
+        "usar la cuerda completa como cateto"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-productos-en-circunferencia"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "cuerdas",
+        "tangente",
+        "tramo-interior",
+        "radio",
+        "centro-a-cuerda"
+      ]
+    },
+    {
+      "seedId": "seed-m2-dispersion-de-mediciones",
+      "familyId": "m2-dispersion-de-mediciones",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "probabilidad_y_estadistica",
+      "habilidad": "resolver_problemas",
+      "estructura": "dispersión de datos bajo recodificación o cambio del conjunto",
+      "tarea": "inferir una medida de dispersión antes o después del cambio",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "escala cuadrática de la varianza",
+        "incorporación de la media como dato",
+        "inversión de la recodificación"
+      ],
+      "distractorArchetypes": [
+        "sumar una traslación a la dispersión",
+        "escalar la varianza como la desviación",
+        "omitir la actualización del tamaño del grupo"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-dispersion-de-mediciones"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "varianza-transformada",
+        "desviacion-original",
+        "varianza-por-pares",
+        "rango-recodificado",
+        "incorporar-media"
+      ]
+    },
+    {
+      "seedId": "seed-m2-selecciones-con-restricciones",
+      "familyId": "m2-selecciones-con-restricciones",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "probabilidad_y_estadistica",
+      "habilidad": "resolver_problemas",
+      "estructura": "selección de elementos distinguibles sujeta a cupos o exclusiones",
+      "tarea": "contar las selecciones que cumplen todas las restricciones",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "participación obligatoria",
+        "cargo distinguible",
+        "exclusión de una pareja"
+      ],
+      "distractorArchetypes": [
+        "contar permutaciones de una selección sin orden",
+        "ignorar los cupos por grupo",
+        "restar casos prohibidos con multiplicidad"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-selecciones-con-restricciones"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "cupos",
+        "pareja-excluida",
+        "al-menos-una",
+        "cargos",
+        "obligatoria"
+      ]
+    },
+    {
+      "seedId": "seed-m2-seleccion-condicionada",
+      "familyId": "m2-seleccion-condicionada",
+      "familyVersion": 2,
+      "prueba": "M2",
+      "eje": "probabilidad_y_estadistica",
+      "habilidad": "modelar",
+      "estructura": "probabilidad sobre un universo restringido por información previa",
+      "tarea": "calcular una probabilidad condicional o el conteo que la sostiene",
+      "representaciones": [
+        "verbal",
+        "numérica"
+      ],
+      "dificultadLevers": [
+        "inversión de la condición",
+        "dependencia por extracción",
+        "frecuencia desconocida"
+      ],
+      "distractorArchetypes": [
+        "usar el universo completo como denominador",
+        "intercambiar condición y evento",
+        "mantener los conteos previos sin reposición"
+      ],
+      "allowedSourceRoles": [
+        "curriculum",
+        "pattern"
+      ],
+      "provenance": [
+        {
+          "category": "DEMRE",
+          "role": "curriculum",
+          "referenceId": "demre-m2-admision-2027"
+        },
+        {
+          "category": "otros",
+          "role": "pattern",
+          "referenceId": "m2-seleccion-condicionada"
+        }
+      ],
+      "copyProhibitions": [
+        "enunciados",
+        "alternativas",
+        "series-de-datos",
+        "relatos",
+        "activos-visuales",
+        "adaptacion-reconocible"
+      ],
+      "modes": [
+        "universo-restringido",
+        "condicion-inversa",
+        "dato-faltante",
+        "independencia",
+        "sin-reposicion"
+      ]
+    }
+  ]
+}

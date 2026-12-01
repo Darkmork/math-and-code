@@ -129,3 +129,15 @@ Valida el currículo con `loadCurriculum(prueba, curriculumVersion)`. Comprueba 
 La nota de Obsidian representa un ítem. Los metadatos, la procedencia, la dificultad, las revisiones y el historial van en el frontmatter YAML. Los campos `stem`, `data`, `options`, `correctKey`, `resolution` y `distractors` se leen y escriben en Enunciado, Datos, Alternativas, Clave, Solución y Distractores. El JSON es un intercambio de campos y la nota es su destino canónico.
 
 Usa `renderItemNote` para convertir campos a Markdown y `parseItemNote` o `exportPortableItem` para leerlos. Usa matemática delimitada con `$...$` o `$$...$$`, tablas Markdown y figuras SVG o PNG relativas bajo `assets/` con texto alternativo, procedencia y dimensiones. Incluye los SHA-256 de la imagen antes de calibrar o aprobar. Mantén la nota resoluble con su propia carpeta de activos. [Plantilla](templates/item.md) · [Esquema ItemRecord](schemas/item.schema.json) · [Nota portable](../scripts/paes-obsidian-item.mjs) · [Flujo editorial](../scripts/paes-item-workflow.mjs)
+
+## Semillas abstractas de familias
+
+El [catálogo v1](seed-cards/index.json) contiene una ficha por familia M1 o M2. Para preparar un brief, busca el `familyId`, elige un identificador de `modes` y consulta la tarea, las representaciones, las decisiones que ajustan la dificultad y los errores que pueden dar origen a distractores. `seedId` identifica la ficha editorial. La semilla aleatoria del generador se elige por separado. `familyVersion` indica la versión del módulo con la que se contrastó la ficha.
+
+Cada entrada de `provenance` vincula una categoría con su rol y una referencia comprobable. DEMRE remite al registro del temario de la prueba para currículo. La categoría `otros` remite al módulo identificado por `familyId` para el patrón matemático. La inclusión de una categoría describe la procedencia y cualquier uso del material requiere la evidencia correspondiente del registro de fuentes. La atribución de una familia a Moraleja o Calafate requeriría evidencia específica de esa familia.
+
+El [esquema](schemas/seed-cards.schema.json) limita los campos descriptivos a vocabularios de estructuras, tareas y errores revisados. Para añadir un descriptor, incorpora su formulación abstracta al vocabulario del esquema y a la ficha. Los enunciados, alternativas, series de datos, relatos, figuras y adaptaciones reconocibles de una fuente están excluidos mediante `copyProhibitions`. La prueba de contrato comprueba el currículo, la procedencia y los modos contra el registro y los módulos.
+
+```sh
+npm test -- scripts/paes-seed-cards.test.mjs
+```
