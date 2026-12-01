@@ -13,7 +13,7 @@ const tree = { root: { label: 'Inicio', children: [
 const fixtures = {
   numberLine: { domain: [-2, 6], step: 2, points: [{ value: 0, label: 'A' }, { value: 4, label: 'B' }] },
   coordinatePlane: plane,
-  functionPlot: { ...plane, coefficients: [1, 0, -1] },
+  functionPlot: { ...plane, points: [[-1, 0], [1, 0]], coefficients: [1, 0, -1] },
   barChart: { bars: [{ label: 'Lunes', value: -2 }, { label: 'Martes', value: 4 }] },
   boxPlot: { summary: [1, 2, 3, 5, 9] },
   scatterPlot: plane,
@@ -185,4 +185,34 @@ it('distinguishes approximate side lengths and keeps the accurate verification m
 it('exposes supplied descriptions explicitly for inline SVGs on the contact sheet', () => {
   const data = { ...fixtures.numberLine, desc: 'P está a la izquierda de Q.' };
   expect(tags(engine.numberLine(data).svg)[0]['aria-description']).toBe(data.desc);
+});
+
+it('plots optional function marks above the curve and exposes their projected positions', () => {
+  const data = { xDomain: [0, 3], yDomain: [0, 12], xStep: 1, yStep: 1,
+    points: [[0, 5], [2, 9]], coefficients: [2, 5], xUnit: 'min', yUnit: 'vueltas' };
+  const { svg, verification } = engine.functionPlot(data);
+  const nodes = tags(svg);
+  expect(verification.points.map(p => p.value)).toEqual([[0, 5], [2, 9]]);
+  const markers = nodes.filter(n => n.name === 'circle');
+  expect(markers).toHaveLength(2);
+  expect(nodes.indexOf(markers[0])).toBeGreaterThan(nodes.findLastIndex(n => n.name === 'polyline'));
+  expect(markers.map(n => [Number(n.cx), Number(n.cy)])).toEqual(verification.points.map(p => p.screen));
+  expect(svg).toContain('>x (min)</text>');
+  expect(svg).toContain('>y (vueltas)</text>');
+  expect(svg).toContain('>11</text>');
+});
+
+it('accepts floating point rounding on the curve and supports omitting marked points', () => {
+  const data = { xDomain: [0, 3], yDomain: [0, 1], coefficients: [0.1, 0] };
+  expect(engine.functionPlot(data).verification.points).toEqual([]);
+  expect(engine.functionPlot({ ...data, points: [[3, 0.3]] }).verification.points[0].value).toEqual([3, 0.3]);
+  const zeroCrossing = { ...data, yDomain: [-1, 1], coefficients: [0.1, -0.3], points: [[3, 0]] };
+  expect(engine.functionPlot(zeroCrossing).verification.points[0].value).toEqual([3, 0]);
+});
+
+it.each([
+  { points: [[2, 3]] }, { points: [[3, 6]] }, { points: [[NaN, 0]] }, { points: [[1]] },
+  { xUnit: '' }, { yUnit: {} },
+])('rejects invalid marks and units on a function graph', invalid => {
+  expect(() => engine.functionPlot({ xDomain: [0, 2], yDomain: [0, 4], coefficients: [2, 0], ...invalid })).toThrow(RangeError);
 });

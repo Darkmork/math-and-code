@@ -131,13 +131,14 @@ function frame(xs, ys) {
   return { x: scale(xs, x0, x0 + dx * unit), y: scale(ys, y0, y0 - dy * unit) };
 }
 
-function graph(data) {
+function graph(data, xName = 'x', yName = 'y') {
   const xs = domain(data.xDomain), ys = domain(data.yDomain);
   const { x, y } = frame(xs, ys);
   const axisY = y(Math.min(ys[1], Math.max(ys[0], 0)));
   const axisXpos = x(Math.min(xs[1], Math.max(xs[0], 0)));
   const elements = [line(x(xs[0]), axisY, x(xs[1]), axisY), line(axisXpos, y(ys[0]), axisXpos, y(ys[1])),
-    label(x(xs[1]) + 13, axisY + 4, 'x'), label(axisXpos, y(ys[1]) - 12, 'y')];
+    xName === 'x' ? label(x(xs[1]) + 13, axisY + 4, xName) : label((x(xs[0]) + x(xs[1])) / 2, H - 6, xName),
+    yName === 'y' ? label(axisXpos, y(ys[1]) - 12, yName) : label(left, top - 12, yName, 'start')];
   elements.push(...axisX(ticks(xs, data.xStep), x, axisY));
   for (const v of ticks(ys, data.yStep)) {
     elements.push(line(axisXpos - 4, y(v), axisXpos + 4, y(v)));
@@ -146,14 +147,19 @@ function graph(data) {
   return { xs, ys, x, y, elements };
 }
 
-function pointGraph(kind, data) {
-  const { xs, ys, x, y, elements } = graph(data);
-  const points = list(data.points ?? [], kind === 'scatterPlot' ? 1 : 0, 2000, 'puntos').map(p => {
+function drawPoints(rawPoints, { xs, ys, x, y, elements }, min = 0) {
+  return list(rawPoints, min, 2000, 'puntos').map(p => {
     const [px, py] = pair(p);
     const screen = [x(inside(px, xs)), y(inside(py, ys))];
     elements.push(dot(...screen));
     return { value: [px, py], screen };
   });
+}
+
+function pointGraph(kind, data) {
+  const plot = graph(data);
+  const { xs, ys, elements } = plot;
+  const points = drawPoints(data.points ?? [], plot, kind === 'scatterPlot' ? 1 : 0);
   const title = kind === 'scatterPlot' ? 'Diagrama de dispersión' : 'Plano cartesiano';
   return asset(kind, data, title, `Eje x de ${xs.map(display).join(' a ')}. Eje y de ${ys.map(display).join(' a ')}. ` +
     points.map(p => '(' + p.value.map(display).join('; ') + ')').join(', '), elements, { points });
@@ -165,7 +171,10 @@ export const scatterPlot = data => pointGraph('scatterPlot', data);
 // Coefficients are highest degree first. Intersect each sampled segment with
 // the visible y interval to avoid connecting branches across an invisible gap.
 export function functionPlot(data) {
-  const { xs, ys, x, y, elements } = graph(data);
+  const xName = data.xUnit === undefined ? 'x' : 'x (' + string(data.xUnit) + ')';
+  const yName = data.yUnit === undefined ? 'y' : 'y (' + string(data.yUnit) + ')';
+  const plot = graph(data, xName, yName);
+  const { xs, ys, x, y, elements } = plot;
   const coefficients = list(data.coefficients, 1, 9, 'coeficientes').map(finite);
   const sample = px => [px, coefficients.reduce((v, c) => finite(v * px + c), 0)];
   const segments = [];
@@ -187,8 +196,19 @@ export function functionPlot(data) {
   }
   requireValue(segments.length, 'Función fuera del área visible.');
   for (const s of segments) elements.push(shape('polyline', s.map(([px, py]) => [x(px), y(py)])));
-  return asset('functionPlot', data, 'Gráfica de función', `Polinomio de coeficientes ${coefficients.map(display).join('; ')} en orden decreciente. Dominio de ${xs.map(display).join(' a ')}.`,
-    elements, { coefficients, segments });
+  const points = drawPoints(data.points === undefined ? [] : data.points, plot);
+  for (const { value: [px, py] } of points) {
+    const [, expected] = sample(px);
+    // Horner evaluation can lose relative precision near a root through cancellation.
+    const magnitude = coefficients.reduce((sum, c) => finite(sum * Math.abs(px) + Math.abs(c)), 0);
+    const tolerance = 2 * coefficients.length * Number.EPSILON * magnitude;
+    requireValue(Math.abs(expected - py) <= tolerance, 'La marca debe pertenecer a la función.');
+  }
+  const marks = points.map(p => '(' + p.value.map(display).join('; ') + ')').join(', ');
+  const description = `Polinomio de coeficientes ${coefficients.map(display).join('; ')} en orden decreciente. ` +
+    `${xName} de ${xs.map(display).join(' a ')}. ${yName} de ${ys.map(display).join(' a ')}.` +
+    (marks ? ' Puntos marcados: ' + marks + '.' : '');
+  return asset('functionPlot', data, 'Gráfica de función', description, elements, { coefficients, segments, points });
 }
 
 export function barChart(data) {

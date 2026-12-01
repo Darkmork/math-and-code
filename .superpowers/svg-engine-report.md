@@ -17,7 +17,7 @@ const { svg, verification } = triangle({
 | --- | --- | --- |
 | `numberLine` | `domain`, `step` opcional, `points: [{value, label}]` | Coordenada horizontal de cada marca y graduación |
 | `coordinatePlane`, `scatterPlot` | `xDomain`, `yDomain`, `points: [[x,y], …]`, pasos opcionales `xStep`, `yStep` | Coordenadas matemáticas y píxeles con igual escala en ambos ejes |
-| `functionPlot` | Ambos dominios y `coefficients` en potencias decrecientes | Coeficientes y tramos visibles de la poligonal en coordenadas matemáticas |
+| `functionPlot` | Ambos dominios, `coefficients` en potencias decrecientes y campos opcionales `points`, `xStep`, `yStep`, `xUnit`, `yUnit` | Coeficientes, tramos visibles de la poligonal y puntos marcados con coordenadas matemáticas y de pantalla |
 | `barChart` | `bars: [{label,value}, …]` | Línea de cero y altura de cada barra, incluidas frecuencias cero y magnitudes negativas |
 | `boxPlot` | `summary: [mínimo,Q1,mediana,Q3,máximo]`, `domain` y `step` opcionales | Posición horizontal de los cinco estadísticos, incluidos empates |
 | `triangle`, `polygon` | `vertices` en orden perimetral, `labels`, `unit` y `showMeasures` opcionales | Longitudes de lados, área, vértices matemáticos y proyectados |
@@ -44,3 +44,9 @@ La CLI escribe HTML en la salida estándar. La revisión en Chromium con gstack 
 - `npm test` pasó 675 pruebas y omitió 10 en la ejecución conjunta. La primera corrida coincidió con una edición de la matriz y falló en `cumple el esquema y numera los cupos en cuatro bloques consecutivos` por la ausencia temporal de `specId`. La siguiente corrida pasó.
 - `npm run lint` terminó con las dos advertencias preexistentes de React en `AuthContext.tsx` y `DailyChallenge.tsx`.
 - `npm run build` terminó correctamente. Vite informó que el fragmento de Firebase supera los 500 kB.
+
+## Integración de marcas en gráficos de funciones
+
+`functionPlot` dibuja las marcas sobre la curva y conserva su orden en `verification.points`. Cada marca tiene las coordenadas originales en `value` y las coordenadas en píxeles en `screen`. El motor rechaza marcas fuera de los dominios, coordenadas inválidas y puntos ajenos al polinomio. La comparación admite el error de redondeo de la evaluación de Horner, incluso cerca de una raíz. Las unidades opcionales aparecen junto al nombre del eje correspondiente.
+
+Se comprobaron los ejemplos M1-35, M1-37 y M1-39 con sus datos de especificación. Las marcas obtenidas fueron respectivamente (0, 5) y (2, 9), (1, 7) y (3, 13), y el vértice (3, 4). Fallaron ocho pruebas antes del cambio y pasaron las 54 pruebas específicas después del ajuste. El caso de cancelación en una raíz decimal también se verificó primero en rojo. La suite completa pasó 684 pruebas con 10 omitidas. El lint y el build terminaron con las advertencias previas descritas arriba.
