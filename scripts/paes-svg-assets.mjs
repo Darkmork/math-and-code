@@ -289,7 +289,10 @@ function polygonAsset(kind, data) {
   const descriptions = [];
   screen.forEach(([ax, ay], i) => {
     const [bx, by] = screen[(i + 1) % n], normal = normals[i], prev = normals[(i + n - 1) % n];
-    elements.push(label(ax + 11 * (normal[0] + prev[0]), ay + 5 + 11 * (normal[1] + prev[1]), labels[i]));
+    // Leave room for the two side measurements in the notch of a concave corner.
+    const turn = cross(vertices[(i + n - 1) % n], vertices[i], vertices[(i + 1) % n]);
+    const gap = Math.sign(turn) === Math.sign(signedArea) ? 11 : -11;
+    elements.push(label(ax + gap * (normal[0] + prev[0]), ay + 5 + gap * (normal[1] + prev[1]), labels[i]));
     if (data.showMeasures !== false) {
       const exact = sideLengths[i];
       const rounded = Number(exact.toPrecision(4));
@@ -394,8 +397,9 @@ export function probabilityTree(data) {
     const ax = centers[start.depth] + start.name.length * 5 + 7;
     const bx = centers[end.depth] - end.name.length * 5 - 7;
     elements.push(line(ax, rowY(start), bx, rowY(end)));
-    // Label each conditional probability close to its child's row.
-    elements.push(label(bx - 5, rowY(end) - 8, display(chance), 'end'));
+    // Keep the label outside the branch, including descending branches.
+    const offset = end.row > start.row ? 16 : -8;
+    elements.push(label(bx - 5, rowY(end) + offset, display(chance), 'end'));
   }
   for (const node of nodes) elements.push(label(centers[node.depth], rowY(node) + 4, node.name));
   return asset('probabilityTree', data, 'Árbol de probabilidades',

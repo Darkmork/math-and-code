@@ -216,3 +216,23 @@ it.each([
 ])('rejects invalid marks and units on a function graph', invalid => {
   expect(() => engine.functionPlot({ xDomain: [0, 2], yDomain: [0, 4], coefficients: [2, 0], ...invalid })).toThrow(RangeError);
 });
+
+it('keeps the concave corner letter clear of the two measurements in the notch', () => {
+  const { svg, verification } = engine.polygon({
+    vertices: [[0, 0], [10, 0], [10, 5], [8, 5], [8, 8], [0, 8]], unit: 'cm',
+  });
+  const corner = verification.screen[3], label = tags(svg).filter(t => t.name === 'text')[6];
+  expect(Number(label.x)).toBeLessThan(corner[0]);
+  expect(Number(label.y)).toBeGreaterThan(corner[1]);
+});
+
+it('keeps each probability label outside the slope of its own tree branch', () => {
+  const nodes = tags(engine.probabilityTree(tree).svg);
+  for (const [index, line] of nodes.entries()) {
+    if (line.name !== 'line') continue;
+    const label = nodes[index + 1];
+    expect(label.name).toBe('text');
+    if (Number(line.y2) > Number(line.y1)) expect(Number(label.y) - Number(line.y2)).toBeGreaterThan(13);
+    else expect(Number(label.y)).toBeLessThan(Number(line.y2));
+  }
+});
