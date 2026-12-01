@@ -1,0 +1,414 @@
+{
+  "version": 1,
+  "prueba": "M1",
+  "curriculumVersion": "admision-2027",
+  "specs": [
+    {
+      "slotId": "M1-45",
+      "eje": "geometria",
+      "contenido": "Figuras geométricas",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "id": "m1-text-45",
+      "familyId": "m1-trapecios",
+      "mode": "altura",
+      "stem": "Se cortó una pieza de fieltro con forma de trapecio. ¿Qué distancia perpendicular separa sus bordes paralelos?",
+      "data": "Los bordes paralelos miden 16 cm y 24 cm. La pieza tiene un área de 300 cm².",
+      "answer": "15 cm",
+      "distractors": [
+        {
+          "text": "7,5 cm",
+          "errorId": "suma-bases",
+          "rationale": "Divide el área por la suma de las bases sin calcular su promedio."
+        },
+        {
+          "text": "12,5 cm",
+          "errorId": "solo-base-mayor",
+          "rationale": "Divide el área únicamente por la base mayor, como si la pieza fuera un rectángulo."
+        },
+        {
+          "text": "37,5 cm",
+          "errorId": "diferencia-bases",
+          "rationale": "Usa la diferencia entre las bases como ancho de un rectángulo equivalente."
+        }
+      ],
+      "resolution": "El promedio de las bases es (16 + 24)/2 = 20 cm. El área es ese promedio multiplicado por la altura, por lo que la distancia pedida es 300/20 = 15 cm.",
+      "solverCertificate": {
+        "method": "Despejar h en el producto del promedio de las bases por la altura y sustituir la solución.",
+        "evidence": "La igualdad (16 + 24) × 15/2 = 300 verifica la altura.",
+        "computedAnswer": "15 cm"
+      },
+      "structure": "Recuperar la distancia entre dos bases paralelas a partir del área."
+    },
+    {
+      "slotId": "M1-47",
+      "eje": "geometria",
+      "contenido": "Cuerpos geométricos",
+      "habilidad": "modelar",
+      "dificultad": 4,
+      "id": "m1-text-47",
+      "familyId": "m1-prismas",
+      "mode": "capacidad-util",
+      "stem": "Un taller fabrica depósitos con forma de prisma recto. En cada depósito se deja sin llenar una franja de 3 cm de altura junto al borde superior. Si h es la altura interior en centímetros, ¿qué expresión da la capacidad útil C en litros?",
+      "data": "La base interior es un rectángulo de 36 cm por 20 cm. Se considera h > 3 y se usa la equivalencia 1 L = 1000 cm³.",
+      "answer": "C = 0,72(h − 3)",
+      "distractors": [
+        {
+          "text": "C = 0,72h",
+          "errorId": "altura-completa",
+          "rationale": "Multiplica por toda la altura interior e incluye la franja vacía."
+        },
+        {
+          "text": "C = 0,72h − 3",
+          "errorId": "restar-litros",
+          "rationale": "Interpreta los 3 cm de margen como si fueran 3 litros."
+        },
+        {
+          "text": "C = 7,2(h − 3)",
+          "errorId": "factor-conversion",
+          "rationale": "Divide el volumen en centímetros cúbicos por 100 en vez de 1000."
+        }
+      ],
+      "resolution": "La superficie interior de la base es 36 × 20 = 720 cm². El líquido alcanza una altura h − 3. Al dividir 720(h − 3) cm³ por 1000 se obtiene C = 0,72(h − 3) en litros.",
+      "solverCertificate": {
+        "method": "Multiplicar el área interior por la altura útil y convertir el volumen a litros.",
+        "evidence": "Con h = 13 quedan 10 cm de líquido y un volumen de 7200 cm³. La expresión 0,72(h − 3) da los 7,2 L correspondientes.",
+        "computedAnswer": "C = 0,72(h − 3)"
+      },
+      "structure": "Expresar en litros el volumen disponible bajo un margen de llenado fijo."
+    },
+    {
+      "slotId": "M1-54",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Representación de datos a través de tablas y gráficos",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "id": "m1-text-54",
+      "familyId": "m1-frecuencias",
+      "mode": "categoria-faltante",
+      "stem": "Una sonoteca clasificó cada uno de sus 58 registros por su sonido dominante. ¿Cuántos quedaron en la categoría Viento?",
+      "data": "| Sonido dominante | Registros |\n| --- | --- |\n| Agua | 16 |\n| Viento | ? |\n| Aves | 22 |\n| Máquinas | 7 |",
+      "answer": "13",
+      "distractors": [
+        {
+          "text": "20",
+          "errorId": "omitir-maquinas",
+          "rationale": "Descuenta del total los registros de agua y aves, pero omite los de máquinas."
+        },
+        {
+          "text": "45",
+          "errorId": "subtotal-conocido",
+          "rationale": "Suma los tres recuentos visibles y entrega ese subtotal."
+        },
+        {
+          "text": "36",
+          "errorId": "complemento-aves",
+          "rationale": "Descuenta únicamente los registros de aves."
+        }
+      ],
+      "resolution": "Agua, aves y máquinas reúnen 16 + 22 + 7 = 45 registros. Los 58 − 45 = 13 restantes corresponden a viento.",
+      "solverCertificate": {
+        "method": "Restar los recuentos conocidos del total declarado.",
+        "evidence": "16 + 13 + 22 + 7 = 58.",
+        "computedAnswer": "13"
+      },
+      "structure": "Reconstruir el recuento omitido en una distribución exhaustiva."
+    },
+    {
+      "slotId": "M1-56",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Representación de datos a través de tablas y gráficos",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "id": "m1-text-56",
+      "familyId": "m1-frecuencias",
+      "mode": "media-ponderada",
+      "stem": "Antes de encuadernar unos cuadernos, una imprenta contó las hojas de cada uno que necesitaban reemplazo. ¿Cuántas hojas por cuaderno debió reemplazar en promedio?",
+      "data": "| Hojas que requerían reemplazo | Cantidad de cuadernos |\n| --- | --- |\n| 0 | 2 |\n| 1 | 5 |\n| 2 | 2 |\n| 5 | 1 |",
+      "answer": "1,4",
+      "distractors": [
+        {
+          "text": "2",
+          "errorId": "valores-equiponderados",
+          "rationale": "Promedia los cuatro valores distintos sin considerar cuántas veces aparece cada uno."
+        },
+        {
+          "text": "1",
+          "errorId": "mediana",
+          "rationale": "Usa el valor central de la lista ordenada de cuadernos."
+        },
+        {
+          "text": "1,75",
+          "errorId": "excluir-ceros",
+          "rationale": "Divide el total de hojas por los ocho cuadernos que sí necesitaron cambios."
+        }
+      ],
+      "resolution": "En los 10 cuadernos se reemplazaron 0 × 2 + 1 × 5 + 2 × 2 + 5 × 1 = 14 hojas. Así, el promedio es 14/10 = 1,4 hojas por cuaderno.",
+      "solverCertificate": {
+        "method": "Dividir la suma de los productos valor-frecuencia por la suma de frecuencias.",
+        "evidence": "Los productos por fila son 0, 5, 4 y 5. El cociente entre su suma y la suma de frecuencias es 14/10.",
+        "computedAnswer": "1,4"
+      },
+      "structure": "Obtener una media usando la multiplicidad de cada valor, incluido el cero."
+    },
+    {
+      "slotId": "M1-57",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Representación de datos a través de tablas y gráficos",
+      "habilidad": "argumentar",
+      "dificultad": 4,
+      "id": "m1-text-57",
+      "familyId": "m1-frecuencias",
+      "mode": "comparar-tasas",
+      "stem": "Dos talleres registraron si entregaron sus encargos el día de recepción. Un supervisor afirma que Costa tuvo una mayor proporción de entregas en el día. ¿Cuál evaluación de su afirmación se sostiene con los registros?",
+      "data": "| Taller | Encargos recibidos | Entregados en el día |\n| --- | --- | --- |\n| Centro | 30 | 18 |\n| Costa | 60 | 24 |",
+      "answer": "Es incorrecta, pues Costa entregó el 40 % de sus encargos en el día y Centro el 60 %.",
+      "distractors": [
+        {
+          "text": "Es correcta, pues Costa entregó en el día seis encargos más que Centro.",
+          "errorId": "comparar-recuentos",
+          "rationale": "Compara 24 con 18 sin tener en cuenta cuántos encargos recibió cada taller."
+        },
+        {
+          "text": "Es correcta, pues a Costa le corresponde el 60 % y a Centro el 40 %.",
+          "errorId": "usar-complementos",
+          "rationale": "Atribuye a las entregas en el día los porcentajes de encargos que quedaron pendientes."
+        },
+        {
+          "text": "Es incorrecta, pues las proporciones son iguales al considerar todos los encargos de ambos talleres.",
+          "errorId": "agrupar-talleres",
+          "rationale": "Usa una única proporción conjunta para los dos talleres y pierde la diferencia entre ellos."
+        }
+      ],
+      "resolution": "En Costa la proporción es 24/60 = 0,40. En Centro es 18/30 = 0,60. Costa entregó más encargos en el día, pero su proporción fue menor.",
+      "solverCertificate": {
+        "method": "Comparar las fracciones de entregas dentro de cada taller mediante productos cruzados.",
+        "evidence": "Al comparar 24/60 con 18/30 por productos cruzados se obtiene 720 < 1080.",
+        "computedAnswer": "Es incorrecta, pues Costa entregó el 40 % de sus encargos en el día y Centro el 60 %."
+      },
+      "structure": "Evaluar una afirmación distinguiendo los tamaños de los grupos comparados."
+    },
+    {
+      "slotId": "M1-58",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Medidas de posición",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "id": "m1-text-58",
+      "familyId": "m1-posiciones",
+      "mode": "mediana-par",
+      "stem": "Un vivero midió cuánto tardaron ocho bandejas de almácigos en absorber el agua de riego. ¿Cuál fue la mediana de los tiempos registrados?",
+      "data": "Tiempos en minutos según el orden del registro: 13, 24, 9, 16, 30, 12, 22 y 18.",
+      "answer": "17 min",
+      "distractors": [
+        {
+          "text": "16 min",
+          "errorId": "central-inferior",
+          "rationale": "Selecciona solo el menor de los dos valores centrales."
+        },
+        {
+          "text": "18 min",
+          "errorId": "central-superior",
+          "rationale": "Selecciona solo el mayor de los dos valores centrales."
+        },
+        {
+          "text": "23 min",
+          "errorId": "serie-sin-ordenar",
+          "rationale": "Promedia 16 y 30, las dos observaciones centrales en el orden de registro."
+        }
+      ],
+      "resolution": "De menor a mayor, los tiempos son 9, 12, 13, 16, 18, 22, 24 y 30. La mediana es el promedio del cuarto y del quinto valor, (16 + 18)/2 = 17 minutos.",
+      "solverCertificate": {
+        "method": "Ordenar las observaciones y promediar la cuarta y la quinta.",
+        "evidence": "Hay cuatro observaciones inferiores a 17 y cuatro superiores. Las dos centrales son 16 y 18.",
+        "computedAnswer": "17 min"
+      },
+      "structure": "Ordenar ocho observaciones y promediar los dos valores centrales."
+    },
+    {
+      "slotId": "M1-60",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Medidas de posición",
+      "habilidad": "representar",
+      "dificultad": 4,
+      "id": "m1-text-60",
+      "familyId": "m1-posiciones",
+      "mode": "comparacion-percentiles",
+      "stem": "Dos clubes aplicaron pruebas distintas de orientación. Cada informe indica qué porcentaje del club obtuvo un puntaje menor o igual al de la persona evaluada y llama a ese porcentaje su rango percentil. ¿Qué lectura de los informes es correcta?",
+      "data": "En el club Norte, Inés obtuvo 73 puntos y su rango percentil fue 82. En el club Sur, Tomás obtuvo 79 puntos y su rango percentil fue 68.",
+      "answer": "Inés alcanzó una posición relativa más alta, con el 82 % de su club en su puntaje o por debajo.",
+      "distractors": [
+        {
+          "text": "Tomás alcanzó una posición relativa más alta, pues obtuvo seis puntos más que Inés.",
+          "errorId": "comparar-puntajes",
+          "rationale": "Compara los puntajes brutos de pruebas distintas."
+        },
+        {
+          "text": "Tomás alcanzó una posición relativa más alta, pues el 68 % de su club quedó por encima de él.",
+          "errorId": "invertir-percentil",
+          "rationale": "Interpreta 68 como el porcentaje por encima de Tomás."
+        },
+        {
+          "text": "Inés superó a 14 personas más que Tomás, pues sus rangos percentiles difieren en 14.",
+          "errorId": "porcentaje-como-conteo",
+          "rationale": "Convierte una diferencia de puntos percentiles en una diferencia de personas sin conocer los tamaños de los clubes."
+        }
+      ],
+      "resolution": "El rango percentil de Inés indica que el 82 % de su club obtuvo como máximo su puntaje. En el caso de Tomás, ese porcentaje es 68 %. Como 82 > 68, Inés está mejor situada respecto de su propio club.",
+      "solverCertificate": {
+        "method": "Comparar los porcentajes acumulados según la definición de rango percentil del informe.",
+        "evidence": "Los porcentajes acumulados son 82 y 68. Los porcentajes por encima son 18 y 32, respectivamente.",
+        "computedAnswer": "Inés alcanzó una posición relativa más alta, con el 82 % de su club en su puntaje o por debajo."
+      },
+      "structure": "Comparar el porcentaje de cada grupo situado hasta el puntaje de una persona."
+    },
+    {
+      "slotId": "M1-61",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Reglas de las probabilidades",
+      "habilidad": "resolver_problemas",
+      "dificultad": 2,
+      "id": "m1-text-61",
+      "familyId": "m1-sorteos",
+      "mode": "multiplos",
+      "stem": "Para comprobar una tirada de grabados se sortea una lámina. Todas las láminas tienen la misma probabilidad de salir. ¿Qué probabilidad hay de que el número de la elegida sea múltiplo de 4?",
+      "data": "Cada lámina lleva un número distinto. Se usaron todos los números enteros del 8 al 25, ambos incluidos.",
+      "answer": "5/18",
+      "distractors": [
+        {
+          "text": "2/9",
+          "errorId": "omitir-extremo",
+          "rationale": "Cuenta solo 12, 16, 20 y 24 e ignora la lámina 8."
+        },
+        {
+          "text": "13/18",
+          "errorId": "evento-complementario",
+          "rationale": "Cuenta las trece láminas cuyo número no es múltiplo de cuatro."
+        },
+        {
+          "text": "5/17",
+          "errorId": "intervalo-abierto",
+          "rationale": "Calcula 25 − 8 para el total sin contar ambos extremos."
+        }
+      ],
+      "resolution": "Hay 25 − 8 + 1 = 18 láminas. Los cinco números favorables son 8, 12, 16, 20 y 24, por lo que la probabilidad es 5/18.",
+      "solverCertificate": {
+        "method": "Enumerar el intervalo inclusivo y seleccionar sus múltiplos de cuatro.",
+        "evidence": "El conteo inclusivo da 18 resultados posibles y 5 divisibles por 4.",
+        "computedAnswer": "5/18"
+      },
+      "structure": "Contar los múltiplos admisibles en un intervalo cerrado equiprobable."
+    },
+    {
+      "slotId": "M1-62",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Reglas de las probabilidades",
+      "habilidad": "modelar",
+      "dificultad": 3,
+      "id": "m1-text-62",
+      "familyId": "m1-sorteos",
+      "mode": "union-incompatible",
+      "stem": "Una máquina asigna a cada rollo una sola etiqueta de salida. Se envían al laboratorio los rollos marcados para análisis de color o de textura. ¿Qué expresión modela la probabilidad de que el próximo rollo pase al laboratorio?",
+      "data": "Las etiquetas posibles son «color», «textura» y «archivo». Sus probabilidades son c, t y 1 − c − t, respectivamente, con c > 0, t > 0 y c + t < 1.",
+      "answer": "c + t",
+      "distractors": [
+        {
+          "text": "ct",
+          "errorId": "producto-eventos",
+          "rationale": "Multiplica como si se exigiera que el rollo recibiera las dos etiquetas y estas fueran independientes."
+        },
+        {
+          "text": "1 − c − t",
+          "errorId": "elegir-complemento",
+          "rationale": "Calcula la probabilidad de que el rollo vaya al archivo."
+        },
+        {
+          "text": "c + t − ct",
+          "errorId": "descontar-producto",
+          "rationale": "Descuenta una intersección calculada como si los sucesos fueran independientes."
+        }
+      ],
+      "resolution": "Un mismo rollo no puede llevar las dos etiquetas. La intersección tiene probabilidad cero y la suma de las probabilidades de color y textura da c + t.",
+      "solverCertificate": {
+        "method": "Aplicar la regla aditiva a dos etiquetas mutuamente excluyentes.",
+        "evidence": "Para c = 1/5 y t = 2/5, la unión vale 3/5. Los eventos son disjuntos en todo el dominio, de modo que la regla aditiva vale para todos los valores admitidos.",
+        "computedAnswer": "c + t"
+      },
+      "structure": "Modelar la probabilidad de obtener cualquiera de dos etiquetas excluyentes."
+    },
+    {
+      "slotId": "M1-64",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Reglas de las probabilidades",
+      "habilidad": "resolver_problemas",
+      "dificultad": 3,
+      "id": "m1-text-64",
+      "familyId": "m1-sorteos",
+      "mode": "complemento-independiente",
+      "stem": "Un equipo escucha tres transmisiones independientes para identificar una señal. ¿Con qué probabilidad la identifica al menos una vez?",
+      "data": "En cada transmisión, la probabilidad de identificar la señal es 2/5.",
+      "answer": "98/125",
+      "distractors": [
+        {
+          "text": "27/125",
+          "errorId": "ningun-exito",
+          "rationale": "Calcula la probabilidad de no identificar la señal en ninguna transmisión."
+        },
+        {
+          "text": "8/125",
+          "errorId": "tres-exitos",
+          "rationale": "Exige que el equipo identifique la señal en las tres transmisiones."
+        },
+        {
+          "text": "54/125",
+          "errorId": "exactamente-un-exito",
+          "rationale": "Cuenta los tres órdenes con una sola identificación y excluye los casos con dos o tres."
+        }
+      ],
+      "resolution": "En una transmisión, la probabilidad de no identificar la señal es 3/5. Por independencia, en las tres es (3/5)³ = 27/125. El suceso solicitado tiene probabilidad 1 − 27/125 = 98/125.",
+      "solverCertificate": {
+        "method": "Complementar la probabilidad de tres fallos y verificar por recuento de éxitos.",
+        "evidence": "Los casos con uno, dos y tres éxitos tienen numeradores 54, 36 y 8 sobre 125. Suman 98/125.",
+        "computedAnswer": "98/125"
+      },
+      "structure": "Combinar el complemento de un éxito con una potencia por independencia."
+    },
+    {
+      "slotId": "M1-65",
+      "eje": "probabilidad_y_estadistica",
+      "contenido": "Reglas de las probabilidades",
+      "habilidad": "resolver_problemas",
+      "dificultad": 5,
+      "id": "m1-text-65",
+      "familyId": "m1-sorteos",
+      "mode": "union-frecuencias",
+      "stem": "Un archivo reúne 80 bocetos. Se elige uno al azar, con igual probabilidad para cada boceto. En el inventario, los signos de interrogación indican recuentos pendientes. ¿Cuál es la probabilidad de elegir un boceto hecho a tinta o sobre papel rayado, o que cumpla ambas condiciones?",
+      "data": "| Técnica | Papel liso | Papel rayado | Total |\n| --- | --- | --- | --- |\n| Tinta | ? | ? | 44 |\n| Lápiz | ? | 12 | ? |\n| Total | 48 | ? | 80 |",
+      "answer": "7/10",
+      "distractors": [
+        {
+          "text": "19/20",
+          "errorId": "doble-conteo",
+          "rationale": "Suma los 44 bocetos a tinta y los 32 en papel rayado sin descontar los 20 que cumplen ambas condiciones."
+        },
+        {
+          "text": "1/4",
+          "errorId": "solo-interseccion",
+          "rationale": "Cuenta solo los 20 bocetos a tinta en papel rayado."
+        },
+        {
+          "text": "9/20",
+          "errorId": "union-exclusiva",
+          "rationale": "Cuenta exactamente una de las condiciones, quitando los 20 casos comunes de cada subtotal."
+        }
+      ],
+      "resolution": "Hay 80 − 48 = 32 bocetos en papel rayado. De ellos, 32 − 12 = 20 son a tinta. Al sumar 44 + 32 se cuentan esos 20 dos veces, por lo que la unión contiene 56 bocetos. Su probabilidad es 56/80 = 7/10.",
+      "solverCertificate": {
+        "method": "Sumar las frecuencias marginales y descontar las observaciones de la intersección.",
+        "evidence": "Por complemento hay 80 − 44 − 12 = 24 bocetos a lápiz sobre papel liso. El resto son 56 de los 80.",
+        "computedAnswer": "7/10"
+      },
+      "structure": "Reconstruir marginales y celdas de una tabla para contar una unión con solapamiento."
+    }
+  ]
+}
