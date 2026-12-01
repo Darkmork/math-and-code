@@ -1,4 +1,6 @@
 import { validateSource } from './paes-curriculum.mjs';
+import { validateItem } from './paes-item-workflow.mjs';
+import { verifyPortableExport } from './paes-obsidian-item.mjs';
 
 const REQUIRED_AXES = ['numeros', 'algebra_y_funciones', 'geometria', 'probabilidad_y_estadistica'];
 const REQUIRED_SKILLS = ['resolver_problemas', 'modelar', 'representar', 'argumentar'];
@@ -14,6 +16,7 @@ const nonEmpty = (value) => typeof value === 'string' && value.trim().length > 0
 export function validatePilotBlueprint(blueprint) {
   const errors = [];
   const slots = Array.isArray(blueprint?.slots) ? blueprint.slots : [];
+  const constraints = blueprint?.constraints;
   if (!Number.isInteger(blueprint?.version) || blueprint.version < 1) errors.push('El blueprint debe tener una versión entera positiva.');
   if (blueprint?.curriculumVersion !== 'admision-2027') errors.push('El blueprint debe usar el currículo verificado admision-2027.');
   if (slots.length !== 20) errors.push('El blueprint debe definir exactamente 20 cupos.');
@@ -22,6 +25,32 @@ export function validatePilotBlueprint(blueprint) {
   if (split.M1 !== 10 || split.M2 !== 10) errors.push('El blueprint debe distribuir exactamente 10 cupos M1 y 10 cupos M2.');
   const ids = slots.map((slot) => slot?.slotId);
   if (ids.some((id) => !nonEmpty(id)) || new Set(ids).size !== ids.length) errors.push('Cada cupo debe tener un slotId único y no vacío.');
+  if (!constraints || typeof constraints !== 'object' || Array.isArray(constraints)) {
+    errors.push('El blueprint debe declarar constraints obligatorias.');
+  } else {
+    if (constraints.itemCount !== 20 || constraints.itemCount !== slots.length) {
+      errors.push('constraints.itemCount debe ser 20 y coincidir con la cantidad de cupos.');
+    }
+    if (constraints.m1Count !== 10 || constraints.m1Count !== (split.M1 ?? 0)) {
+      errors.push('constraints.m1Count debe ser 10 y coincidir con los cupos M1.');
+    }
+    if (constraints.m2Count !== 10 || constraints.m2Count !== (split.M2 ?? 0)) {
+      errors.push('constraints.m2Count debe ser 10 y coincidir con los cupos M2.');
+    }
+    const plannedSeconds = slots.reduce((sum, slot) => sum + (Number.isFinite(slot?.tiempoObjetivoSegundos) ? slot.tiempoObjetivoSegundos : 0), 0);
+    if (!Number.isFinite(constraints.maxTotalSeconds) || constraints.maxTotalSeconds <= 0
+      || constraints.maxTotalSeconds < plannedSeconds) {
+      errors.push('constraints.maxTotalSeconds debe ser positivo y cubrir el tiempo objetivo de todos los cupos.');
+    }
+    for (const flag of ['requireIndependentReviews', 'requireCompatibleLicense', 'requirePortableBundle']) {
+      if (constraints[flag] !== true) errors.push(`constraints.${flag} debe ser true.`);
+    }
+    if (constraints.allowRepeatedFamily !== false) errors.push('constraints.allowRepeatedFamily debe ser false.');
+    const sameSet = (actual, expected) => Array.isArray(actual) && actual.length === expected.length
+      && new Set(actual).size === actual.length && expected.every((value) => actual.includes(value));
+    if (!sameSet(constraints.requiredAxes, REQUIRED_AXES)) errors.push('constraints.requiredAxes debe declarar exactamente los cuatro ejes oficiales.');
+    if (!sameSet(constraints.requiredSkills, REQUIRED_SKILLS)) errors.push('constraints.requiredSkills debe declarar exactamente las cuatro habilidades oficiales.');
+  }
 
   for (const slot of slots) {
     const label = nonEmpty(slot?.slotId) ? slot.slotId : '(sin slotId)';
@@ -45,20 +74,38 @@ export function validatePilotBlueprint(blueprint) {
   return { valid: errors.length === 0, errors };
 }
 export function auditPilot(items, blueprint) {
-  const records = Array.isArray(items) ? items : [];
+  const bundles = Array.isArray(items) ? items : [];
+  const records = bundles.map((bundle) => bundle?.item ?? bundle);
   const slots = Array.isArray(blueprint?.slots) ? blueprint.slots : [];
   const errors = [...validatePilotBlueprint(blueprint).errors];
   const bySlot = new Map(slots.map((slot) => [slot.slotId, slot]));
   const occupied = new Set();
   const seenFamilies = new Map();
+  const seenItemIds = new Set();
 
   const split = countBy(records.map((item) => item?.prueba));
   if (records.length < 20) errors.push(`Faltan ${20 - records.length} ítems para completar los 20 cupos del piloto.`);
   if (records.length > 20) errors.push(`Sobran ${records.length - 20} ítems respecto de los 20 cupos del piloto.`);
   if (split.M1 !== 10 || split.M2 !== 10) errors.push('El piloto debe contener exactamente 10 M1 y 10 M2.');
 
-  for (const item of records) {
+  for (let index = 0; index < records.length; index++) {
+    const item = records[index];
+    const bundle = bundles[index];
     const label = nonEmpty(item?.itemId) ? item.itemId : '(ítem sin ID)';
+    if (!nonEmpty(item?.itemId)) errors.push(`${label}: falta itemId canónico.`);
+    else if (seenItemIds.has(item.itemId)) errors.push(`${label}: itemId repetido en el piloto.`);
+    else seenItemIds.add(item.itemId);
+
+    const itemValidation = validateItem(item, { requireReviewedDigest: true });
+    if (!itemValidation.valid) errors.push(`${label}: ItemRecord canónico inválido (${itemValidation.errors.join(' ')}).`);
+    try {
+      if (!bundle || bundle.item !== item || !bundle.note || !Array.isArray(bundle.assets) || !nonEmpty(bundle.sha256)) {
+        throw new Error('se requiere el export portable completo');
+      }
+      verifyPortableExport(bundle);
+    } catch (error) {
+      errors.push(`${label}: bundle/export portable inválido o hash inconsistente (${error.message}).`);
+    }
     const slot = bySlot.get(item?.slotId);
     if (!slot) {
       errors.push(`${label}: no corresponde a un cupo del blueprint.`);
@@ -90,10 +137,6 @@ export function auditPilot(items, blueprint) {
     if (!nonEmpty(item?.familyId)) errors.push(`${label}: falta familyId para controlar duplicados.`);
     else if (seenFamilies.has(item.familyId)) errors.push(`${label}: familia repetida con ${seenFamilies.get(item.familyId)}.`);
     else seenFamilies.set(item.familyId, label);
-
-    const bundle = item?.portableBundle;
-    if (bundle?.valid !== true || !nonEmpty(bundle?.canonicalHash) || !nonEmpty(bundle?.noteHash)) errors.push(`${label}: bundle portable incompleto o inválido.`);
-    else if (bundle.canonicalHash !== bundle.noteHash) errors.push(`${label}: el hash de la nota no coincide con el hash canónico exportado.`);
 
     if (!Number.isFinite(item?.estimatedTimeSeconds) || item.estimatedTimeSeconds <= 0) errors.push(`${label}: tiempo estimado inválido.`);
   }

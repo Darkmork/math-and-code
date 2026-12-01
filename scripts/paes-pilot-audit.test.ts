@@ -1,40 +1,63 @@
-import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
 import { auditPilot, validatePilotBlueprint } from './paes-pilot-audit.mjs';
+import { exportPortableItem, parseItemNote, renderItemNote } from './paes-obsidian-item.mjs';
+import { transitionItem } from './paes-item-workflow.mjs';
+import sources from '../paes-agents/sources/registry.json';
 
 const blueprint = JSON.parse(readFileSync(new URL('../paes-agents/blueprints/pilot-20.json', import.meta.url), 'utf8'));
 
+const testRoot = mkdtempSync(join(tmpdir(), 'paes-pilot-audit-'));
+const templatePath = fileURLToPath(new URL('../paes-agents/templates/item.md', import.meta.url));
+const template = parseItemNote(readFileSync(templatePath, 'utf8'), dirname(templatePath));
+const difficultyLabels = ['muy_baja', 'baja', 'intermedia', 'alta', 'muy_alta'];
+const contentByAxis: Record<string, string> = {
+  numeros: 'Porcentaje', algebra_y_funciones: 'Función lineal y afín', geometria: 'Figuras geométricas',
+  probabilidad_y_estadistica: 'Reglas de las probabilidades',
+};
+const reviews = Object.fromEntries(['math', 'language', 'rights', 'duplicates'].map(role => [role, {
+  reviewer: `reviewer-${role}`, verdict: 'pass', evidence: `Revisión independiente ${role}.`,
+}]));
+const operator = { actor: 'coordinator', reason: 'Ciclo editorial de prueba.', at: '2026-11-30T12:00:00Z' };
+
+afterAll(() => rmSync(testRoot, { recursive: true, force: true }));
+
 function itemFor(slot: any, index: number) {
   const author = `author-${index + 1}`;
-  return {
+  let record = {
+    ...template,
     itemId: `ITEM-${String(index + 1).padStart(3, '0')}`,
     slotId: slot.slotId,
-    status: 'APPROVED',
     prueba: slot.prueba,
     curriculumVersion: slot.curriculumVersion,
     eje: slot.eje,
     habilidad: slot.habilidad,
-    dificultad: { nivel: slot.dificultad },
+    unit: slot.eje,
+    content: contentByAxis[slot.eje],
+    dificultad: { ...template.dificultad, nivel: slot.dificultad, etiqueta: difficultyLabels[slot.dificultad - 1] },
     correctKey: slot.claveObjetivo,
     estimatedTimeSeconds: slot.tiempoObjetivoSegundos,
     author,
-    reviews: {
-      math: { reviewer: `math-${index + 1}`, verdict: 'pass' },
-      language: { reviewer: `language-${index + 1}`, verdict: 'pass' },
-      rights: { reviewer: `rights-${index + 1}`, verdict: 'pass' },
-      duplicates: { reviewer: `duplicates-${index + 1}`, verdict: 'pass' },
-    },
-    sources: [{
-      id: 'licensed-source', title: 'Fuente abierta', url: 'https://example.test/source', holder: 'Example',
-      license: 'CC-BY-4.0', allowedUses: ['conceptual_reference'], attribution: 'Example, fuente abierta.',
-      licenseEvidence: 'https://example.test/license', accessedOn: '2026-11-30', restrictions: [],
-    }],
+    distractors: template.options.filter(option => option.key !== slot.claveObjetivo)
+      .map(option => ({ key: option.key, rationale: `Error plausible ${option.key}.` })),
+    sources: [sources.sources[slot.prueba === 'M1' ? 0 : 1]],
     familyId: `family-${index + 1}`,
-    portableBundle: { valid: true, canonicalHash: `hash-${index + 1}`, noteHash: `hash-${index + 1}` },
   };
+  for (const to of ['BRIEF', 'DRAFT', 'PARALLEL_REVIEW', 'PROVISIONALLY_CALIBRATED', 'APPROVED']) {
+    if (to === 'PROVISIONALLY_CALIBRATED') record = { ...record, reviews };
+    record = transitionItem(record, { ...operator, to });
+  }
+  const directory = join(testRoot, record.itemId);
+  mkdirSync(directory);
+  writeFileSync(join(directory, `${record.itemId}.md`), renderItemNote(record));
+  return exportPortableItem(directory);
 }
 
-const completePilot = () => blueprint.slots.map(itemFor);
+const basePilot = blueprint.slots.map(itemFor);
+const completePilot = () => structuredClone(basePilot);
 
 describe('validatePilotBlueprint', () => {
   it('accepts a versioned 10 M1 / 10 M2 readiness blueprint with all axes represented', () => {
@@ -52,6 +75,23 @@ describe('validatePilotBlueprint', () => {
       expect.stringMatching(/10.*M1.*10.*M2/i),
     ]));
   });
+
+  it('rejects contradictory or disabled mandatory constraints even when slots look valid', () => {
+    const bad = structuredClone(blueprint);
+    Object.assign(bad.constraints, {
+      itemCount: 19, m1Count: 9, maxTotalSeconds: -1, requireIndependentReviews: false,
+      requireCompatibleLicense: false, requirePortableBundle: false, allowRepeatedFamily: true,
+    });
+    const result = validatePilotBlueprint(bad);
+    expect(result.valid).toBe(false);
+    expect(result.errors.join('\n')).toMatch(/itemCount/);
+    expect(result.errors.join('\n')).toMatch(/m1Count/);
+    expect(result.errors.join('\n')).toMatch(/maxTotalSeconds/);
+    expect(result.errors.join('\n')).toMatch(/requireIndependentReviews/);
+    expect(result.errors.join('\n')).toMatch(/requireCompatibleLicense/);
+    expect(result.errors.join('\n')).toMatch(/requirePortableBundle/);
+    expect(result.errors.join('\n')).toMatch(/allowRepeatedFamily/);
+  });
 });
 
 describe('auditPilot', () => {
@@ -61,6 +101,31 @@ describe('auditPilot', () => {
     expect(report.summary).toMatchObject({ expected: 20, received: 0, m1: 0, m2: 0 });
     expect(report.errors).toContain('Faltan 20 ítems para completar los 20 cupos del piloto.');
     expect(report.missingSlots).toHaveLength(20);
+  });
+
+  it('rejects twenty fabricated summaries with arbitrary matching hashes', () => {
+    const fake = blueprint.slots.map((slot: any, index: number) => ({
+      itemId: 'FAKE', slotId: slot.slotId, status: 'APPROVED', prueba: slot.prueba,
+      curriculumVersion: slot.curriculumVersion, eje: slot.eje, habilidad: slot.habilidad,
+      dificultad: { nivel: slot.dificultad }, correctKey: slot.claveObjetivo,
+      estimatedTimeSeconds: slot.tiempoObjetivoSegundos, author: `author-${index}`,
+      reviews: Object.fromEntries(['math', 'language', 'rights', 'duplicates'].map(role => [role, {
+        reviewer: `${role}-${index}`, verdict: 'pass',
+      }])),
+      sources: [sources.sources[slot.prueba === 'M1' ? 0 : 1]], familyId: `family-${index}`,
+      portableBundle: { valid: true, canonicalHash: `hash-${index}`, noteHash: `hash-${index}` },
+    }));
+    const report = auditPilot(fake, blueprint);
+    expect(report.status).toBe('BLOCKED');
+    expect(report.errors.join('\n')).toMatch(/portable|export|bundle|itemId/i);
+  });
+
+  it('rejects duplicate canonical item identities', () => {
+    const items = completePilot();
+    items[1].item.itemId = items[0].item.itemId;
+    const report = auditPilot(items, blueprint);
+    expect(report.status).toBe('BLOCKED');
+    expect(report.errors.join('\n')).toMatch(/itemId.*repetido/i);
   });
 
   it('passes a complete independently reviewed, licensed and portable pilot', () => {
@@ -75,7 +140,7 @@ describe('auditPilot', () => {
 
   it('blocks incomplete split, missing coverage and curriculum drift', () => {
     const items = completePilot().slice(0, 10);
-    items[0].curriculumVersion = 'admision-2026';
+    items[0].item.curriculumVersion = 'admision-2026';
     const report = auditPilot(items, blueprint);
     expect(report.status).toBe('BLOCKED');
     expect(report.errors.join('\n')).toMatch(/10 M1 y 10 M2/);
@@ -85,11 +150,11 @@ describe('auditPilot', () => {
 
   it('blocks self-approval, blocked sources, repeated families and nonportable bundles', () => {
     const items = completePilot();
-    items[1].reviews.math.reviewer = items[1].author;
-    items[2].sources[0].license = 'unknown';
-    items[3].familyId = items[4].familyId;
-    items[5].portableBundle.valid = false;
-    items[6].portableBundle.noteHash = 'different-hash';
+    items[1].item.reviews.math.reviewer = items[1].item.author;
+    items[2].item.sources[0].license = 'unknown';
+    items[3].item.familyId = items[4].item.familyId;
+    items[5].sha256 = '0'.repeat(64);
+    items[6].note.markdown += '\n';
     const report = auditPilot(items, blueprint);
     expect(report.status).toBe('BLOCKED');
     expect(report.errors.join('\n')).toMatch(/autoaprobación/i);
@@ -101,7 +166,7 @@ describe('auditPilot', () => {
 
   it('blocks a superficially licensed source whose complete rights record is invalid', () => {
     const items = completePilot();
-    delete items[0].sources[0].holder;
+    delete items[0].item.sources[0].holder;
     const report = auditPilot(items, blueprint);
     expect(report.status).toBe('BLOCKED');
     expect(report.errors.join('\n')).toMatch(/registro de fuente/i);
@@ -109,10 +174,10 @@ describe('auditPilot', () => {
 
   it('blocks slot mismatch, unbalanced keys, invalid difficulty and excess timing', () => {
     const items = completePilot();
-    items[0].eje = 'geometria';
-    for (const item of items) item.correctKey = 'A';
-    items[1].dificultad.nivel = 7;
-    items[2].estimatedTimeSeconds = 10_000;
+    items[0].item.eje = 'geometria';
+    for (const bundle of items) bundle.item.correctKey = 'A';
+    items[1].item.dificultad.nivel = 7;
+    items[2].item.estimatedTimeSeconds = 10_000;
     const report = auditPilot(items, blueprint);
     expect(report.status).toBe('BLOCKED');
     expect(report.errors.join('\n')).toMatch(/cupo.*eje/i);
@@ -123,7 +188,7 @@ describe('auditPilot', () => {
 
   it('blocks keys assigned to the wrong slots even when the global balance remains unchanged', () => {
     const items = completePilot();
-    [items[0].correctKey, items[1].correctKey] = [items[1].correctKey, items[0].correctKey];
+    [items[0].item.correctKey, items[1].item.correctKey] = [items[1].item.correctKey, items[0].item.correctKey];
     const report = auditPilot(items, blueprint);
     expect(report.status).toBe('BLOCKED');
     expect(report.errors.join('\n')).toMatch(/clave.*cupo/i);
