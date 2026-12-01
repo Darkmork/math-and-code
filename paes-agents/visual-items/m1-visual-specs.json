@@ -943,20 +943,20 @@
         "b": {
           "meaning": "Longitud de la base corta en múltiplos de s.",
           "domain": [
-            5,
-            6
+            6,
+            7
           ]
         }
       },
       "constraints": [
-        "Construir A(0,0), B((b+4)s,0), C(bs,3s), D(0,3s). Dos copias exactas se unen por BC sin superposición."
+        "Construir A(0,0), B((b+4)s,0), C(bs,3s), D(0,3s). Dos copias exactas se unen por BC sin superposición. La base CD debe medir más que BC para distinguir sus longitudes."
       ],
-      "task": "Justificar la corrección de la suma de dos perímetros al unir trapecios por un lado común.",
-      "solver": "Al sumar los perímetros, el lado BC de longitud 5s se cuenta en ambas copias. Al unirlas, ninguno de esos dos bordes queda en el exterior. El exceso vale 10s.",
+      "task": "Determinar y justificar el exceso al sumar los perímetros de dos trapecios unidos, usando la medida del lado común en la figura.",
+      "solver": "Leer la longitud de BC en la figura. La suma incluye una copia de BC por pieza y ambas quedan en el interior de la unión. El exceso es el doble de BC, es decir, 10s.",
       "distractors": [
-        "5s descuenta una sola copia del lado compartido.",
-        "6s descuenta dos alturas.",
-        "8s descuenta dos diferencias entre las bases."
+        "Descuenta BC una sola vez, aunque ambas copias del lado quedan en el interior.",
+        "Duplica una medida, pero atribuye a BC la longitud de la base CD.",
+        "Descuenta la base AB completa, que permanece en el borde exterior."
       ],
       "svgChecks": [
         "BC debe ser el único lado oblicuo y rotularse con la longitud 5s.",
@@ -997,18 +997,18 @@
           "title": "Perfil de una pieza trapezoidal",
           "desc": "Trapecio ABCD. Los lados AB, BC, CD y DA miden 20, 10, 12 y 6 cm, respectivamente."
         },
-        "stem": "Dos copias de esta pieza se unen por sus lados BC y quedan a lados opuestos de la unión. Una técnica afirma que la suma de los dos perímetros supera en 20 cm el perímetro exterior. ¿Qué argumento justifica esa diferencia?",
+        "stem": "Dos copias de la pieza de la figura se unen por sus lados BC y quedan a lados opuestos de la unión. Una técnica suma los perímetros de ambas piezas para calcular el perímetro exterior. ¿En cuánto se excede y por qué?",
         "answer": "20",
         "distractorValues": [
           "10",
-          "12",
-          "16"
+          "24",
+          "20"
         ],
         "justifications": [
-          "La suma incluye BC una vez por cada pieza. Al unirlas, los dos lados BC quedan en el interior.",
-          "Los lados BC coinciden al unir las piezas. Por eso hay que descontar uno de ellos y conservar el otro en el perímetro exterior.",
-          "Las alturas AD de las dos piezas son iguales. Por eso ambas alturas deben descontarse de la suma de los perímetros.",
-          "El lado BC es oblicuo. Por eso se debe descontar de cada perímetro solo la diferencia entre las longitudes de sus bases."
+          "cada perímetro incluye el lado BC y las dos copias de ese lado quedan en el interior.",
+          "los lados BC coinciden y basta descontar una copia del lado de unión.",
+          "cada perímetro incluye el lado BC y las dos copias de ese lado quedan en el interior.",
+          "la base AB de una de las piezas queda en el interior y hay que descontar su longitud."
         ]
       }
     },

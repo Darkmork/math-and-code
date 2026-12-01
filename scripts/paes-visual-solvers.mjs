@@ -91,11 +91,13 @@ const solvers = {
     return solved({ l, w, h }, [fraction(volume, 2), fraction(3 * volume, 4), fraction(volume, 4), volume],
       `La capacidad es ${l} × ${w} × ${h} = ${volume} cm³. La base es constante, así que subir de un cuarto a tres cuartos de la altura requiere la mitad de la capacidad. El volumen agregado, en cm³, es`);
   },
-  '13'(f, stem) {
+  '13'(f) {
     const [ab, bc, cd, da] = f.sideLengths, s = da / 3;
-    deepStrictEqual(quantity(stem, /supera en (\d+) cm/u), 2 * bc, 'El exceso indicado debe corresponder a dos lados BC.');
-    return solved({ s, b: cd / s }, [2 * bc, bc, 2 * da, 2 * (ab - cd)],
-      `Cada perímetro incluye un lado BC de ${bc} cm. Al unir las piezas, ambos lados quedan en el interior. El exceso, en centímetros, es 2 × ${bc} =`);
+    return {
+      params: { s, b: cd / s },
+      choices: [2 * bc, bc, 2 * cd, ab].map(String),
+      resolution: `La figura indica que BC mide ${bc} cm. Cada perímetro incluye una copia de BC, y al unir las piezas ambas quedan en el interior. La suma excede el perímetro exterior en 2 × ${bc} cm = ${2 * bc} cm.`,
+    };
   },
   '14'(f, stem) {
     const [ab, bc, ac] = f.sideLengths, perimeter = quantity(stem, /tendrá (\d+) cm de perímetro/u);
@@ -145,6 +147,8 @@ export function solveVisualSpec(spec, verification) {
     ok(spec.parameters[name].domain.includes(value), spec.id + ': parámetro fuera de dominio.');
   }
   deepStrictEqual(result.choices, [spec.example.answer, ...spec.example.distractorValues], spec.id + ': las alternativas difieren del cálculo.');
-  ok(new Set(result.choices).size === 4, spec.id + ': alternativas repetidas.');
-  return result;
+  const reasons = spec.example.justifications;
+  const choices = reasons ? result.choices.map((v, i) => v + ' ' + assetData.unit + ', porque ' + reasons[i]) : result.choices;
+  ok(new Set(choices).size === 4, spec.id + ': alternativas repetidas.');
+  return reasons ? { ...result, choices, computedValues: result.choices } : result;
 }

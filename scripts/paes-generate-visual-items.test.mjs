@@ -54,7 +54,9 @@ describe('generación de los cupos visuales M1', () => {
     expect(item).toMatchObject({ status: 'DRAFT', prueba: 'M1', slotId: slot.slotId, correctKey: slot.claveObjetivo,
       eje: slot.eje, habilidad: slot.habilidad, dificultad: { nivel: slot.dificultad }, content: slot.contenido, reviews: {} });
     expect(item.options.map(o => o.key)).toEqual([...'ABCD']);
-    const [answer, ...distractors] = spec.example.justifications ?? [spec.example.answer, ...spec.example.distractorValues];
+    const values = [spec.example.answer, ...spec.example.distractorValues];
+    const [answer, ...distractors] = values.map((v, i) => spec.example.justifications
+      ? v + ' cm, porque ' + spec.example.justifications[i] : v);
     expect(item.options.find(o => o.key === item.correctKey).text).toBe(answer);
     const wrong = item.options.filter(o => o.key !== item.correctKey);
     expect(wrong.map(o => o.text)).toEqual(distractors);
@@ -99,18 +101,22 @@ describe('generación de los cupos visuales M1', () => {
     const { item } = JSON.parse(read(join(root, get(51).bundle)));
     const trace = JSON.parse(read(join(root, get(51).trace)));
     expect(item.habilidad).toBe('argumentar');
-    expect(item.stem).toMatch(/¿Qué argumento justifica/u);
-    expect(trace.computedValues).toEqual(['20', '10', '12', '16']);
-    expect(trace.answer).toMatch(/BC una vez por cada pieza.*dos lados BC quedan en el interior/u);
-    expect(item.options.map(o => o.text)).toEqual(expect.arrayContaining([trace.answer, ...trace.distractorValues]));
-    expect(trace.distractorValues).toEqual([
-      expect.stringMatching(/conservar el otro en el perímetro exterior/u),
-      expect.stringMatching(/ambas alturas deben descontarse/u),
-      expect.stringMatching(/descontar.*la diferencia entre las longitudes de sus bases/u),
-    ]);
+    expect(item.stem).toContain('¿En cuánto se excede y por qué?');
+    expect(item.stem).not.toMatch(/\d|centímetros|veinte|diez/iu);
+    expect(item.correctKey).toBe('A');
+    const [ab, bc, cd] = trace.verification.sideLengths;
+    expect([ab, bc, cd]).toEqual([20, 10, 12]);
+    expect(trace.computedValues).toEqual([2 * bc, bc, 2 * cd, ab].map(String));
+    const [a, b, c, d] = item.options.map(o => o.text);
+    expect(a).toMatch(/^20 cm, porque cada perímetro incluye el lado BC.*quedan en el interior/u);
+    expect(b).toMatch(/^10 cm, porque .*descontar una copia/u);
+    expect(c).toBe(a.replace('20 cm', '24 cm'));
+    expect(d).toMatch(/^20 cm, porque la base AB/u);
+    expect(trace.answer).toBe(a);
+    expect(item.resolution).toContain('2 × 10 cm = 20 cm');
     const spec = structuredClone(catalog.specs.find(s => s.slotId === 'M1-51'));
-    spec.example.stem = spec.example.stem.replace('20 cm', '10 cm');
-    expect(() => solveVisualSpec(spec, trace.verification)).toThrow(/dos lados BC/u);
+    spec.example.answer = '24';
+    expect(() => solveVisualSpec(spec, trace.verification)).toThrow(/alternativas difieren/u);
   });
 
   it.each([37, 63])('mantiene legibles las escalas de P%i al ajustar su figura a 301 px', numero => {

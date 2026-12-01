@@ -58,7 +58,7 @@ function makeDraft({ slot, spec }, at) {
   const asset = { path: 'assets/' + itemId + '.svg', width: Number(width), height: Number(height),
     alt: data.desc, provenance: 'Figura original generada desde la ficha ' + spec.id + '.', sha256: digest(svg) };
   const wrongKeys = keys.filter(key => key !== slot.claveObjetivo);
-  const [answer, ...wrongAnswers] = spec.example.justifications ?? proof.choices;
+  const [answer, ...wrongAnswers] = proof.choices;
   const options = keys.map(key => ({ key, text: key === slot.claveObjetivo ? answer : wrongAnswers[wrongKeys.indexOf(key)] }));
   const distractors = wrongKeys.map((key, i) => ({ key, rationale: spec.distractors[i] }));
   const record = { itemId, version: 1, familyId: spec.id, slotId: slot.slotId, status: 'NEED', prueba: blueprint.prueba,
@@ -79,7 +79,7 @@ function makeDraft({ slot, spec }, at) {
   const trace = { itemId, slotId: slot.slotId, specId: spec.id, visualType: spec.visualType,
     params: proof.params, assetData: data, verification, solver: spec.solver, resolution: proof.resolution,
     answer, correctKey: item.correctKey, distractorValues: wrongAnswers, svgChecks: spec.svgChecks,
-    ...(spec.example.justifications ? { computedValues: proof.choices } : {}) };
+    ...(proof.computedValues ? { computedValues: proof.computedValues } : {}) };
   return { item, svg, trace };
 }
 

@@ -39,7 +39,7 @@ const choices = {
     const volume = l * w * h;
     return [fraction(volume, 2), fraction(3 * volume, 4), fraction(volume, 4), volume];
   },
-  '13': ({ s }) => [2 * Math.hypot(3 * s, 4 * s), 5 * s, 6 * s, 8 * s],
+  '13': ({ s, b }) => [2 * Math.hypot(3 * s, 4 * s), 5 * s, 2 * b * s, (b + 4) * s],
   '14': ({ s, t }) => [4 * s * (12 * t) / (12 * s), 3 * t, 5 * t, 4 * s],
   '15': ({ a, b, c, d }) => [Math.max(a, b, c, d), a, c, d],
   '16': ({ a, b, c }) => {
@@ -166,7 +166,8 @@ describe('especificaciones visuales M1', () => {
     expect(combinations).toContainEqual(values);
     for (const combination of combinations) {
       const options = choices[id](combination).map(String);
-      expect(new Set(options).size, JSON.stringify(combination)).toBe(4);
+      const alternatives = options.map((v, i) => [v, spec.example.justifications?.[i]].join(' '));
+      expect(new Set(alternatives).size, JSON.stringify(combination)).toBe(4);
       expect(options.every(option => /^(?:0|-?[1-9]\d*(?:\/[1-9]\d*)?)$/u.test(option))).toBe(true);
     }
     expect(choices[id](values).map(String)).toEqual([answer, ...distractorValues]);
